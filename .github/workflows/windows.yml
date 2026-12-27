@@ -47,7 +47,8 @@ jobs:
       PROGRAM: JSY Desktop Gallery.exe
       TITLE: JSY Desktop Gallery
       # The run fails above these limits. The size is that of the unpacked ZIP.
-      MAX_SIZE_MB: 160
+      # ARM64 has its own, because the .NET runtime for it is about 14 MB larger.
+      MAX_SIZE_MB: ${{ matrix.runtime == 'win-arm64' && 175 || 160 }}
       MAX_START_SECONDS: 5
       MAX_MEMORY_MB: 150
 
