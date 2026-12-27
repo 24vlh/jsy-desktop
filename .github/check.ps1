@@ -8,17 +8,28 @@ Set-Location "$PSScriptRoot/.."
 # Puts lines beside the result of the run, where everybody can read them. The complete log is only for people who are signed in to GitHub.
 function Show([ValidateSet('error', 'notice')][string]$Kind, [string]$Title, [string[]]$Lines) {
   $text = ($Lines -join "`n").Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A')
-  if ($env:GITHUB_ACTIONS -and $text) { Write-Host "::$Kind title=$Title::$text" }
+  if ($env:GITHUB_ACTIONS -and $text) { Write-Host "::$Kind title=$($Title.Replace('%', '%25').Replace(',', '%2C').Replace(':', '%3A'))::$text" }
 }
+
+$desktop = ./.github/desktop.ps1
+$desktop | Out-Host
+Show notice 'The desktop' $desktop
 
 $failed = @(
   dotnet run --project tests/Live -c Release --no-build 2>&1 | Tee-Object -Variable said | Out-Host
   if ($LASTEXITCODE) {
     'tests/Live'
-    # A failed check, with the lines that explain it.
-    $about = $false
-    $lines = foreach ($line in "$($said -join "`n")" -split "`n") { if ($line -notmatch '^\s') { $about = $line -match '^(FAILED|HANGS|Unhandled)|checks failed' }; if ($about) { $line } }
-    Show error 'tests/Live' ($lines ? $lines : ($said | Select-Object -Last 20))
+    # The checks with the same reason stand together, because GitHub cuts a text after 4,096 characters.
+    $reasons = [ordered]@{}; $name = $null; $why = @()
+    foreach ($line in @("$($said -join "`n")" -split "`n") + 'end') {
+      if ($line -match '^\s' -and $name) { $why += $line.Trim(); continue }
+      if ($name) { $reasons["$($why -join ' ')"] += @($name) }
+      $name = $line -match '^(FAILED|HANGS)\s+(.+)' ? $Matches[2].Trim() : $null; $why = @()
+    }
+    $reasons.GetEnumerator() | Sort-Object { $_.Value.Count } | Select-Object -First 9 | ForEach-Object {
+      Show error "tests/Live, $($_.Value.Count) failed" "$($_.Key)", "$($_.Value -join ', ')"
+    }
+    Show notice 'tests/Live, the end' ($said | Select-Object -Last 4)
   }
   foreach ($what in @(), @($Program)) {
     dotnet run --project tests/Speed -c Release --no-build -- @what 2>&1 | Tee-Object -Variable table | Out-Host
