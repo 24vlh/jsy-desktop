@@ -1,0 +1,11 @@
+{
+  "time.today": { "en": "today at {0}", "ro": "azi la {0}" },
+  "time.yesterday": { "en": "yesterday at {0}", "ro": "ieri la {0}" },
+  "time.in": { "en": "in {0}", "ro": "peste {0}" },
+  "time.ago": { "en": "{0} ago", "ro": "acum {0}" },
+  "time.seconds": { "en": ["{0} second", "{0} seconds"], "ro": ["{0} secundă", "{0} secunde", "{0} de secunde"] },
+  "time.minutes": { "en": ["{0} minute", "{0} minutes"], "ro": ["{0} minut", "{0} minute", "{0} de minute"] },
+  "time.hours": { "en": ["{0} hour", "{0} hours"], "ro": ["{0} oră", "{0} ore", "{0} de ore"] },
+  "time.days": { "en": ["{0} day", "{0} days"], "ro": ["{0} zi", "{0} zile", "{0} de zile"] },
+  "time.years": { "en": ["{0} year", "{0} years"], "ro": ["{0} an", "{0} ani", "{0} de ani"] }
+}

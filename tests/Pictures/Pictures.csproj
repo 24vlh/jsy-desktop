@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>../../JSY.Desktop.Gallery/Gallery.ico</ApplicationIcon>
+    <ApplicationManifest>../../JSY.Desktop.Gallery/app.manifest</ApplicationManifest>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <!-- The windows of the Gallery, compiled into this program. -->
+  <ItemGroup>
+    <Compile Include="../../JSY.Desktop.Gallery/*.cs" Exclude="../../JSY.Desktop.Gallery/Program.cs" LinkBase="Gallery"/>
+    <Page Include="../../JSY.Desktop.Gallery/*.xaml" Link="%(Filename)%(Extension)"/>
+    <EmbeddedResource Include="../../JSY.Desktop.Gallery/Words/*.json" LogicalName="Words/%(Filename)%(Extension)"/>
+    <ProjectReference Include="../../JSY.Desktop.Wpf/JSY.Desktop.Wpf.csproj"/>
+    <ProjectReference Include="../../JSY.Desktop.Testing/JSY.Desktop.Testing.csproj"/>
+  </ItemGroup>
+</Project>

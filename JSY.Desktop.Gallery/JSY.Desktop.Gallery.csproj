@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>JSY Desktop Gallery</AssemblyName>
+    <RootNamespace>Gallery</RootNamespace>
+    <ApplicationIcon>Gallery.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <!-- Choose the other one with -r win-arm64. -->
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <!-- One small program, and .NET in a folder beside it. The package says why. -->
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <JsyDotNetFolder>runtime</JsyDotNetFolder>
+    <!-- Compiled for the processor before it is delivered, so the first window does not wait for that. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- It would collect statistics during the start, to compile again later. A program with a window waits for people, not for its processor. -->
+    <TieredPGO>false</TieredPGO>
+    <!-- Nobody listens to the events that .NET would announce with it. Preparing them costs the start some hundredths of a second. -->
+    <EventSourceSupport>false</EventSourceSupport>
+    <!-- The help of the library for an editor stays out of the program's folder. -->
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <DebugType>none</DebugType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The words of the pages. The English ones are the key, so a page can be read in its code. -->
+    <EmbeddedResource Include="Words/*.json" LogicalName="Words/%(Filename)%(Extension)"/>
+    <ProjectReference Include="../JSY.Desktop.Wpf/JSY.Desktop.Wpf.csproj"/>
+  </ItemGroup>
+  <!-- An application gets this with the package. -->
+  <Import Project="../JSY.Desktop.Wpf/buildTransitive/JSY.Desktop.Wpf.targets"/>
+</Project>

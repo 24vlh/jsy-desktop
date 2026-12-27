@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Without WPF, so a helper of an application stays one small, trimmed file. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Jsy.Desktop</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- The compiler writes the calls into Windows itself, so nothing is left to do for a trimmed program. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PackageId>JSY.Desktop.Administrator</PackageId>
+    <Authors>24vlh</Authors>
+    <Description>Starts the helper of a Windows application with the rights of an administrator, after a check of its file, and talks to it through a private connection. For both ends, without WPF.</Description>
+    <RepositoryUrl>https://github.com/24vlh/jsy-desktop</RepositoryUrl>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The window says the faults in its own language. -->
+    <InternalsVisibleTo Include="JSY.Desktop.Wpf"/>
+    <None Include="../LICENSE" Pack="true" PackagePath=""/>
+    <None Include="README.md" Pack="true" PackagePath=""/>
+  </ItemGroup>
+</Project>

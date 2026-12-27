@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageType>Template</PackageType>
+    <PackageId>JSY.Desktop.Templates</PackageId>
+    <TargetFramework>net10.0</TargetFramework>
+    <Authors>24vlh</Authors>
+    <Description>A new Windows application made with JSY Desktop: window, list, form, settings, help, tests, pictures and a GitHub build.</Description>
+    <RepositoryUrl>https://github.com/24vlh/jsy-desktop</RepositoryUrl>
+    <PackageTags>dotnet-new;templates;wpf;desktop</PackageTags>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- The folders .github and .template.config begin with a dot. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <!-- There is no program in this package. -->
+    <NoWarn>$(NoWarn);NU5128;NU5119;NU5110;NU5111</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="App/**/*" Exclude="App/**/bin/**;App/**/obj/**;App/artifacts/**;App/*/*.csproj"/>
+    <!-- One workflow, manifest and SDK version for the Gallery and for every application. -->
+    <None Include="../.github/workflows/windows.yml" Pack="true" PackagePath="content/App/.github/workflows/"/>
+    <None Include="../JSY.Desktop.Gallery/app.manifest" Pack="true" PackagePath="content/App/JsyApp/"/>
+    <None Include="../JSY.Desktop.Gallery/Gallery.ico" Pack="true" PackagePath="content/App/JsyApp/App.ico"/>
+    <None Include="../global.json;../.gitattributes;../.gitignore" Pack="true" PackagePath="content/App/"/>
+    <None Include="../LICENSE;README.md" Pack="true" PackagePath=""/>
+  </ItemGroup>
+  <!-- A new application names exactly the build that it was made with. -->
+  <Target Name="NameThisBuild" BeforeTargets="_GetPackageFiles">
+    <ItemGroup><_AppProject Include="App/*/*.csproj"/></ItemGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)%(_AppProject.Identity)" Overwrite="true"
+                      Lines="$([MSBuild]::Escape($([System.IO.File]::ReadAllText('%(_AppProject.FullPath)').Replace('[THIS-BUILD]', '[$(PackageVersion)]'))))"/>
+    <ItemGroup><None Include="$(IntermediateOutputPath)%(_AppProject.Identity)" Pack="true" PackagePath="content/%(_AppProject.Identity)"/></ItemGroup>
+  </Target>
+</Project>

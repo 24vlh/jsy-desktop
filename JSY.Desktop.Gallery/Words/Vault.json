@@ -1,0 +1,18 @@
+{
+  "Any text opens this example.": { "en": "Any text opens this example.", "ro": "Orice text deschide acest exemplu." },
+  "Personal keys": { "en": "Personal keys", "ro": "Chei personale" },
+  "D:\\Vaults\\{0}.vault": { "en": "D:\\Vaults\\{0}.vault", "ro": "D:\\Seifuri\\{0}.vault" },
+  "Other vaults": { "en": "Other vaults", "ro": "Alte seifuri" },
+  "Backed up 12 December. Changed since then.": { "en": "Backed up 12 December. Changed since then.", "ro": "Salvat pe 12 decembrie. Schimbat de atunci." },
+  "Family": { "en": "Family", "ro": "Familie" },
+  "Open your vault": { "en": "Open your vault", "ro": "Deschide-ți seiful" },
+  "Example only. Nothing on this computer is opened.": { "en": "Example only. Nothing on this computer is opened.", "ro": "Doar un exemplu. Nu se deschide nimic de pe acest calculator." },
+  "Remember on this computer": { "en": "Remember on this computer", "ro": "Ține minte pe acest calculator" },
+  "Windows asks for your face or PIN the next time.": { "en": "Windows asks for your face or PIN the next time.", "ro": "Data viitoare, Windows îți cere fața sau codul PIN." },
+  "Enter the password.": { "en": "Enter the password.", "ro": "Introdu parola." },
+  "Opening the vault": { "en": "Opening the vault", "ro": "Se deschide seiful" },
+  "This takes a moment.": { "en": "This takes a moment.", "ro": "Durează câteva clipe." },
+  "Close the vault": { "en": "Close the vault", "ro": "Închide seiful" },
+  "The vault is open": { "en": "The vault is open", "ro": "Seiful este deschis" },
+  "It is empty, because this is an example.": { "en": "It is empty, because this is an example.", "ro": "Este gol, pentru că acesta este un exemplu." }
+}

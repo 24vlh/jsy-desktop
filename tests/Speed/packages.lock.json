@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "jsy.desktop.administrator": {
+        "type": "Project"
+      },
+      "jsy.desktop.wpf": {
+        "type": "Project",
+        "dependencies": {
+          "JSY.Desktop.Administrator": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

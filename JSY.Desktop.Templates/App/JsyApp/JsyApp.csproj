@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>JSY Desktop Gallery</AssemblyName>
+    <RootNamespace>JsyApp</RootNamespace>
+    <ApplicationIcon>App.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <!-- The delivered program is one small file, and .NET lies in a folder beside it. Nobody has to install it, and Windows does not search a very large file before the first start. -->
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <JsyDotNetFolder>runtime</JsyDotNetFolder>
+    <!-- Compiled for the processor before it is delivered, so the first window does not wait for that. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- It would collect statistics during the start, to compile again later. A program with a window waits for people, not for its processor. -->
+    <TieredPGO>false</TieredPGO>
+    <!-- Nobody listens to the events that .NET would announce with it. Preparing them costs the start some hundredths of a second. -->
+    <EventSourceSupport>false</EventSourceSupport>
+    <DebugType>none</DebugType>
+    <!-- Leave InvariantGlobalization off. WPF loads no fonts with it. -->
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="JSY.Desktop.Wpf" Version="[THIS-BUILD]"/>
+    <EmbeddedResource Include="Words/*.json" LogicalName="Words/%(Filename)%(Extension)"/>
+    <EmbeddedResource Include="Help/**/*.md" LogicalName="Help/%(RecursiveDir)%(Filename)%(Extension)"/>
+  </ItemGroup>
+</Project>

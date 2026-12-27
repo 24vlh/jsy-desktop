@@ -1,0 +1,16 @@
+{
+  "refresh.failed": { "en": "Couldn't read how things are now", "ro": "Starea de acum nu a putut fi citită" },
+  "notice.information": { "en": "Information", "ro": "Informație" },
+  "notice.verified": { "en": "Verified", "ro": "Reușit" },
+  "notice.warning": { "en": "Attention", "ro": "Atenție" },
+  "notice.partial": { "en": "Partial", "ro": "Parțial" },
+  "notice.failure": { "en": "Failed", "ro": "Eșuat" },
+  "notice.unknown": { "en": "Unconfirmed", "ro": "Neconfirmat" },
+  "notice.cancelled": { "en": "Cancelled", "ro": "Anulat" },
+  "notice.dismiss": { "en": "Dismiss", "ro": "Închide mesajul" },
+  "notice.show": { "en": "Show details", "ro": "Arată detaliile" },
+  "notice.hide": { "en": "Hide details", "ro": "Ascunde detaliile" },
+  "notice.exact": { "en": "Details of the message", "ro": "Detaliile mesajului" },
+  "notice.more": { "en": ["{0} more message", "{0} more messages"], "ro": ["încă un mesaj", "încă {0} mesaje", "încă {0} de mesaje"] },
+  "notice.fewer": { "en": "Show fewer messages", "ro": "Arată mai puține mesaje" }
+}

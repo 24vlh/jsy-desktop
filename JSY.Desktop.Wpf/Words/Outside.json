@@ -1,0 +1,11 @@
+{
+  "outside.noFolder": { "en": "The folder {0} isn't there.", "ro": "Folderul {0} nu există." },
+  "outside.noFile": { "en": "The file {0} isn't there.", "ro": "Fișierul {0} nu există." },
+  "outside.noDocument": { "en": "{0} could run as a program, so it isn't opened from here.", "ro": "{0} ar putea rula ca program, așa că nu se deschide de aici." },
+  "outside.noWeb": { "en": "This address doesn't begin with https, so it isn't opened: {0}", "ro": "Adresa nu începe cu https, așa că nu se deschide: {0}" },
+  "outside.noAddress": { "en": "This is no mail address: {0}", "ro": "Aceasta nu este o adresă de e-mail: {0}" },
+  "outside.longMail": { "en": "The text is too long to hand over to a mail program. Copy it instead.", "ro": "Textul este prea lung pentru a fi trimis programului de e-mail. Copiază-l." },
+  "outside.noMail": { "en": "This computer has no mail program that Windows knows.", "ro": "Windows nu cunoaște niciun program de e-mail pe acest computer." },
+  "outside.noProgram": { "en": "Windows has no program that opens {0}.", "ro": "Windows nu are niciun program care deschide {0}." },
+  "outside.noWord": { "en": "A terminal can't take this safely, because of a sign in it: {0}", "ro": "Terminalul nu poate prelua în siguranță acest text din cauza unui semn din el: {0}" }
+}

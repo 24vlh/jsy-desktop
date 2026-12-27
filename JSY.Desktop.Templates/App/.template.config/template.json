@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "24vlh",
+  "classifications": ["Desktop", "WPF", "Windows"],
+  "identity": "JSY.Desktop.Templates.App",
+  "name": "JSY Desktop application",
+  "shortName": "jsy-desktop",
+  "description": "A Windows application with list, form, settings, help, tests and a GitHub build",
+  "tags": { "language": "C#", "type": "solution" },
+  "sourceName": "JsyApp",
+  "defaultName": "MyApp",
+  "preferNameDirectory": true,
+  "symbols": {
+    "title": { "type": "parameter", "datatype": "string", "description": "The name that people see", "defaultValue": "" },
+    "shownName": {
+      "type": "generated", "generator": "coalesce", "replaces": "JSY Desktop Gallery",
+      "parameters": { "sourceVariableName": "title", "defaultValue": "", "fallbackVariableName": "name" }
+    },
+    "accent": {
+      "type": "parameter", "datatype": "choice", "description": "The colour of the application", "defaultValue": "Blue", "replaces": "AppAccent",
+      "choices": [{ "choice": "Rust" }, { "choice": "Blue" }, { "choice": "Green" }, { "choice": "Teal" }, { "choice": "Indigo" }, { "choice": "Violet" }, { "choice": "Slate" }]
+    }
+  },
+  "sources": [{ "exclude": [".template.config/**", "**/bin/**", "**/obj/**", "artifacts/**"] }]
+}

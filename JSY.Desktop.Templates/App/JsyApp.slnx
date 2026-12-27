@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="JsyApp/JsyApp.csproj"/>
+  <Project Path="JsyApp.Tests/JsyApp.Tests.csproj"/>
+</Solution>

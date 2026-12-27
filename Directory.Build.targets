@@ -1,0 +1,10 @@
+<Project>
+  <!-- The packages of one build belong together. Without this, one of them would accept every later build of the others, and a test of this build would say nothing about that mixture. -->
+  <Target Name="NameTheSameBuild" AfterTargets="_GetProjectReferenceVersions">
+    <ItemGroup>
+      <_SameBuild Include="@(_ProjectReferencesWithVersions)" ProjectVersion="[%(ProjectVersion)]"/>
+      <_ProjectReferencesWithVersions Remove="@(_ProjectReferencesWithVersions)"/>
+      <_ProjectReferencesWithVersions Include="@(_SameBuild)"/>
+    </ItemGroup>
+  </Target>
+</Project>

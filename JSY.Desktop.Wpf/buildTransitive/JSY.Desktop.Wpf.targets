@@ -1,0 +1,55 @@
+<Project>
+  <!-- The packages of one build belong together. NuGet refuses an older one beside them, and for a newer one it only gives a warning. -->
+  <Target Name="JsyOneBuild" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <_JsyPart Remove="@(_JsyPart)"/><_JsyBuild Remove="@(_JsyBuild)"/>
+      <_JsyPart Include="@(ResolvedCompileFileDefinitions);@(RuntimeCopyLocalItems)" Condition="$([System.String]::Copy('%(NuGetPackageId)').StartsWith('JSY.Desktop.'))"/>
+      <_JsyBuild Include="@(_JsyPart->'%(NuGetPackageId) %(NuGetPackageVersion)'->Distinct())" Number="%(_JsyPart.NuGetPackageVersion)"/>
+    </ItemGroup>
+    <Error Condition="'@(_JsyBuild->'%(Number)'->Distinct()->Count())' &gt; '1'" Text="Take all packages of JSY Desktop from one build. This project has @(_JsyBuild->Distinct(), ', ')."/>
+  </Target>
+  <!--
+    <JsyDotNetFolder>runtime</JsyDotNetFolder> in an application brings .NET along in a folder beside the program, so nobody has to install it.
+    Windows searches an unsigned file completely before its first start: a program with .NET inside, 150 MB, takes half a minute there. The files in this folder stay as Microsoft signed them.
+    It goes with <SelfContained>false</SelfContained>. Without that line the SDK sets it to true for every PublishSingleFile, before a package can say anything.
+    An installed .NET comes second. A program that somebody starts inside the ZIP can then still say what is missing.
+  -->
+  <PropertyGroup Condition="'$(JsyDotNetFolder)' != ''">
+    <AppHostDotNetSearch>AppRelative;Global</AppHostDotNetSearch>
+    <AppHostRelativeDotNet>$(JsyDotNetFolder)</AppHostRelativeDotNet>
+  </PropertyGroup>
+  <Target Name="JsyRuntimePacks" DependsOnTargets="ResolveFrameworkReferences">
+    <ItemGroup>
+      <_JsyDotNet Remove="@(_JsyDotNet)"/><_JsyDesktop Remove="@(_JsyDesktop)"/>
+      <_JsyDotNet Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'"/>
+      <_JsyDesktop Include="@(ResolvedRuntimePack)" Condition="$([System.String]::Copy('%(ResolvedRuntimePack.FrameworkName)').StartsWith('Microsoft.WindowsDesktop.App'))"/>
+    </ItemGroup>
+  </Target>
+  <!-- An application that brings .NET along shows the licences of exactly this .NET in About, because AboutPage reads every embedded file in Licences. -->
+  <Target Name="JsyLicencesOfDotNet" BeforeTargets="AssignTargetPaths" DependsOnTargets="JsyRuntimePacks" Condition="'$(OutputType)' == 'WinExe' and ('$(SelfContained)' == 'true' or '$(JsyDotNetFolder)' != '')">
+    <ItemGroup>
+      <EmbeddedResource Include="%(_JsyDotNet.PackageDirectory)/LICENSE.TXT" LogicalName="Licences/.NET.txt"/>
+      <EmbeddedResource Include="%(_JsyDotNet.PackageDirectory)/THIRD-PARTY-NOTICES.TXT" LogicalName="Licences/.NET notices.txt"/>
+      <EmbeddedResource Include="%(_JsyDesktop.PackageDirectory)/LICENSE" LogicalName="Licences/WPF.txt"/>
+    </ItemGroup>
+  </Target>
+  <Target Name="JsyDotNetBeside" AfterTargets="Publish" DependsOnTargets="JsyRuntimePacks" Condition="'$(JsyDotNetFolder)' != ''">
+    <Error Condition="'$(SelfContained)' == 'true'" Text="JsyDotNetFolder brings .NET in a folder of its own. Write &lt;SelfContained&gt;false&lt;/SelfContained&gt; into the project and take PublishSelfContained out. Without that line the SDK puts .NET into the program as well."/>
+    <Error Condition="'@(_JsyDotNet)' == '' or '@(_JsyDesktop)' == ''" Text="JsyDotNetFolder takes the files of .NET that PublishReadyToRun fetches. Set PublishReadyToRun and a RuntimeIdentifier."/>
+    <PropertyGroup>
+      <_JsyNet>%(_JsyDotNet.PackageDirectory)/runtimes/$(RuntimeIdentifier)/</_JsyNet>
+      <_JsyWpf>%(_JsyDesktop.PackageDirectory)/runtimes/$(RuntimeIdentifier)/</_JsyWpf>
+      <_JsyTo>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))$(JsyDotNetFolder)/</_JsyTo>
+      <_JsyVersion>%(_JsyDotNet.NuGetPackageVersion)</_JsyVersion>
+    </PropertyGroup>
+    <ItemGroup>
+      <_JsyNetFile Include="$(_JsyNet)lib/*/*;$(_JsyNet)native/*" Exclude="$(_JsyNet)native/hostfxr.dll"/>
+      <_JsyWpfFile Include="$(_JsyWpf)lib/*/*;$(_JsyWpf)native/*"/>
+    </ItemGroup>
+    <RemoveDir Directories="$(_JsyTo)"/>
+    <Copy SourceFiles="$(_JsyNet)native/hostfxr.dll" DestinationFolder="$(_JsyTo)host/fxr/$(_JsyVersion)"/>
+    <Copy SourceFiles="@(_JsyNetFile)" DestinationFolder="$(_JsyTo)shared/Microsoft.NETCore.App/$(_JsyVersion)"/>
+    <Copy SourceFiles="@(_JsyWpfFile)" DestinationFolder="$(_JsyTo)shared/Microsoft.WindowsDesktop.App/$(_JsyVersion)"/>
+    <Copy SourceFiles="%(_JsyDotNet.PackageDirectory)/LICENSE.TXT;%(_JsyDotNet.PackageDirectory)/THIRD-PARTY-NOTICES.TXT" DestinationFolder="$(_JsyTo)"/>
+  </Target>
+</Project>

@@ -1,0 +1,16 @@
+<Project>
+  <!-- The version of the library and the Gallery. It stands here only. -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <!-- A build that is not released yet has a number of its own, for example JsyBuild=rc.1.build.7. It stands in the names of the packages and nowhere inside the library, so the files that were tested are the ones that are released. -->
+    <PackageVersion Condition="'$(JsyBuild)' == ''">$(Version)</PackageVersion>
+    <PackageVersion Condition="'$(JsyBuild)' != ''">$(Version)-$(JsyBuild)</PackageVersion>
+  </PropertyGroup>
+  <!-- Both projects build from SHA-256 repositories and source archives.
+       Do not ask the SDK's SourceLink provider for a SHA-1 revision. -->
+  <PropertyGroup>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

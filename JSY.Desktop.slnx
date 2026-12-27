@@ -1,0 +1,12 @@
+<Solution>
+  <Project Path="JSY.Desktop.Administrator/JSY.Desktop.Administrator.csproj" />
+  <Project Path="JSY.Desktop.Wpf/JSY.Desktop.Wpf.csproj" />
+  <Project Path="JSY.Desktop.Testing/JSY.Desktop.Testing.csproj" />
+  <Project Path="JSY.Desktop.Templates/JSY.Desktop.Templates.csproj" />
+  <Project Path="JSY.Desktop.Gallery/JSY.Desktop.Gallery.csproj" />
+  <Project Path="tests/Compare/Compare.csproj" />
+  <Project Path="tests/Helper/Helper.csproj" />
+  <Project Path="tests/Live/Live.csproj" />
+  <Project Path="tests/Pictures/Pictures.csproj" />
+  <Project Path="tests/Speed/Speed.csproj" />
+</Solution>

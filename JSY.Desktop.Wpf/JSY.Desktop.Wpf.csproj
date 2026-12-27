@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackageId>JSY.Desktop.Wpf</PackageId>
+    <Authors>24vlh</Authors>
+    <Description>JSY controls, templates, typography, colour resources and vector icons for .NET 10 WPF.</Description>
+    <RepositoryUrl>https://github.com/24vlh/jsy-desktop</RepositoryUrl>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <DebugType>none</DebugType>
+    <!-- The explanations in the source show in the editor of whoever builds with the package. Not every member needs one. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../JSY.Desktop.Administrator/JSY.Desktop.Administrator.csproj" />
+    <!-- The companion for tests hears what an application only gets as an answer. -->
+    <InternalsVisibleTo Include="JSY.Desktop.Testing"/>
+    <Resource Include="Fonts/*.ttf"/>
+    <EmbeddedResource Include="Symbols.json;Values.json;Fonts/OFL.txt;../LICENSE" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Words/*.json" LogicalName="Words.%(Filename)%(Extension)" />
+    <None Include="../LICENSE;../README.md;../Guide.md;../Names.md;Fonts/OFL.txt" Pack="true" PackagePath=""/>
+    <None Include="buildTransitive/JSY.Desktop.Wpf.targets" Pack="true" PackagePath="buildTransitive/"/>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+{
+  "list.selectAll": { "en": "Select all", "ro": "Selectează tot" },
+  "list.selectShown": { "en": "Select all that are shown", "ro": "Selectează tot ce se vede" },
+  "list.clear": { "en": "Clear", "ro": "Deselectează" },
+  "list.clearTicks": { "en": "Clear the selection", "ro": "Deselectează tot" },
+  "list.onlyTicked": { "en": "Show only these", "ro": "Arată doar selecția" },
+  "list.notShown": { "en": ["{0} not shown", "{0} not shown"], "ro": ["{0} nu se vede", "{0} nu se văd", "{0} nu se văd"] },
+  "list.more": { "en": "More", "ro": "Mai multe" },
+  "list.moreActs": { "en": "More for the selection", "ro": "Mai multe pentru selecție" },
+  "list.sortedUp": { "en": "{0}, sorted ascending", "ro": "{0}, sortat crescător" },
+  "list.sortedDown": { "en": "{0}, sorted descending", "ro": "{0}, sortat descrescător" },
+  "list.group": { "en": ["{1}, {0} item", "{1}, {0} items"], "ro": ["{1}, {0} element", "{1}, {0} elemente", "{1}, {0} de elemente"] },
+  "list.copied": { "en": ["{0} row copied", "{0} rows copied"], "ro": ["{0} rând copiat", "{0} rânduri copiate", "{0} de rânduri copiate"] },
+  "list.notCopied": { "en": "Not copied. Another program holds the clipboard.", "ro": "Nu s-a copiat. Alt program folosește clipboardul." }
+}

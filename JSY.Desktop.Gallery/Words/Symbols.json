@@ -1,0 +1,4 @@
+{
+  "Find a symbol": { "en": "Find a symbol", "ro": "Caută un simbol" },
+  "{1} of {0} symbols · Type to filter": { "en": ["{1} of {0} symbol · Type to filter", "{1} of {0} symbols · Type to filter"], "ro": ["{1} din {0} simbol · Scrie ca să filtrezi", "{1} din {0} simboluri · Scrie ca să filtrezi", "{1} din {0} de simboluri · Scrie ca să filtrezi"] }
+}

@@ -1,0 +1,15 @@
+{
+  "Looking for available disks…": { "en": "Looking for available disks…", "ro": "Se caută discuri disponibile…" },
+  "Waiting for inventory": { "en": "Waiting for inventory", "ro": "Se așteaptă lista de discuri" },
+  "Backup not saved": { "en": "Backup not saved", "ro": "Copia de siguranță nu a fost salvată" },
+  "The destination is full. Free some space, then try again.": { "en": "The destination is full. Free some space, then try again.", "ro": "Destinația este plină. Eliberează spațiu, apoi încearcă din nou." },
+  "Show the notice again": { "en": "Show the notice again", "ro": "Arată mesajul din nou" },
+  "All 42 files match the source.": { "en": "All 42 files match the source.", "ro": "Toate cele 42 de fișiere sunt la fel ca în sursă." },
+  "Two disks are attached. Check account access before copying.": { "en": "Two disks are attached. Check account access before copying.", "ro": "Sunt atașate două discuri. Verifică accesul contului înainte de copiere." },
+  "Verified · All 12 files match the source.": { "en": "Verified · All 12 files match the source.", "ro": "Reușit · Toate cele 12 fișiere sunt la fel ca în sursă." },
+  "Partial · 11 copied, 1 skipped. Review its permissions before retrying.": { "en": "Partial · 11 copied, 1 skipped. Review its permissions before retrying.", "ro": "Parțial · 11 copiate, 1 omis. Verifică-i permisiunile înainte să încerci din nou." },
+  "Attention · One backup was never compared with its files.": { "en": "Attention · One backup was never compared with its files.", "ro": "Atenție · O copie de siguranță nu a fost niciodată comparată cu fișierele ei." },
+  "Failed · The destination is read-only. Choose a writable folder.": { "en": "Failed · The destination is read-only. Choose a writable folder.", "ro": "Eșuat · Destinația poate fi doar citită. Alege un folder în care se poate scrie." },
+  "Cancelled · No files changed.": { "en": "Cancelled · No files changed.", "ro": "Anulat · Nu s-a schimbat niciun fișier." },
+  "Unconfirmed · The disk disconnected. Inspect the destination before retrying.": { "en": "Unconfirmed · The disk disconnected. Inspect the destination before retrying.", "ro": "Neconfirmat · Discul s-a deconectat. Verifică destinația înainte să încerci din nou." }
+}

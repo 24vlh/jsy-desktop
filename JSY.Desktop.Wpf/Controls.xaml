@@ -1,0 +1,2076 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:jsy="clr-namespace:Jsy.Desktop">
+  <!-- A style with OverridesDefaultStyle says all that its control needs. WPF then never reads the looks of Windows, which takes a tenth of a second at the start,
+       and a control looks and behaves the same whatever Windows does. Menu, StatusBar and RichTextBox keep a part of theirs. -->
+  <!-- The defaults also allow Blend to render controls without running the host. Theme.Apply sets them from Values.json. -->
+  <x:Static x:Key="Plex" Member="jsy:Words.Font"/>
+  <sys:Double x:Key="target">36</sys:Double>
+  <sys:Double x:Key="row">52</sys:Double>
+  <sys:Double x:Key="gap">12</sys:Double>
+  <sys:Double x:Key="inset">16</sys:Double>
+  <sys:Double x:Key="inline">8</sys:Double>
+  <!-- Between the parts of a page, and from the work to the edge of its sheet. -->
+  <sys:Double x:Key="section">32</sys:Double>
+  <sys:Double x:Key="sheet">24</sys:Double>
+  <Thickness x:Key="space">0,4,8,4</Thickness>
+  <!-- These stay the same in compact and regular. -->
+  <!-- How strongly the inside of a symbol is filled. Nothing in contrast. -->
+  <sys:Double x:Key="symbol-shade">.16</sys:Double>
+  <sys:Double x:Key="space-4">4</sys:Double>
+  <sys:Double x:Key="space-8">8</sys:Double>
+  <sys:Double x:Key="space-12">12</sys:Double>
+  <sys:Double x:Key="space-16">16</sys:Double>
+  <sys:Double x:Key="space-24">24</sys:Double>
+  <sys:Double x:Key="space-32">32</sys:Double>
+  <sys:Double x:Key="space-40">40</sys:Double>
+  <CornerRadius x:Key="corner-small">4</CornerRadius>
+  <CornerRadius x:Key="corner-control">8</CornerRadius>
+  <CornerRadius x:Key="corner-panel">12</CornerRadius>
+  <SolidColorBrush x:Key="canvas" Color="#ffffff"/>
+  <SolidColorBrush x:Key="surface" Color="#edeeeb"/>
+  <SolidColorBrush x:Key="surface-soft" Color="#f6f7f5"/>
+  <SolidColorBrush x:Key="raised" Color="#ffffff"/>
+  <SolidColorBrush x:Key="text" Color="#1d1e1c"/>
+  <SolidColorBrush x:Key="text-muted" Color="#575856"/>
+  <SolidColorBrush x:Key="border" Color="#d8dad7"/>
+  <SolidColorBrush x:Key="border-strong" Color="#7f817e"/>
+  <SolidColorBrush x:Key="focus" Color="#1d1e1c"/>
+  <SolidColorBrush x:Key="info" Color="#1c5991"/>
+  <SolidColorBrush x:Key="info-soft" Color="#e7f2fe"/>
+  <SolidColorBrush x:Key="positive" Color="#006437"/>
+  <SolidColorBrush x:Key="positive-soft" Color="#e6f5ea"/>
+  <SolidColorBrush x:Key="warning" Color="#7a5000"/>
+  <SolidColorBrush x:Key="warning-soft" Color="#faefe1"/>
+  <SolidColorBrush x:Key="negative" Color="#a5002c"/>
+  <SolidColorBrush x:Key="negative-soft" Color="#feecec"/>
+  <SolidColorBrush x:Key="on-negative" Color="#ffffff"/>
+  <!-- Found words in a text, and the series of a diagram. -->
+  <SolidColorBrush x:Key="mark" Color="#ffe9a6"/>
+  <SolidColorBrush x:Key="on-mark" Color="#1d1e1c"/>
+  <SolidColorBrush x:Key="data-1" Color="#2a6fb8"/>
+  <SolidColorBrush x:Key="data-2" Color="#d0561b"/>
+  <SolidColorBrush x:Key="data-3" Color="#00897b"/>
+  <SolidColorBrush x:Key="data-4" Color="#9a7000"/>
+  <SolidColorBrush x:Key="data-5" Color="#7d55d0"/>
+  <SolidColorBrush x:Key="data-6" Color="#cc3f78"/>
+  <SolidColorBrush x:Key="backdrop" Color="#73141816"/>
+  <SolidColorBrush x:Key="accent" Color="#a93e11"/>
+  <SolidColorBrush x:Key="on-accent" Color="#ffffff"/>
+  <SolidColorBrush x:Key="accent-soft" Color="#f6ece7"/>
+  <SolidColorBrush x:Key="disabled" Color="#575856"/>
+  <SolidColorBrush x:Key="hover" Color="#0f1d1e1c"/>
+  <SolidColorBrush x:Key="pressed" Color="#1f1d1e1c"/>
+  <!-- The second button: light with a pale line in light, a part of the text colour without a line in dark. -->
+  <SolidColorBrush x:Key="button" Color="#ffffff"/>
+  <SolidColorBrush x:Key="button-hover" Color="#0f1d1e1c"/>
+  <SolidColorBrush x:Key="button-pressed" Color="#1f1d1e1c"/>
+  <SolidColorBrush x:Key="button-off" Color="#0f1d1e1c"/>
+  <SolidColorBrush x:Key="button-line" Color="#a9aca8"/>
+  <SolidColorBrush x:Key="chosen" Color="#24a93e11"/>
+  <SolidColorBrush x:Key="hover-filled" Color="#1f000000"/>
+  <SolidColorBrush x:Key="pressed-filled" Color="#3d000000"/>
+  <SolidColorBrush x:Key="disabled-line" Color="#d8dad7"/>
+  <SolidColorBrush x:Key="disabled-edge" Color="#d8dad7"/>
+  <SolidColorBrush x:Key="ring" Color="#d8dad7"/>
+  <SolidColorBrush x:Key="track" Color="#d8dad7"/>
+  <SolidColorBrush x:Key="outline" Color="Transparent"/>
+  <SolidColorBrush x:Key="outline-filled" Color="Transparent"/>
+  <SolidColorBrush x:Key="disabled-dash" Color="Transparent"/>
+  <SolidColorBrush x:Key="info-line" Color="Transparent"/>
+  <SolidColorBrush x:Key="positive-line" Color="Transparent"/>
+  <SolidColorBrush x:Key="warning-line" Color="Transparent"/>
+  <SolidColorBrush x:Key="negative-line" Color="Transparent"/>
+  <SolidColorBrush x:Key="quiet-line" Color="Transparent"/>
+  <SolidColorBrush x:Key="window-line" Color="Transparent"/>
+  <!-- What is chosen, under the pointer or switched off is tinted in light and dark, and gets a border in contrast. The same goes for a group and for a button without a line of its own.
+       So "outline", "disabled-dash" and every "-line" brush except "button-line" and "disabled-line" are only visible in contrast. -->
+  <DropShadowEffect x:Key="menu-shadow" Direction="270" ShadowDepth="6" BlurRadius="20" Opacity=".16" Color="#141816" RenderingBias="Performance"/>
+  <!-- The text size chosen in Windows or in the app, for menus and hints. They are windows of their own and take it from here. -->
+  <ScaleTransform x:Key="text-zoom" ScaleX="1" ScaleY="1"/>
+  <TextFormattingMode x:Key="text-mode">Display</TextFormattingMode>
+  <Style TargetType="Window" x:Key="JsyWindow">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FontFamily" Value="{StaticResource Plex}"/>
+    <Setter Property="FontSize" Value="16"/>
+    <!-- Every text inside inherits this. Text in another size gets its own line height from the styles below. -->
+    <Setter Property="TextBlock.LineHeight" Value="24"/><Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="Background" Value="{DynamicResource canvas}"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="TextOptions.TextFormattingMode" Value="{DynamicResource text-mode}"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+    <!-- The title bar that Windows draws has the colour of the page. -->
+    <Setter Property="jsy:WindowFrame.Caption" Value="{DynamicResource canvas}"/>
+    <Setter Property="jsy:WindowFrame.Edge" Value="{DynamicResource window-line}"/>
+    <Setter Property="jsy:Theme.Group" Value="{DynamicResource surface-soft}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Window">
+          <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <!-- Everything inside grows with the text size, so words, controls and distances keep their relation. -->
+            <AdornerDecorator><ContentPresenter LayoutTransform="{DynamicResource text-zoom}"/></AdornerDecorator>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The five text sizes with their line heights, without margins. -->
+  <Style TargetType="TextBlock" x:Key="TitleText">
+    <Setter Property="AutomationProperties.HeadingLevel" Value="Level1"/>
+    <Setter Property="FontSize" Value="28"/><Setter Property="LineHeight" Value="36"/><Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style TargetType="TextBlock" x:Key="HeadingText">
+    <Setter Property="AutomationProperties.HeadingLevel" Value="Level2"/>
+    <Setter Property="FontSize" Value="22"/><Setter Property="LineHeight" Value="30"/><Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style TargetType="TextBlock" x:Key="LeadText">
+    <Setter Property="FontSize" Value="18"/><Setter Property="LineHeight" Value="26"/><Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style TargetType="TextBlock" x:Key="BodyText">
+    <Setter Property="FontSize" Value="16"/><Setter Property="LineHeight" Value="24"/><Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <!-- The heading of a part of a page or a panel, in the size of the text. -->
+  <Style TargetType="TextBlock" x:Key="SectionText" BasedOn="{StaticResource BodyText}">
+    <Setter Property="AutomationProperties.HeadingLevel" Value="Level3"/><Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style TargetType="TextBlock" x:Key="SmallText">
+    <Setter Property="FontSize" Value="14"/><Setter Property="LineHeight" Value="20"/><Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <!-- For words that WPF makes from a text. A line that is too long ends with dots. -->
+  <!-- Words on a control that go on in the next line when their place is narrow. Words that a person can't read whole are worse than a taller button. -->
+  <Style TargetType="TextBlock" x:Key="JsyWholeText"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+  <Style TargetType="AccessText" x:Key="JsyWholeKeyText"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+  <Style TargetType="TextBlock" x:Key="JsyCutText"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+  <!-- Let WPF decide when to show a keyboard cue. A pointer can give a
+       button keyboard focus without requesting a navigation outline. -->
+  <Style x:Key="JsyKeyboardFocus" TargetType="Control">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Control">
+          <Border BorderBrush="{DynamicResource focus}" BorderThickness="2" CornerRadius="8"
+                  IsHitTestVisible="False" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- Around a control, with a gap of 2. -->
+  <Style x:Key="JsyButtonFocus" TargetType="Control">
+    <Setter Property="Margin" Value="-4"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Control">
+          <Border BorderBrush="{DynamicResource focus}" BorderThickness="2" CornerRadius="12"
+                  IsHitTestVisible="False" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- Inside a row, a tab or a menu item, where a ring around it would be cut off. -->
+  <Style x:Key="JsyFocusLine" TargetType="Control" BasedOn="{StaticResource JsyKeyboardFocus}"/>
+  <Style x:Key="JsyRowFocusLine" TargetType="Control" BasedOn="{StaticResource JsyKeyboardFocus}"><Setter Property="Margin" Value="1"/></Style>
+  <!-- A quiet button has a field only under the pointer. With the ring the keyboard shows the same field, so both see how far the button reaches. -->
+  <Style x:Key="JsyQuietFocus" TargetType="Control" BasedOn="{StaticResource JsyButtonFocus}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Control">
+          <Grid IsHitTestVisible="False" SnapsToDevicePixels="True">
+            <Border x:Name="Field" Margin="4" CornerRadius="8" Background="{DynamicResource hover}"/>
+            <Border BorderBrush="{DynamicResource focus}" BorderThickness="2" CornerRadius="12"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The second button. Its line is paler than the one of a field, and its words are strong and in the middle, so nobody takes it for something to type or choose in. -->
+  <Style TargetType="Button">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyButtonFocus}"/>
+    <Setter Property="Background" Value="{DynamicResource button}"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/><Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource button-line}"/>
+    <Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="14,5"/>
+    <Setter Property="MinHeight" Value="{DynamicResource target}"/>
+    <Setter Property="Margin" Value="{DynamicResource space}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <!-- Two borders, so that the fill reaches the edge also where the frame does not show. -->
+            <Border x:Name="Surface" CornerRadius="{TemplateBinding jsy:Theme.Corners}" Background="{TemplateBinding Background}"/>
+            <Border x:Name="Frame" CornerRadius="{TemplateBinding jsy:Theme.Corners}" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}"/>
+            <Border x:Name="Wash" CornerRadius="{TemplateBinding jsy:Theme.Corners}"/><Border x:Name="Edge" CornerRadius="{TemplateBinding jsy:Theme.Corners}" BorderThickness="2"/>
+            <Rectangle x:Name="Dash" Visibility="Collapsed" RadiusX="8" RadiusY="8" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="4 3"/>
+            <DockPanel Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+              <!-- BusyButton places its spinner here. -->
+              <Decorator x:Name="PART_Busy" DockPanel.Dock="Left" Visibility="Collapsed"/>
+              <ContentPresenter x:Name="PART_Content" RecognizesAccessKey="False">
+                <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource JsyWholeText}"><Setter Property="TextAlignment" Value="Center"/></Style></ContentPresenter.Resources>
+              </ContentPresenter>
+            </DockPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource button-hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource button-pressed}"/></Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsQuiet" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/>
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsQuiet" Value="True"/><Condition Property="IsPressed" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/>
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsFilled" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover-filled}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline-filled}"/>
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsFilled" Value="True"/><Condition Property="IsPressed" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed-filled}"/>
+            </MultiTrigger>
+            <Trigger Property="jsy:BusyButton.IsBusy" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="Transparent"/><Setter TargetName="Edge" Property="BorderBrush" Value="Transparent"/>
+              <Setter Property="Cursor" Value="AppStarting"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Dash" Property="Visibility" Value="Visible"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource button-off}"/><Setter Property="Foreground" Value="{DynamicResource disabled}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Cursor" Value="Arrow"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <!-- A full field. The main button and the red one share it, and nothing else: only the main one steps back while something else leads. -->
+  <Style TargetType="Button" x:Key="JsyFilled" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="jsy:Theme.IsFilled" Value="True"/><Setter Property="BorderBrush" Value="{DynamicResource quiet-line}"/>
+  </Style>
+  <Style TargetType="Button" x:Key="Primary" BasedOn="{StaticResource JsyFilled}">
+    <Setter Property="Background" Value="{DynamicResource accent}"/><Setter Property="Foreground" Value="{DynamicResource on-accent}"/>
+    <Style.Triggers>
+      <MultiTrigger>
+        <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsBehind" Value="True"/><Condition Property="IsEnabled" Value="True"/></MultiTrigger.Conditions>
+        <Setter Property="jsy:Theme.IsFilled" Value="False"/>
+        <Setter Property="Background" Value="{DynamicResource button}"/><Setter Property="BorderBrush" Value="{DynamicResource button-line}"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+      </MultiTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="Button" x:Key="Danger" BasedOn="{StaticResource JsyFilled}">
+    <Setter Property="Background" Value="{DynamicResource negative}"/><Setter Property="Foreground" Value="{DynamicResource on-negative}"/>
+  </Style>
+  <!-- Only words. In contrast it has a line as the second button does, or it would look like text. -->
+  <Style TargetType="Button" x:Key="Quiet" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="jsy:Theme.IsQuiet" Value="True"/><Setter Property="FocusVisualStyle" Value="{StaticResource JsyQuietFocus}"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="{DynamicResource quiet-line}"/>
+    <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="Transparent"/></Trigger></Style.Triggers>
+  </Style>
+  <!-- Only a symbol, or an entry among others of its kind. Nobody takes it for text, and a frame around each of them would be a fence. -->
+  <Style TargetType="Button" x:Key="JsyBareButton" BasedOn="{StaticResource Quiet}"><Setter Property="BorderThickness" Value="0"/></Style>
+  <!-- A button that looks like a link. It has no padding, so its words stand in line with the text around it. -->
+  <Style x:Key="JsyLinkFocus" TargetType="Control" BasedOn="{StaticResource JsyKeyboardFocus}"><Setter Property="Margin" Value="-8,-2"/></Style>
+  <Style TargetType="Button" x:Key="Link" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyLinkFocus}"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Foreground" Value="{DynamicResource accent}"/>
+    <Setter Property="FontWeight" Value="Normal"/>
+    <Setter Property="Padding" Value="0"/><Setter Property="MinHeight" Value="28"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="{TemplateBinding Background}">
+            <Border x:Name="Wash" Margin="-6,0" CornerRadius="8"/><Border x:Name="Edge" Margin="-6,0" CornerRadius="8" BorderThickness="2"/>
+            <DockPanel Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+              <Decorator x:Name="PART_Busy" DockPanel.Dock="Left" Visibility="Collapsed"/>
+              <ContentPresenter x:Name="PART_Content" RecognizesAccessKey="False">
+                <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource JsyWholeText}"/></ContentPresenter.Resources>
+              </ContentPresenter>
+            </DockPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <Trigger Property="jsy:BusyButton.IsBusy" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="Transparent"/><Setter TargetName="Edge" Property="BorderBrush" Value="Transparent"/>
+              <Setter Property="Cursor" Value="AppStarting"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="Transparent"/></Trigger></Style.Triggers>
+  </Style>
+  <!-- A line in a panel that can be pressed over its full width. -->
+  <Style x:Key="JsyLineFocus" TargetType="Control" BasedOn="{StaticResource JsyKeyboardFocus}"><Setter Property="Margin" Value="-8,0"/></Style>
+  <Style x:Key="JsyLineButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyLineFocus}"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="Normal"/>
+    <Setter Property="Padding" Value="0,6"/><Setter Property="Margin" Value="0"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <Grid>
+              <Border x:Name="Wash" Margin="-8,0" CornerRadius="8"/><Border x:Name="Edge" Margin="-8,0" CornerRadius="8" BorderThickness="2"/>
+              <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="Transparent"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <!-- One of several ways that act at once, as a card. It has the arrow of a line and not the ring of a choice. -->
+  <Style x:Key="JsyActionCard" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="jsy:Theme.IsQuiet" Value="True"/><Setter Property="jsy:Theme.Corners" Value="12"/>
+    <Setter Property="Background" Value="{DynamicResource raised}"/><Setter Property="BorderBrush" Value="{DynamicResource border}"/><Setter Property="FontWeight" Value="Normal"/>
+    <Setter Property="Padding" Value="14,12"/><Setter Property="Margin" Value="0"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Top"/>
+  </Style>
+  <!-- A button in the title bar, as in Windows. Windows itself watches the pointer over the one that maximises, so WindowFrame says when it is over or pressed. -->
+  <Style x:Key="JsyCaption" TargetType="Button">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Width" Value="46"/><Setter Property="Margin" Value="0"/><Setter Property="Padding" Value="0"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid x:Name="Back" Background="{TemplateBinding Background}">
+            <Border x:Name="Wash"/><Border x:Name="Edge" BorderThickness="2"/>
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="jsy:WindowFrame.IsOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <Trigger Property="jsy:WindowFrame.IsDown" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="Tag" Value="close"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Back" Property="Background" Value="{DynamicResource negative}"/><Setter Property="Foreground" Value="{DynamicResource on-negative}"/>
+              <Setter TargetName="Wash" Property="Background" Value="Transparent"/><Setter TargetName="Edge" Property="BorderBrush" Value="Transparent"/>
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="Tag" Value="close"/><Condition Property="jsy:WindowFrame.IsOver" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Back" Property="Background" Value="{DynamicResource negative}"/><Setter Property="Foreground" Value="{DynamicResource on-negative}"/>
+              <Setter TargetName="Wash" Property="Background" Value="Transparent"/><Setter TargetName="Edge" Property="BorderBrush" Value="Transparent"/>
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="Tag" Value="close"/><Condition Property="IsPressed" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Back" Property="Background" Value="{DynamicResource negative}"/><Setter Property="Foreground" Value="{DynamicResource on-negative}"/>
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed-filled}"/>
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="Tag" Value="close"/><Condition Property="jsy:WindowFrame.IsDown" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Back" Property="Background" Value="{DynamicResource negative}"/><Setter Property="Foreground" Value="{DynamicResource on-negative}"/>
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed-filled}"/>
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The name of a column that sorts the list. The words stand exactly above those in the rows, and the tint reaches into the gap beside them. -->
+  <Style x:Key="JsyColumnFocus" TargetType="Control" BasedOn="{StaticResource JsyKeyboardFocus}"><Setter Property="Margin" Value="-6,0"/></Style>
+  <Style x:Key="JsyColumnName" TargetType="Button">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyColumnFocus}"/>
+    <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="TextBlock.LineHeight" Value="20"/><Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource text-muted}"/>
+    <Setter Property="Margin" Value="0"/><Setter Property="Padding" Value="0"/><Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="{TemplateBinding Background}">
+            <Border x:Name="Wash" Margin="-6,0" CornerRadius="8"/><Border x:Name="Edge" Margin="-6,0" CornerRadius="8" BorderThickness="2"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+              <Setter Property="Foreground" Value="{DynamicResource text}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- A symbol to press inside a calendar or a date field. The Tag names the symbol. WPF puts words for a screen reader into the Content, and they do not show. -->
+  <Style x:Key="JsySymbolButton" TargetType="Button">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyKeyboardFocus}"/><Setter Property="Focusable" Value="False"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="MinWidth" Value="{DynamicResource target}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="2"/>
+            <jsy:Symbol Glyph="{TemplateBinding Tag}" Width="18" Height="18"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- A text field shows its ring also after a click, because it always takes the keys. -->
+  <ControlTemplate x:Key="JsyField" TargetType="TextBoxBase">
+    <Grid>
+      <Border x:Name="Outline" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+      <Rectangle x:Name="Dash" Visibility="Collapsed" RadiusX="8" RadiusY="8" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="4 3"/>
+      <ScrollViewer x:Name="PART_ContentHost" Margin="1" Focusable="False"/>
+      <Border x:Name="Ring" Visibility="Collapsed" Margin="-4" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource focus}" IsHitTestVisible="False"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="jsy:Theme.IsInvalid" Value="True">
+        <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource negative}"/><Setter TargetName="Outline" Property="BorderThickness" Value="2"/>
+      </Trigger>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Dash" Property="Visibility" Value="Visible"/></Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="JsyFieldLook" TargetType="Control">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Background" Value="{DynamicResource raised}"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border-strong}"/><Setter Property="BorderThickness" Value="1"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource text-muted}"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource surface-soft}"/><Setter Property="Foreground" Value="{DynamicResource disabled}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource disabled-line}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <!-- What every field for text needs, also the one inside another field. The chosen text has the colours of Windows. -->
+  <Style x:Key="JsyTextField" TargetType="Control" BasedOn="{StaticResource JsyFieldLook}">
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="AllowDrop" Value="True"/><Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
+    <Setter Property="ScrollViewer.PanningMode" Value="VerticalFirst"/><Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="TextBoxBase.SelectionBrush" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}"/><Setter Property="TextBoxBase.SelectionTextBrush" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}"/>
+    <Style.Triggers>
+      <!-- Only for an application that wants to see what is chosen while the keyboard is elsewhere. It is quieter then. -->
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="TextBoxBase.IsInactiveSelectionHighlightEnabled" Value="True"/><Condition Property="TextBoxBase.IsSelectionActive" Value="False"/>
+        </MultiTrigger.Conditions>
+        <Setter Property="TextBoxBase.SelectionBrush" Value="{DynamicResource {x:Static SystemColors.InactiveSelectionHighlightBrushKey}}"/>
+        <Setter Property="TextBoxBase.SelectionTextBrush" Value="{DynamicResource {x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}}"/>
+      </MultiTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="TextBox" BasedOn="{StaticResource JsyTextField}">
+    <Setter Property="CaretBrush" Value="{DynamicResource text}"/>
+    <Setter Property="Padding" Value="9,5"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="MinHeight" Value="{DynamicResource target}"/>
+    <Setter Property="Margin" Value="0,4,0,6"/>
+    <Setter Property="Template" Value="{StaticResource JsyField}"/>
+    <Style.Triggers>
+      <!-- A text with several lines: it begins at the top and shows three of them. It grows with the text and scrolls when it is long. -->
+      <Trigger Property="AcceptsReturn" Value="True">
+        <Setter Property="VerticalContentAlignment" Value="Top"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="MinLines" Value="3"/><Setter Property="MaxLines" Value="12"/>
+      </Trigger>
+      <!-- WPF refuses a field whose least lines are more than its most. -->
+      <Trigger Property="MaxLines" Value="1"><Setter Property="MinLines" Value="1"/></Trigger>
+      <Trigger Property="MaxLines" Value="2"><Setter Property="MinLines" Value="2"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="jsy:SearchField" BasedOn="{StaticResource {x:Type TextBox}}">
+    <!-- WPF closes the inside of a text field to the Tab key. The cross in it has to be reachable. -->
+    <Setter Property="KeyboardNavigation.TabNavigation" Value="Local"/><Setter Property="Padding" Value="6,5"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="jsy:SearchField">
+          <Grid>
+            <Border x:Name="Outline" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Rectangle x:Name="Dash" Visibility="Collapsed" RadiusX="8" RadiusY="8" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="4 3"/>
+            <DockPanel Margin="1">
+              <jsy:Symbol Glyph="search" Width="18" Height="18" Margin="9,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource text-muted}"/>
+              <Button x:Name="PART_Clear" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" FocusVisualStyle="{StaticResource JsyKeyboardFocus}"
+                      MinWidth="{DynamicResource target}" MinHeight="0" Margin="0" Padding="0"><jsy:Symbol Glyph="close" Width="16" Height="16"/></Button>
+              <Grid>
+                <TextBlock x:Name="Hint" Visibility="Collapsed" Text="{TemplateBinding Hint}" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource text-muted}" IsHitTestVisible="False"/>
+                <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
+              </Grid>
+            </DockPanel>
+            <Border x:Name="Ring" Visibility="Collapsed" Margin="-4" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource focus}" IsHitTestVisible="False"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Hint" Property="Visibility" Value="Visible"/><Setter TargetName="PART_Clear" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible"/></Trigger>
+            <!-- The cross has a ring of its own. -->
+            <Trigger SourceName="PART_Clear" Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Dash" Property="Visibility" Value="Visible"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="jsy:OutputText" BasedOn="{StaticResource {x:Type TextBox}}">
+    <Setter Property="FontFamily" Value="{x:Static jsy:EvenText.Font}"/><Setter Property="FontSize" Value="14"/>
+    <Setter Property="TextBlock.LineHeight" Value="20"/><Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="Background" Value="{Binding Path=(jsy:Theme.Group), RelativeSource={RelativeSource Self}}"/><Setter Property="BorderBrush" Value="{DynamicResource quiet-line}"/>
+    <Setter Property="Padding" Value="8,8"/><Setter Property="VerticalContentAlignment" Value="Top"/>
+    <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+  </Style>
+  <!-- The parts of its document have their looks only from Windows. -->
+  <Style TargetType="RichTextBox" BasedOn="{StaticResource JsyTextField}">
+    <Setter Property="OverridesDefaultStyle" Value="False"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource text}"/><Setter Property="Template" Value="{StaticResource JsyField}"/>
+  </Style>
+  <!-- The text of a password field while it shows, inside the field. -->
+  <Style x:Key="JsyShownText" TargetType="TextBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="AllowDrop" Value="True"/><Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
+    <Setter Property="ScrollViewer.PanningMode" Value="VerticalFirst"/><Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="TextBoxBase.SelectionBrush" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}"/><Setter Property="TextBoxBase.SelectionTextBrush" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/><Setter Property="CaretBrush" Value="{DynamicResource text}"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/></ControlTemplate></Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="TextBoxBase.IsInactiveSelectionHighlightEnabled" Value="True"/><Condition Property="TextBoxBase.IsSelectionActive" Value="False"/>
+        </MultiTrigger.Conditions>
+        <Setter Property="TextBoxBase.SelectionBrush" Value="{DynamicResource {x:Static SystemColors.InactiveSelectionHighlightBrushKey}}"/>
+        <Setter Property="TextBoxBase.SelectionTextBrush" Value="{DynamicResource {x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}}"/>
+      </MultiTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="PasswordBox" BasedOn="{StaticResource JsyTextField}">
+    <Setter Property="PasswordChar" Value="●"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource text}"/>
+    <Setter Property="Padding" Value="9,5"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="MinHeight" Value="{DynamicResource target}"/>
+    <Setter Property="Margin" Value="0,4,0,6"/>
+    <!-- WPF closes the inside of this field to the Tab key. The button in it has to be reachable. -->
+    <Setter Property="KeyboardNavigation.TabNavigation" Value="Local"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="PasswordBox">
+          <Grid>
+            <Border x:Name="Outline" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Rectangle x:Name="Dash" Visibility="Collapsed" RadiusX="8" RadiusY="8" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="4 3"/>
+            <DockPanel Margin="1">
+              <jsy:PasswordReveal x:Name="Reveal" DockPanel.Dock="Right"/>
+              <Grid>
+                <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                <Decorator x:Name="PART_Shown"/>
+              </Grid>
+            </DockPanel>
+            <Border x:Name="Ring" Visibility="Collapsed" Margin="-4" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource focus}" IsHitTestVisible="False"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="jsy:Theme.IsInvalid" Value="True">
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource negative}"/><Setter TargetName="Outline" Property="BorderThickness" Value="2"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible"/></Trigger>
+            <!-- The button inside has a ring of its own. -->
+            <Trigger SourceName="Reveal" Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="jsy:PasswordReveal.IsOffered" Value="False"><Setter TargetName="Reveal" Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Dash" Property="Visibility" Value="Visible"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- What drops down from a field, in the look of a menu. The margin leaves room for the shadow. -->
+  <Style x:Key="JsyDropDown" TargetType="ContentControl">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Grid Margin="12,6,12,20">
+            <Border Background="{DynamicResource raised}" CornerRadius="12" Effect="{DynamicResource menu-shadow}"/>
+            <Border Background="{DynamicResource raised}" CornerRadius="12"/>
+            <ContentPresenter/>
+            <Border BorderBrush="{DynamicResource border}" BorderThickness="1" CornerRadius="12" IsHitTestVisible="False"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- A choice field in which the person can also write. -->
+  <ControlTemplate x:Key="JsyEditableChoice" TargetType="ComboBox">
+    <Grid>
+      <Border x:Name="Outline" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+      <Rectangle x:Name="Dash" Visibility="Collapsed" RadiusX="8" RadiusY="8" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="4 3"/>
+      <DockPanel Margin="1">
+        <ToggleButton DockPanel.Dock="Right" Width="34" ClickMode="Press" Focusable="False" Foreground="{TemplateBinding Foreground}"
+                      IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+          <ToggleButton.Template>
+            <ControlTemplate TargetType="ToggleButton">
+              <Grid Background="Transparent">
+                <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="2"/>
+                <Path Data="M0 0 L5 5 L10 0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </ToggleButton.Template>
+        </ToggleButton>
+        <TextBox x:Name="PART_EditableTextBox" Style="{StaticResource JsyShownText}" Padding="9,0,4,0" VerticalContentAlignment="Center"
+                 IsReadOnly="{Binding IsReadOnly,RelativeSource={RelativeSource TemplatedParent}}"/>
+      </DockPanel>
+      <Border x:Name="Ring" Visibility="Collapsed" Margin="-4" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource focus}" IsHitTestVisible="False"/>
+      <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" HorizontalOffset="-12" VerticalOffset="-2" AllowsTransparency="True" Focusable="False">
+        <ContentControl Style="{StaticResource JsyDropDown}">
+          <ScrollViewer Focusable="False" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+            <ItemsPresenter Margin="5" KeyboardNavigation.DirectionalNavigation="Contained"/>
+          </ScrollViewer>
+        </ContentControl>
+      </Popup>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="jsy:Theme.IsInvalid" Value="True">
+        <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource negative}"/><Setter TargetName="Outline" Property="BorderThickness" Value="2"/>
+      </Trigger>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Dash" Property="Visibility" Value="Visible"/><Setter TargetName="PART_EditableTextBox" Property="Foreground" Value="{DynamicResource disabled}"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style TargetType="ComboBox" BasedOn="{StaticResource JsyFieldLook}">
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/><Setter Property="ScrollViewer.PanningMode" Value="Both"/><Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyButtonFocus}"/>
+    <Setter Property="MinHeight" Value="{DynamicResource target}"/>
+    <Setter Property="Margin" Value="{DynamicResource space}"/><Setter Property="Padding" Value="10,5"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <!-- Only the rows in view are made, so a field with thousands of choices opens at once. -->
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+    <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></Setter.Value></Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid>
+            <ToggleButton ClickMode="Press" Focusable="False" Background="Transparent"
+                          IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+              <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template>
+            </ToggleButton>
+            <Border x:Name="Outline" IsHitTestVisible="False" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Rectangle x:Name="Dash" IsHitTestVisible="False" Visibility="Collapsed" RadiusX="8" RadiusY="8" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="4 3"/>
+            <ContentPresenter Margin="12,5,36,5" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                              VerticalAlignment="Center" IsHitTestVisible="False">
+              <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource JsyCutText}"/></ContentPresenter.Resources>
+            </ContentPresenter>
+            <Path Data="M0 0 L5 5 L10 0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7" Margin="0,0,13,0"
+                  HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" HorizontalOffset="-12" VerticalOffset="-2" AllowsTransparency="True" Focusable="False">
+              <ContentControl Style="{StaticResource JsyDropDown}">
+                <ScrollViewer Focusable="False" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                  <ItemsPresenter Margin="5" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                </ScrollViewer>
+              </ContentControl>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="jsy:Theme.IsInvalid" Value="True">
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource negative}"/><Setter TargetName="Outline" Property="BorderThickness" Value="2"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Dash" Property="Visibility" Value="Visible"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsEditable" Value="True"><Setter Property="IsTabStop" Value="False"/><Setter Property="Template" Value="{StaticResource JsyEditableChoice}"/></Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions><Condition Property="IsGrouping" Value="True"/><Condition Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="False"/></MultiTrigger.Conditions>
+        <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
+      </MultiTrigger>
+    </Style.Triggers>
+  </Style>
+  <!-- Picker: it works like a button and looks like every other field to choose from. -->
+  <Style x:Key="JsyPicker" TargetType="Button" BasedOn="{StaticResource JsyFieldLook}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyButtonFocus}"/>
+    <Setter Property="MinHeight" Value="{DynamicResource target}"/>
+    <Setter Property="Margin" Value="{DynamicResource space}"/><Setter Property="Padding" Value="10,5"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <Border x:Name="Outline" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Rectangle x:Name="Dash" Visibility="Collapsed" RadiusX="8" RadiusY="8" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="4 3"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="jsy:Theme.IsInvalid" Value="True">
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource negative}"/><Setter TargetName="Outline" Property="BorderThickness" Value="2"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Dash" Property="Visibility" Value="Visible"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- One row in a list: tinted under the pointer, the soft app colour with a bar at the start when chosen. -->
+  <ControlTemplate x:Key="JsyRow" TargetType="ListBoxItem">
+    <!-- A row with a line below it has the line outside the chosen area. -->
+    <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+      <Border x:Name="Item" Background="{TemplateBinding Background}" CornerRadius="8">
+        <Grid>
+          <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="1"/>
+          <Border x:Name="Bar" Visibility="Collapsed" Width="3" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource accent}"/>
+          <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+        </Grid>
+      </Border>
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+      </Trigger>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter TargetName="Item" Property="Background" Value="{DynamicResource accent-soft}"/><Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Wash" Property="Background" Value="Transparent"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+        <Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style TargetType="ComboBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyRowFocusLine}"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="10,4"/><Setter Property="MinHeight" Value="{DynamicResource target}"/>
+    <Setter Property="Template"><Setter.Value>
+      <ControlTemplate TargetType="ComboBoxItem">
+        <Border x:Name="Item" Background="{TemplateBinding Background}" CornerRadius="8" SnapsToDevicePixels="True">
+          <Grid>
+            <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="2"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <!-- Strong words tell the chosen one also without colour. -->
+          <Trigger Property="IsSelected" Value="True">
+            <Setter TargetName="Item" Property="Background" Value="{DynamicResource chosen}"/><Setter Property="FontWeight" Value="SemiBold"/>
+          </Trigger>
+          <Trigger Property="IsHighlighted" Value="True">
+            <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter.Value></Setter>
+    <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/></Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="JsyMarkLook" TargetType="ToggleButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyButtonFocus}"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="Background" Value="{DynamicResource raised}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border-strong}"/><Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource text-muted}"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource surface-soft}"/><Setter Property="Foreground" Value="{DynamicResource disabled}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource disabled-line}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="CheckBox" BasedOn="{StaticResource JsyMarkLook}">
+    <Setter Property="Margin" Value="0,6,10,6"/><Setter Property="Padding" Value="0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid Width="20" Height="20" Margin="0,2" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+              <Border x:Name="Box" CornerRadius="4" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+              <Path x:Name="Mark" Visibility="Collapsed" Data="M5,10.5 L8.5,14 L15,6.5" Stroke="{DynamicResource on-accent}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+              <Rectangle x:Name="Mixed" Visibility="Collapsed" Width="10" Height="2" RadiusX="1" RadiusY="1" Fill="{DynamicResource on-accent}"/>
+              <Border x:Name="Wash" CornerRadius="4"/><Border x:Name="Edge" CornerRadius="4" BorderThickness="2"/>
+              <Rectangle x:Name="Dash" Visibility="Collapsed" RadiusX="4" RadiusY="4" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="3 2"/>
+            </Grid>
+            <ContentPresenter x:Name="Words" Grid.Column="1" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" Focusable="False"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+              <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource JsyWholeText}"/><Style TargetType="AccessText" BasedOn="{StaticResource JsyWholeKeyText}"/></ContentPresenter.Resources>
+            </ContentPresenter>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="HasContent" Value="True"><Setter Property="Padding" Value="12,0,0,0"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline-filled}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="Box" Property="Background" Value="{DynamicResource accent}"/><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource accent}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="{x:Null}">
+              <Setter TargetName="Mixed" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="Box" Property="Background" Value="{DynamicResource accent}"/><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource accent}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Box" Property="Background" Value="{DynamicResource surface-soft}"/><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource disabled-line}"/>
+              <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource disabled}"/><Setter TargetName="Mixed" Property="Fill" Value="{DynamicResource disabled}"/>
+              <Setter TargetName="Dash" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="RadioButton" BasedOn="{StaticResource JsyMarkLook}">
+    <Setter Property="Margin" Value="0,6,10,6"/><Setter Property="Padding" Value="0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid Width="20" Height="20" Margin="0,2" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+              <Border x:Name="Ring" CornerRadius="10" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+              <Border x:Name="Wash" CornerRadius="10"/><Border x:Name="Edge" CornerRadius="10" BorderThickness="2"/>
+              <Ellipse x:Name="Dash" Visibility="Collapsed" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="3 2"/>
+            </Grid>
+            <ContentPresenter Grid.Column="1" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" Focusable="False"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+              <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource JsyWholeText}"/><Style TargetType="AccessText" BasedOn="{StaticResource JsyWholeKeyText}"/></ContentPresenter.Resources>
+            </ContentPresenter>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="HasContent" Value="True"><Setter Property="Padding" Value="12,0,0,0"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline-filled}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Ring" Property="BorderThickness" Value="6"/><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource accent}"/></Trigger>
+            <Trigger Property="IsChecked" Value="{x:Null}"><Setter TargetName="Ring" Property="BorderThickness" Value="8"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource disabled-line}"/><Setter TargetName="Dash" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="IsEnabled" Value="False"/><Condition Property="IsChecked" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource disabled}"/>
+            </MultiTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- A radio button as a card. The ring at its corner tells the chosen one without colour. -->
+  <Style x:Key="JsyCard" TargetType="RadioButton" BasedOn="{StaticResource JsyMarkLook}">
+    <Setter Property="Margin" Value="0"/><Setter Property="Padding" Value="14,12"/>
+    <Setter Property="Background" Value="{DynamicResource raised}"/><Setter Property="BorderBrush" Value="{DynamicResource border}"/><Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid SnapsToDevicePixels="True">
+            <Border CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Border x:Name="Wash" CornerRadius="12"/><Border x:Name="Edge" CornerRadius="12" BorderThickness="2"/>
+            <Border x:Name="Ring" Width="20" Height="20" Margin="0,12,12,0" CornerRadius="10" BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Background="{DynamicResource raised}" BorderBrush="{DynamicResource border-strong}"/>
+            <Grid Margin="{TemplateBinding Padding}"><ContentPresenter Margin="0,0,26,0" RecognizesAccessKey="True" Focusable="False" VerticalAlignment="Top"/></Grid>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource accent}"/>
+              <Setter TargetName="Ring" Property="BorderThickness" Value="6"/><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource accent}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource disabled-line}"/></Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="IsEnabled" Value="False"/><Condition Property="IsChecked" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource disabled-line}"/><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource disabled}"/>
+            </MultiTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- Something that is on or off at once, without a button that saves it. -->
+  <Style x:Key="Switch" TargetType="CheckBox" BasedOn="{StaticResource JsyMarkLook}">
+    <Setter Property="Margin" Value="0,6,10,6"/><Setter Property="Padding" Value="0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid Width="40" Height="22" Margin="0,1" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+              <Border x:Name="Track" CornerRadius="11" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+              <Ellipse x:Name="Knob" Width="12" Height="12" Margin="5,0" HorizontalAlignment="Left" Fill="{DynamicResource border-strong}"/>
+              <Border x:Name="Wash" CornerRadius="11"/><Border x:Name="Edge" CornerRadius="11" BorderThickness="2"/>
+              <Rectangle x:Name="Dash" Visibility="Collapsed" RadiusX="11" RadiusY="11" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="3 2"/>
+            </Grid>
+            <ContentPresenter Grid.Column="1" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" Focusable="False"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+              <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource JsyWholeText}"/><Style TargetType="AccessText" BasedOn="{StaticResource JsyWholeKeyText}"/></ContentPresenter.Resources>
+            </ContentPresenter>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="HasContent" Value="True"><Setter Property="Padding" Value="12,0,0,0"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline-filled}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Track" Property="Background" Value="{DynamicResource accent}"/><Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource accent}"/>
+              <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource on-accent}"/><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+              <Setter TargetName="Knob" Property="Width" Value="16"/><Setter TargetName="Knob" Property="Height" Value="16"/><Setter TargetName="Knob" Property="Margin" Value="3,0"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Track" Property="Background" Value="{DynamicResource surface-soft}"/><Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource disabled-line}"/>
+              <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource disabled}"/><Setter TargetName="Dash" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- WPF shows hints and menus in windows of their own, which take nothing from the window below.
+       The margin leaves room for the shadow and grows with the text. -->
+  <Style TargetType="ToolTip">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="FontStyle" Value="Normal"/><Setter Property="FontWeight" Value="Normal"/>
+    <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/><Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="TextOptions.TextFormattingMode" Value="{DynamicResource text-mode}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Plex}"/><Setter Property="FontSize" Value="14"/>
+    <Setter Property="TextBlock.LineHeight" Value="20"/><Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="Background" Value="{DynamicResource raised}"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border}"/><Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="10,6"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToolTip">
+          <Decorator LayoutTransform="{DynamicResource text-zoom}">
+            <Grid Margin="10,4,10,16">
+              <Border Background="{TemplateBinding Background}" CornerRadius="8" Effect="{DynamicResource menu-shadow}"/>
+              <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                <ContentPresenter>
+                  <!-- Only for a hint that is a plain text. -->
+                  <ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="MaxWidth" Value="340"/></Style></ContentPresenter.Resources>
+                </ContentPresenter>
+              </Border>
+            </Grid>
+          </Decorator>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <ControlTemplate x:Key="JsyMenuBarItem" TargetType="MenuItem">
+    <Border x:Name="Item" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True">
+      <Grid>
+        <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="2"/>
+        <DockPanel Margin="{TemplateBinding Padding}" VerticalAlignment="Center">
+          <ContentPresenter x:Name="Icon" ContentSource="Icon" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+          <Path x:Name="Mark" Visibility="Collapsed" Margin="0,0,8,0" VerticalAlignment="Center" Data="M1,6 L4.5,9.5 L11,2" Stroke="{TemplateBinding Foreground}"
+                StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+          <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+        </DockPanel>
+        <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" Placement="Bottom" PlacementTarget="{Binding ElementName=Item}"
+               HorizontalOffset="-12" VerticalOffset="-2" IsOpen="{Binding IsSubmenuOpen,RelativeSource={RelativeSource TemplatedParent}}"
+               PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}">
+          <Grid>
+            <Grid Margin="12,6,12,20">
+              <Border Background="{DynamicResource raised}" CornerRadius="12" Effect="{DynamicResource menu-shadow}"/>
+              <Border Background="{DynamicResource raised}" BorderBrush="{DynamicResource border}" BorderThickness="1" CornerRadius="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                  <ItemsPresenter Margin="5" Grid.IsSharedSizeScope="True" KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>
+                </ScrollViewer>
+              </Border>
+            </Grid>
+          </Grid>
+        </Popup>
+      </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsSuspendingPopupAnimation" Value="True"><Setter TargetName="PART_Popup" Property="PopupAnimation" Value="None"/></Trigger>
+      <Trigger Property="Icon" Value="{x:Null}"><Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/></Trigger>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Mark" Property="Visibility" Value="Visible"/><Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+      <Trigger Property="IsHighlighted" Value="True">
+        <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Wash" Property="Background" Value="Transparent"/><Setter TargetName="Edge" Property="BorderBrush" Value="Transparent"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Focusable" Value="False"/><Setter Property="Margin" Value="0,2"/>
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="Separator"><Border Height="1" Margin="-5,4" Background="{DynamicResource border}"/></ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="JsyMenuHeading" TargetType="Separator">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Focusable" Value="False"/><Setter Property="Margin" Value="0,2"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <StackPanel Margin="10,8,10,4" MaxWidth="340">
+            <TextBlock Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=OneTime}" Style="{StaticResource SmallText}" FontWeight="SemiBold" Foreground="{DynamicResource text-muted}"/>
+            <TextBlock x:Name="Detail" Text="{Binding Detail, RelativeSource={RelativeSource TemplatedParent}, Mode=OneTime}" Style="{StaticResource SmallText}" Foreground="{TemplateBinding Foreground}"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger SourceName="Detail" Property="Text" Value=""><Setter TargetName="Detail" Property="Visibility" Value="Collapsed"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The word on a button that opens a menu. -->
+  <DataTemplate x:Key="JsyMenuWords">
+    <DockPanel>
+      <jsy:Symbol DockPanel.Dock="Right" Glyph="chevronDown" Width="16" Height="16" Margin="8,0,-4,0" VerticalAlignment="Center"/>
+      <TextBlock Text="{Binding Mode=OneWay}" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+  </DataTemplate>
+  <!-- The same for a name that is never cut. It goes on in the next line. -->
+  <DataTemplate x:Key="JsyMenuWordsWhole">
+    <DockPanel>
+      <jsy:Symbol DockPanel.Dock="Right" Glyph="chevronDown" Width="16" Height="16" Margin="8,0,-4,0" VerticalAlignment="Center"/>
+      <TextBlock Text="{Binding Mode=OneWay}" TextWrapping="Wrap"/>
+    </DockPanel>
+  </DataTemplate>
+  <Style TargetType="MenuItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="BorderThickness" Value="1"/><Setter Property="ScrollViewer.PanningMode" Value="Both"/><Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyRowFocusLine}"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="10,4"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="Item" Background="{TemplateBinding Background}" CornerRadius="8" SnapsToDevicePixels="True">
+            <Grid MinHeight="{DynamicResource target}">
+              <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="2"/>
+              <Grid Margin="{TemplateBinding Padding}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemIconColumnGroup"/><ColumnDefinition/>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemIGTColumnGroup"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ContentPresenter x:Name="Icon" ContentSource="Icon" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                <Path x:Name="Mark" Visibility="Collapsed" Width="18" Margin="0,0,12,0" VerticalAlignment="Center" Data="M3,6 L6.5,9.5 L13,2" Stroke="{TemplateBinding Foreground}"
+                      StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                <TextBlock x:Name="Keys" Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0" FontSize="14" LineHeight="20" VerticalAlignment="Center" Foreground="{DynamicResource text-muted}"/>
+                <Path x:Name="Arrow" Grid.Column="3" Data="M0,0 L4,4 L0,8" Margin="16,0,0,0" VerticalAlignment="Center" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7"/>
+              </Grid>
+              <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" Placement="Right" HorizontalOffset="-10" VerticalOffset="-12"
+                     IsOpen="{Binding IsSubmenuOpen,RelativeSource={RelativeSource TemplatedParent}}"
+                     PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}">
+                <Grid>
+                  <Grid Margin="12,6,12,20">
+                    <Border Background="{DynamicResource raised}" CornerRadius="12" Effect="{DynamicResource menu-shadow}"/>
+                    <Border Background="{DynamicResource raised}" BorderBrush="{DynamicResource border}" BorderThickness="1" CornerRadius="12">
+                      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsPresenter Margin="5" Grid.IsSharedSizeScope="True" KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>
+                      </ScrollViewer>
+                    </Border>
+                  </Grid>
+                </Grid>
+              </Popup>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsSuspendingPopupAnimation" Value="True"><Setter TargetName="PART_Popup" Property="PopupAnimation" Value="None"/></Trigger>
+            <Trigger Property="Role" Value="SubmenuItem"><Setter TargetName="Arrow" Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="InputGestureText" Value=""><Setter TargetName="Keys" Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="Icon" Value="{x:Null}"><Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Mark" Property="Visibility" Value="Visible"/><Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <!-- Red words on a tint get hard to read in dark. So the whole entry is red under the pointer. -->
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsDanger" Value="True"/><Condition Property="IsHighlighted" Value="True"/></MultiTrigger.Conditions>
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource negative}"/>
+              <Setter TargetName="Keys" Property="Foreground" Value="{DynamicResource on-negative}"/>
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Wash" Property="Background" Value="Transparent"/><Setter TargetName="Edge" Property="BorderBrush" Value="Transparent"/>
+              <Setter TargetName="Keys" Property="Foreground" Value="{DynamicResource disabled}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Role" Value="TopLevelHeader"><Setter Property="Template" Value="{StaticResource JsyMenuBarItem}"/></Trigger>
+      <Trigger Property="Role" Value="TopLevelItem"><Setter Property="Template" Value="{StaticResource JsyMenuBarItem}"/></Trigger>
+      <Trigger Property="jsy:Theme.IsDanger" Value="True"><Setter Property="Foreground" Value="{DynamicResource negative}"/></Trigger>
+      <!-- The colour of the words stands here, because a style wins over its template. -->
+      <MultiTrigger>
+        <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsDanger" Value="True"/><Condition Property="IsHighlighted" Value="True"/></MultiTrigger.Conditions>
+        <Setter Property="Foreground" Value="{DynamicResource on-negative}"/>
+      </MultiTrigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="Menu">
+    <Setter Property="Background" Value="{DynamicResource surface}"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Plex}"/><Setter Property="FontSize" Value="16"/>
+    <Setter Property="TextBlock.LineHeight" Value="24"/><Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight"/>
+  </Style>
+  <Style TargetType="ContextMenu">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="FontStyle" Value="Normal"/><Setter Property="FontWeight" Value="Normal"/><Setter Property="ScrollViewer.PanningMode" Value="Both"/><Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="TextOptions.TextFormattingMode" Value="{DynamicResource text-mode}"/>
+    <Setter Property="FontFamily" Value="{StaticResource Plex}"/><Setter Property="FontSize" Value="16"/>
+    <Setter Property="TextBlock.LineHeight" Value="24"/><Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="Background" Value="{DynamicResource raised}"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border}"/>
+    <!-- The menu itself starts at the pointer, not its shadow. -->
+    <Setter Property="HorizontalOffset" Value="-12"/><Setter Property="VerticalOffset" Value="-6"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Decorator LayoutTransform="{DynamicResource text-zoom}">
+            <Grid Margin="12,6,12,20">
+              <Border Background="{TemplateBinding Background}" CornerRadius="12" Effect="{DynamicResource menu-shadow}"/>
+              <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                  <ItemsPresenter Margin="5" Grid.IsSharedSizeScope="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                </ScrollViewer>
+              </Border>
+            </Grid>
+          </Decorator>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- WPF builds the menu of a text field from its own types. A style reaches a control only by its exact type. -->
+  <Style x:Key="{x:Static jsy:TextMenu.Menu}" TargetType="ContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}"/>
+  <Style x:Key="{x:Static jsy:TextMenu.Item}" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+    <Setter Property="jsy:TextMenu.IsNamed" Value="True"/>
+  </Style>
+  <Style x:Key="{x:Static jsy:TextMenu.Suggestion}" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}"/>
+  <Style TargetType="TabControl">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border}"/><Setter Property="BorderThickness" Value="0,0,0,1"/>
+    <!-- The words of the first tab begin where the content below begins. -->
+    <Setter Property="Padding" Value="0,12,0,0"/><Setter Property="jsy:Theme.TabsInset" Value="-12,0,0,0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TabControl">
+          <DockPanel Background="{TemplateBinding Background}" KeyboardNavigation.TabNavigation="Local">
+            <Border DockPanel.Dock="Top" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+              <!-- The WPF panel moves the row of the chosen tab to the bottom. Here every tab keeps its place. -->
+              <WrapPanel IsItemsHost="True" Margin="{TemplateBinding jsy:Theme.TabsInset}" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </Border>
+            <Border KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.DirectionalNavigation="Contained">
+              <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="{TemplateBinding Padding}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+            </Border>
+          </DockPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The tabs of a whole window, always in one row on the ground. Their words begin where the work on the sheet begins, and the page decides about its own room. -->
+  <Style TargetType="TabControl" x:Key="PageTabs" BasedOn="{StaticResource {x:Type TabControl}}">
+    <Setter Property="jsy:Theme.TabsInset" Value="12,0"/><Setter Property="Padding" Value="0"/><Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TabControl">
+          <DockPanel Background="{TemplateBinding Background}" KeyboardNavigation.TabNavigation="Local">
+            <Border DockPanel.Dock="Top" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Local">
+              <Grid Margin="{TemplateBinding jsy:Theme.TabsInset}">
+                <jsy:TabRow IsItemsHost="True" HorizontalAlignment="Left" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                <Decorator x:Name="More"/>
+              </Grid>
+            </Border>
+            <jsy:Sheet KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.DirectionalNavigation="Contained">
+              <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="{TemplateBinding Padding}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+            </jsy:Sheet>
+          </DockPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="TabItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><!-- The tab says how its page fills the room. -->
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyRowFocusLine}"/>
+    <Setter Property="Foreground" Value="{DynamicResource text-muted}"/><Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="12,0"/><Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TabItem">
+          <Grid x:Name="Face" Background="{TemplateBinding Background}">
+            <Grid MinHeight="{DynamicResource target}" Margin="0,4,0,3">
+              <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="2"/>
+              <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <!-- A page inherits from its tab, so the strong words are here and not in the style. -->
+                <ContentPresenter ContentSource="Header" TextElement.FontWeight="SemiBold" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                <TextBlock x:Name="Count" Style="{DynamicResource SmallText}" Foreground="{DynamicResource text-muted}" Text="{TemplateBinding jsy:Theme.Count}" Margin="8,1,0,0" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Grid>
+            <Border x:Name="Line" Visibility="Collapsed" Height="3" Margin="12,0,12,-1" CornerRadius="1.5" VerticalAlignment="Bottom" Background="{DynamicResource accent}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <!-- For WPF the page is a part of its tab. Without the name, a pointer over the page would light the tab. -->
+            <Trigger SourceName="Face" Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="jsy:Theme.Count" Value=""><Setter TargetName="Count" Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Line" Property="Visibility" Value="Visible"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{DynamicResource text}"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <!-- The scroll bars: a thin round grip. Under the pointer it gets wider, and its lane and the arrows show. A screen reader always finds the arrows. -->
+  <Style x:Key="JsyScrollArrow" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
+    <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/><Setter Property="Opacity" Value="0"/>
+    <Setter Property="Foreground" Value="{DynamicResource text-muted}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Grid Background="Transparent"><Path Data="{TemplateBinding Content}" Fill="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource text}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter Property="Foreground" Value="{DynamicResource accent}"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled-edge}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="JsyScrollPage" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
+    <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <!-- The whole width of the bar can be pressed. The bar says through Padding and Tag how wide the grip shows. -->
+  <Style x:Key="JsyScrollThumb" TargetType="Thumb">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Grid Background="Transparent"><Border x:Name="Grip" Margin="{TemplateBinding Padding}" CornerRadius="2" Background="{DynamicResource border-strong}"/></Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Tag" Value="wide"><Setter TargetName="Grip" Property="CornerRadius" Value="4"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Grip" Property="Background" Value="{DynamicResource text-muted}"/></Trigger>
+            <Trigger Property="IsDragging" Value="True"><Setter TargetName="Grip" Property="Background" Value="{DynamicResource text}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ScrollBar">
+    <Style.Resources>
+      <!-- WPF makes a grip at least half as long as these. Otherwise it is only 8 long in a long list. -->
+      <sys:Double x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">48</sys:Double>
+      <sys:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}">48</sys:Double>
+    </Style.Resources>
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/><Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="Background" Value="{DynamicResource surface-soft}"/>
+    <Setter Property="Width" Value="14"/><Setter Property="MinWidth" Value="14"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Grid.RowDefinitions><RowDefinition MaxHeight="14"/><RowDefinition Height="0.00001*"/><RowDefinition MaxHeight="14"/></Grid.RowDefinitions>
+            <Border x:Name="Lane" Grid.RowSpan="3" Visibility="Hidden" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource quiet-line}" BorderThickness="1"/>
+            <RepeatButton x:Name="PART_LineUpButton" Command="ScrollBar.LineUpCommand" jsy:Say.Name="scroll.up" Style="{StaticResource JsyScrollArrow}"><StreamGeometry>M0,4 L3.5,0 L7,4 Z</StreamGeometry></RepeatButton>
+            <Track x:Name="PART_Track" Grid.Row="1" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" jsy:Say.Name="scroll.pageUp" Style="{StaticResource JsyScrollPage}"/></Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" jsy:Say.Name="scroll.pageDown" Style="{StaticResource JsyScrollPage}"/></Track.IncreaseRepeatButton>
+              <Track.Thumb><Thumb x:Name="Handle" Padding="5,0" Style="{StaticResource JsyScrollThumb}"/></Track.Thumb>
+            </Track>
+            <RepeatButton x:Name="PART_LineDownButton" Grid.Row="2" Command="ScrollBar.LineDownCommand" jsy:Say.Name="scroll.down" Style="{StaticResource JsyScrollArrow}"><StreamGeometry>M0,0 L3.5,4 L7,0 Z</StreamGeometry></RepeatButton>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Lane" Property="Visibility" Value="Visible"/><Setter TargetName="Handle" Property="Padding" Value="3,0"/><Setter TargetName="Handle" Property="Tag" Value="wide"/>
+              <Setter TargetName="PART_LineUpButton" Property="Opacity" Value="1"/><Setter TargetName="PART_LineDownButton" Property="Opacity" Value="1"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto"/><Setter Property="MinWidth" Value="0"/><Setter Property="Height" Value="14"/><Setter Property="MinHeight" Value="14"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ScrollBar">
+              <Grid Background="Transparent" SnapsToDevicePixels="True">
+                <Grid.ColumnDefinitions><ColumnDefinition MaxWidth="14"/><ColumnDefinition Width="0.00001*"/><ColumnDefinition MaxWidth="14"/></Grid.ColumnDefinitions>
+                <Border x:Name="Lane" Grid.ColumnSpan="3" Visibility="Hidden" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource quiet-line}" BorderThickness="1"/>
+                <RepeatButton x:Name="PART_LineLeftButton" Command="ScrollBar.LineLeftCommand" jsy:Say.Name="scroll.left" Style="{StaticResource JsyScrollArrow}"><StreamGeometry>M4,0 L0,3.5 L4,7 Z</StreamGeometry></RepeatButton>
+                <Track x:Name="PART_Track" Grid.Column="1">
+                  <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" jsy:Say.Name="scroll.pageLeft" Style="{StaticResource JsyScrollPage}"/></Track.DecreaseRepeatButton>
+                  <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" jsy:Say.Name="scroll.pageRight" Style="{StaticResource JsyScrollPage}"/></Track.IncreaseRepeatButton>
+                  <Track.Thumb><Thumb x:Name="Handle" Padding="0,5" Style="{StaticResource JsyScrollThumb}"/></Track.Thumb>
+                </Track>
+                <RepeatButton x:Name="PART_LineRightButton" Grid.Column="2" Command="ScrollBar.LineRightCommand" jsy:Say.Name="scroll.right" Style="{StaticResource JsyScrollArrow}"><StreamGeometry>M0,0 L4,3.5 L0,7 Z</StreamGeometry></RepeatButton>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Lane" Property="Visibility" Value="Visible"/><Setter TargetName="Handle" Property="Padding" Value="0,3"/><Setter TargetName="Handle" Property="Tag" Value="wide"/>
+                  <Setter TargetName="PART_LineLeftButton" Property="Opacity" Value="1"/><Setter TargetName="PART_LineRightButton" Property="Opacity" Value="1"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <!-- The WPF template, which WPF builds in code, without the grey corner between the bars. -->
+  <Style TargetType="ScrollViewer">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid Background="{TemplateBinding Background}">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}" CanContentScroll="{TemplateBinding CanContentScroll}"/>
+            <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Margin="{TemplateBinding jsy:Theme.BarMargin}" Minimum="0" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                       Value="{Binding VerticalOffset,Mode=OneWay,RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                       Cursor="Arrow" AutomationProperties.AutomationId="VerticalScrollBar"/>
+            <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" Minimum="0" Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}"
+                       Value="{Binding HorizontalOffset,Mode=OneWay,RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                       Cursor="Arrow" AutomationProperties.AutomationId="HorizontalScrollBar"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="jsy:Theme.IsBarOver" Value="True"><Setter TargetName="PART_ScrollContentPresenter" Property="Grid.ColumnSpan" Value="2"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The part of a slider before its grip, in the app colour. It reaches a little below the grip. -->
+  <Style x:Key="JsySliderFill" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
+    <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/><Setter Property="Background" Value="{DynamicResource accent}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Grid Background="Transparent"><Border x:Name="Bar" Height="4" Margin="0,0,-4,0" CornerRadius="2" Background="{TemplateBinding Background}"/></Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Tag" Value="up">
+              <Setter TargetName="Bar" Property="Width" Value="4"/><Setter TargetName="Bar" Property="Height" Value="Auto"/><Setter TargetName="Bar" Property="Margin" Value="0,-4,0,0"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bar" Property="Background" Value="{DynamicResource disabled}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="JsySliderThumb" TargetType="Thumb">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
+    <Setter Property="Focusable" Value="False"/><Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Grid>
+            <Ellipse x:Name="Round" Fill="{DynamicResource raised}" Stroke="{DynamicResource border-strong}"/>
+            <Ellipse x:Name="Centre" Width="10" Height="10" Fill="{DynamicResource accent}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Centre" Property="Width" Value="14"/><Setter TargetName="Centre" Property="Height" Value="14"/></Trigger>
+            <Trigger Property="IsDragging" Value="True"><Setter TargetName="Round" Property="Stroke" Value="{DynamicResource accent}"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Round" Property="Fill" Value="{DynamicResource surface-soft}"/><Setter TargetName="Round" Property="Stroke" Value="{DynamicResource disabled-edge}"/>
+              <Setter TargetName="Centre" Property="Fill" Value="{DynamicResource disabled}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Slider">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyButtonFocus}"/>
+    <Setter Property="Foreground" Value="{DynamicResource border-strong}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+            <Grid>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto" MinHeight="{TemplateBinding MinHeight}"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <TickBar x:Name="TopTick" Placement="Top" Height="4" Margin="0,0,0,2" Visibility="Collapsed" Fill="{TemplateBinding Foreground}"/>
+              <TickBar x:Name="BottomTick" Grid.Row="2" Placement="Bottom" Height="4" Margin="0,2,0,0" Visibility="Collapsed" Fill="{TemplateBinding Foreground}"/>
+              <Border Grid.Row="1" Height="4" CornerRadius="2" Background="{DynamicResource track}" BorderBrush="{DynamicResource quiet-line}" BorderThickness="1"/>
+              <Canvas Grid.Row="1" Height="4"><Rectangle x:Name="PART_SelectionRange" Height="4" Visibility="Hidden" Fill="{DynamicResource accent}"/></Canvas>
+              <Track x:Name="PART_Track" Grid.Row="1">
+                <Track.DecreaseRepeatButton><RepeatButton x:Name="Fill" Command="Slider.DecreaseLarge" Style="{StaticResource JsySliderFill}"/></Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource JsyScrollPage}"/></Track.IncreaseRepeatButton>
+                <Track.Thumb><Thumb Style="{StaticResource JsySliderThumb}"/></Track.Thumb>
+              </Track>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="TickPlacement" Value="TopLeft"><Setter TargetName="TopTick" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="TickPlacement" Value="BottomRight"><Setter TargetName="BottomTick" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="TickPlacement" Value="Both"><Setter TargetName="TopTick" Property="Visibility" Value="Visible"/><Setter TargetName="BottomTick" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="IsSelectionRangeEnabled" Value="True">
+              <Setter TargetName="PART_SelectionRange" Property="Visibility" Value="Visible"/><Setter TargetName="Fill" Property="Background" Value="Transparent"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="PART_SelectionRange" Property="Fill" Value="{DynamicResource disabled}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Vertical">
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Slider">
+              <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto" MinWidth="{TemplateBinding MinWidth}"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TickBar x:Name="TopTick" Placement="Left" Width="4" Margin="0,0,2,0" Visibility="Collapsed" Fill="{TemplateBinding Foreground}"/>
+                  <TickBar x:Name="BottomTick" Grid.Column="2" Placement="Right" Width="4" Margin="2,0,0,0" Visibility="Collapsed" Fill="{TemplateBinding Foreground}"/>
+                  <Border Grid.Column="1" Width="4" CornerRadius="2" Background="{DynamicResource track}" BorderBrush="{DynamicResource quiet-line}" BorderThickness="1"/>
+                  <Canvas Grid.Column="1" Width="4"><Rectangle x:Name="PART_SelectionRange" Width="4" Visibility="Hidden" Fill="{DynamicResource accent}"/></Canvas>
+                  <Track x:Name="PART_Track" Grid.Column="1">
+                    <Track.DecreaseRepeatButton><RepeatButton x:Name="Fill" Command="Slider.DecreaseLarge" Tag="up" Style="{StaticResource JsySliderFill}"/></Track.DecreaseRepeatButton>
+                    <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource JsyScrollPage}"/></Track.IncreaseRepeatButton>
+                    <Track.Thumb><Thumb Style="{StaticResource JsySliderThumb}"/></Track.Thumb>
+                  </Track>
+                </Grid>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="TickPlacement" Value="TopLeft"><Setter TargetName="TopTick" Property="Visibility" Value="Visible"/></Trigger>
+                <Trigger Property="TickPlacement" Value="BottomRight"><Setter TargetName="BottomTick" Property="Visibility" Value="Visible"/></Trigger>
+                <Trigger Property="TickPlacement" Value="Both"><Setter TargetName="TopTick" Property="Visibility" Value="Visible"/><Setter TargetName="BottomTick" Property="Visibility" Value="Visible"/></Trigger>
+                <Trigger Property="IsSelectionRangeEnabled" Value="True">
+                  <Setter TargetName="PART_SelectionRange" Property="Visibility" Value="Visible"/><Setter TargetName="Fill" Property="Background" Value="Transparent"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="PART_SelectionRange" Property="Fill" Value="{DynamicResource disabled}"/></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="ProgressBar">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Height" Value="8"/><Setter Property="Margin" Value="0,8,0,10"/>
+    <Setter Property="Foreground" Value="{DynamicResource accent}"/><Setter Property="Background" Value="{DynamicResource track}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource quiet-line}"/><Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid ClipToBounds="True" SnapsToDevicePixels="True">
+            <Border x:Name="PART_Track" CornerRadius="4" Background="{TemplateBinding Background}"/>
+            <Border x:Name="Empty" CornerRadius="4" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Border x:Name="PART_Indicator" CornerRadius="4" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}"/>
+            <Border x:Name="Moving" Visibility="Collapsed" CornerRadius="4" Background="{TemplateBinding Foreground}" RenderTransformOrigin=".5,.5">
+              <Border.RenderTransform><ScaleTransform ScaleX=".25"/></Border.RenderTransform>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsIndeterminate" Value="True">
+              <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/><Setter TargetName="Moving" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <!-- It moves only while someone can see it and Windows shows animations. Otherwise a part in the middle stands still. -->
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding IsIndeterminate, RelativeSource={RelativeSource Self}}" Value="True"/>
+                <Condition Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True"/>
+                <Condition Binding="{Binding Path=(SystemParameters.ClientAreaAnimation)}" Value="True"/>
+              </MultiDataTrigger.Conditions>
+              <MultiDataTrigger.EnterActions>
+                <BeginStoryboard x:Name="Move">
+                  <Storyboard RepeatBehavior="Forever" Timeline.DesiredFrameRate="30">
+                    <PointAnimation Storyboard.TargetName="Moving" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)" From="-.34,.5" To="1.34,.5" Duration="0:0:2"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </MultiDataTrigger.EnterActions>
+              <MultiDataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="Move"/></MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Separator">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Focusable" Value="False"/>
+    <Setter Property="Margin" Value="0,12"/><Setter Property="Height" Value="1"/>
+    <Setter Property="Background" Value="{DynamicResource border}"/>
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="Separator"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True"/></ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Label">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="5"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Label">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/></Trigger></Style.Triggers>
+  </Style>
+  <Style TargetType="ListBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/><Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/><Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+    <Setter Property="ScrollViewer.PanningMode" Value="Both"/><Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="BorderThickness" Value="1"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Background" Value="{DynamicResource canvas}"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border-strong}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="3" SnapsToDevicePixels="True">
+            <ScrollViewer Padding="{TemplateBinding Padding}" Focusable="False"><ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/></ScrollViewer>
+          </Border>
+          <ControlTemplate.Triggers>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="IsGrouping" Value="True"/><Condition Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="False"/></MultiTrigger.Conditions>
+              <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
+            </MultiTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource disabled}"/><Setter Property="BorderBrush" Value="{DynamicResource disabled-edge}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="ListBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><!-- The list says how its rows fill the room. -->
+    <Setter Property="HorizontalContentAlignment" Value="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"/>
+    <Setter Property="VerticalContentAlignment" Value="{Binding VerticalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyRowFocusLine}"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="10,5"/><Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Template" Value="{StaticResource JsyRow}"/>
+    <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/></Trigger></Style.Triggers>
+  </Style>
+  <!-- A list of commands or pages. As in a menu the current entry has a fill and no bar, and one that removes something is red as a whole. -->
+  <Style x:Key="JsyMenuRow" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+    <Setter Property="Template"><Setter.Value>
+      <ControlTemplate TargetType="ListBoxItem">
+        <Border x:Name="Item" Background="{TemplateBinding Background}" CornerRadius="8" SnapsToDevicePixels="True">
+          <Grid>
+            <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="1"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+          </Trigger>
+          <Trigger Property="IsSelected" Value="True">
+            <Setter TargetName="Item" Property="Background" Value="{DynamicResource chosen}"/><Setter TargetName="Wash" Property="Background" Value="Transparent"/>
+            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/><Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
+          </Trigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsDanger" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+            <Setter TargetName="Item" Property="Background" Value="{DynamicResource negative}"/><Setter TargetName="Wash" Property="Background" Value="Transparent"/>
+          </MultiTrigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsDanger" Value="True"/><Condition Property="IsSelected" Value="True"/></MultiTrigger.Conditions>
+            <Setter TargetName="Item" Property="Background" Value="{DynamicResource negative}"/>
+          </MultiTrigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter.Value></Setter>
+    <Style.Triggers>
+      <Trigger Property="jsy:Theme.IsDanger" Value="True"><Setter Property="Foreground" Value="{DynamicResource negative}"/></Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsDanger" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+        <Setter Property="Foreground" Value="{DynamicResource on-negative}"/>
+      </MultiTrigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions><Condition Property="jsy:Theme.IsDanger" Value="True"/><Condition Property="IsSelected" Value="True"/></MultiTrigger.Conditions>
+        <Setter Property="Foreground" Value="{DynamicResource on-negative}"/>
+      </MultiTrigger>
+    </Style.Triggers>
+  </Style>
+  <!-- A tree. Its rows look like those of a list and are as wide as the tree at every depth. -->
+  <Style TargetType="TreeView">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/><Setter Property="ScrollViewer.PanningMode" Value="Both"/><Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="Background" Value="{DynamicResource canvas}"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border-strong}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="0"/>
+    <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TreeView">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="3" SnapsToDevicePixels="True">
+            <ScrollViewer x:Name="Scroll" Padding="{TemplateBinding Padding}" Focusable="False" CanContentScroll="True"><ItemsPresenter/></ScrollViewer>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="VirtualizingPanel.IsVirtualizing" Value="False"><Setter TargetName="Scroll" Property="CanContentScroll" Value="False"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <!-- Only then: an application that switches this off gets a panel that makes every row at once. -->
+      <Trigger Property="VirtualizingPanel.IsVirtualizing" Value="True"><Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></Setter.Value></Setter></Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource disabled}"/><Setter Property="BorderBrush" Value="{DynamicResource disabled-edge}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <!-- The ring of WPF goes around an open item with everything in it. This one stays on the row, which is as high as MinHeight. -->
+  <Style x:Key="JsyTreeFocus" TargetType="Control">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Control">
+          <Border Height="{Binding AdornedElement.MinHeight, RelativeSource={RelativeSource AncestorType=Adorner}}" VerticalAlignment="Top"
+                  BorderBrush="{DynamicResource focus}" BorderThickness="2" CornerRadius="8" IsHitTestVisible="False" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="TreeViewItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyTreeFocus}"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="MinHeight" Value="{DynamicResource target}"/><Setter Property="Padding" Value="0,4,10,4"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TreeViewItem">
+          <Grid SnapsToDevicePixels="True">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+            <Grid x:Name="Row" MinHeight="{TemplateBinding MinHeight}" Background="Transparent">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <!-- An item inside another one starts further right. From the right edge this reaches back to the start of the tree. -->
+              <Canvas Grid.ColumnSpan="2" Width="0" HorizontalAlignment="Right">
+                <Grid Canvas.Right="0" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}}" Height="{Binding ActualHeight, ElementName=Row}">
+                  <Border x:Name="Item" CornerRadius="8" Background="{TemplateBinding Background}"/>
+                  <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="1"/>
+                  <Border x:Name="Bar" Visibility="Collapsed" Width="3" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource accent}"/>
+                </Grid>
+              </Canvas>
+              <ToggleButton x:Name="Expander" ClickMode="Press" Focusable="False" Foreground="{TemplateBinding Foreground}"
+                            IsChecked="{Binding IsExpanded,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent">
+                      <Path x:Name="Arrow" Data="M0,0 L4,4 L0,8" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Arrow" Property="Data" Value="M0,0 L4,4 L8,0"/></Trigger></ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <!-- WPF looks for these two names. -->
+              <ContentPresenter x:Name="PART_Header" Grid.Column="1" ContentSource="Header" Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource JsyCutText}"/></ContentPresenter.Resources>
+              </ContentPresenter>
+            </Grid>
+            <ItemsPresenter x:Name="ItemsHost" Grid.Row="1" Margin="20,0,0,0"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsExpanded" Value="False"><Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="HasItems" Value="False"><Setter TargetName="Expander" Property="Visibility" Value="Hidden"/></Trigger>
+            <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Item" Property="Background" Value="{DynamicResource accent-soft}"/><Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="Wash" Property="Background" Value="Transparent"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+              <Setter TargetName="Edge" Property="BorderThickness" Value="2"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="VirtualizingPanel.IsVirtualizing" Value="True"><Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></Setter.Value></Setter></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <!-- A day, a month or a year in a calendar. -->
+  <Style x:Key="JsyCalendarDay" TargetType="Button">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyRowFocusLine}"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="FontSize" Value="14"/><Setter Property="TextBlock.LineHeight" Value="20"/><Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="MinWidth" Value="{DynamicResource target}"/><Setter Property="MinHeight" Value="{DynamicResource target}"/>
+    <Setter Property="Margin" Value="1"/><Setter Property="Padding" Value="0"/><Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <Border x:Name="Item" CornerRadius="8" Background="{TemplateBinding Background}"/>
+            <Border x:Name="Today" Visibility="Collapsed" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource accent}"/>
+            <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="2"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Rectangle x:Name="Out" Visibility="Collapsed" Width="20" Height="1" Fill="{DynamicResource disabled}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="CalendarDayButton.IsHighlighted" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <Trigger Property="CalendarDayButton.IsInactive" Value="True"><Setter Property="Foreground" Value="{DynamicResource text-muted}"/></Trigger>
+            <Trigger Property="CalendarButton.IsInactive" Value="True"><Setter Property="Foreground" Value="{DynamicResource text-muted}"/></Trigger>
+            <Trigger Property="CalendarDayButton.IsToday" Value="True">
+              <Setter TargetName="Today" Property="Visibility" Value="Visible"/><Setter Property="Foreground" Value="{DynamicResource accent}"/><Setter Property="FontWeight" Value="SemiBold"/>
+            </Trigger>
+            <Trigger Property="CalendarDayButton.IsBlackedOut" Value="True">
+              <Setter TargetName="Out" Property="Visibility" Value="Visible"/><Setter Property="Foreground" Value="{DynamicResource disabled}"/><Setter Property="Cursor" Value="Arrow"/>
+            </Trigger>
+            <Trigger Property="CalendarDayButton.IsSelected" Value="True">
+              <Setter TargetName="Item" Property="Background" Value="{DynamicResource accent}"/><Setter Property="Foreground" Value="{DynamicResource on-accent}"/>
+            </Trigger>
+            <Trigger Property="CalendarButton.HasSelectedDays" Value="True">
+              <Setter TargetName="Item" Property="Background" Value="{DynamicResource accent}"/><Setter Property="Foreground" Value="{DynamicResource on-accent}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="JsyCalendarMonth" TargetType="Button" BasedOn="{StaticResource JsyCalendarDay}"><Setter Property="MinWidth" Value="60"/><Setter Property="MinHeight" Value="60"/></Style>
+  <Style x:Key="JsyCalendarPage" TargetType="CalendarItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Margin" Value="0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CalendarItem">
+          <ControlTemplate.Resources>
+            <!-- WPF takes the short names of the days from here. -->
+            <DataTemplate x:Key="{x:Static CalendarItem.DayTitleTemplateResourceKey}">
+              <TextBlock Text="{Binding}" Margin="0,8,0,4" FontSize="14" LineHeight="20" Foreground="{DynamicResource text-muted}" HorizontalAlignment="Center"/>
+            </DataTemplate>
+          </ControlTemplate.Resources>
+          <Border x:Name="PART_Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="12,8,12,12">
+            <Grid>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <!-- With the keyboard, Page Up and Page Down turn the page, and Ctrl with the up and down arrow leads to the months and back. -->
+              <Button x:Name="PART_HeaderButton" Style="{StaticResource JsyBareButton}" Focusable="False" HorizontalAlignment="Left" Margin="0" Padding="10,5" FontWeight="SemiBold"/>
+              <Button x:Name="PART_PreviousButton" Grid.Column="1" jsy:Say.Name="date.earlier" Style="{StaticResource JsySymbolButton}" Tag="arrowLeft"/>
+              <Button x:Name="PART_NextButton" Grid.Column="2" jsy:Say.Name="date.later" Style="{StaticResource JsySymbolButton}" Tag="arrowRight"/>
+              <Grid x:Name="PART_MonthView" Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Center">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+              </Grid>
+              <Grid x:Name="PART_YearView" Grid.Row="1" Grid.ColumnSpan="3" Visibility="Hidden" Margin="0,8,0,0">
+                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+              </Grid>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding DisplayMode, RelativeSource={RelativeSource AncestorType=Calendar}}" Value="Year">
+              <Setter TargetName="PART_MonthView" Property="Visibility" Value="Hidden"/><Setter TargetName="PART_YearView" Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding DisplayMode, RelativeSource={RelativeSource AncestorType=Calendar}}" Value="Decade">
+              <Setter TargetName="PART_MonthView" Property="Visibility" Value="Hidden"/><Setter TargetName="PART_YearView" Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Calendar">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Background" Value="{DynamicResource raised}"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border}"/><Setter Property="BorderThickness" Value="1"/>
+    <!-- WPF gives its days and months only these styles, never one that a type has. -->
+    <Setter Property="CalendarDayButtonStyle" Value="{StaticResource JsyCalendarDay}"/><Setter Property="CalendarButtonStyle" Value="{StaticResource JsyCalendarMonth}"/>
+    <Setter Property="CalendarItemStyle" Value="{StaticResource JsyCalendarPage}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Calendar">
+          <StackPanel x:Name="PART_Root" HorizontalAlignment="Center">
+            <CalendarItem x:Name="PART_CalendarItem" Style="{TemplateBinding CalendarItemStyle}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+          </StackPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The calendar that drops down from a date field. -->
+  <Style x:Key="JsyDropCalendar" TargetType="Calendar" BasedOn="{StaticResource {x:Type Calendar}}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Calendar">
+          <StackPanel x:Name="PART_Root">
+            <ContentControl Style="{StaticResource JsyDropDown}"><CalendarItem x:Name="PART_CalendarItem" Style="{TemplateBinding CalendarItemStyle}"/></ContentControl>
+          </StackPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="DatePicker" BasedOn="{StaticResource JsyFieldLook}">
+    <Setter Property="SelectedDateFormat" Value="Short"/><Setter Property="IsTodayHighlighted" Value="True"/>
+    <Setter Property="MinHeight" Value="{DynamicResource target}"/><Setter Property="Margin" Value="{DynamicResource space}"/><Setter Property="Padding" Value="9,0,4,0"/>
+    <Setter Property="CalendarStyle" Value="{StaticResource JsyDropCalendar}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DatePicker">
+          <Grid x:Name="PART_Root">
+            <Border x:Name="Outline" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Rectangle x:Name="Dash" Visibility="Collapsed" RadiusX="8" RadiusY="8" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="4 3"/>
+            <DockPanel Margin="1">
+              <Button x:Name="PART_Button" DockPanel.Dock="Right" Style="{StaticResource JsySymbolButton}" Tag="calendar"/>
+              <!-- Without PART_Watermark, whose words WPF has only in its own languages. -->
+              <DatePickerTextBox x:Name="PART_TextBox" Style="{StaticResource JsyShownText}" Padding="{TemplateBinding Padding}" VerticalContentAlignment="Center"/>
+            </DockPanel>
+            <Border x:Name="Ring" Visibility="Collapsed" Margin="-4" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource focus}" IsHitTestVisible="False"/>
+            <Popup x:Name="PART_Popup" Placement="Bottom" HorizontalOffset="-12" VerticalOffset="-2" StaysOpen="False" AllowsTransparency="True"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="jsy:Theme.IsInvalid" Value="True">
+              <Setter TargetName="Outline" Property="BorderBrush" Value="{DynamicResource negative}"/><Setter TargetName="Outline" Property="BorderThickness" Value="2"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Dash" Property="Visibility" Value="Visible"/><Setter TargetName="PART_TextBox" Property="Foreground" Value="{DynamicResource disabled}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- RecordList -->
+  <Style x:Key="JsyRecords" TargetType="ListBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/><Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/><Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+    <Setter Property="ScrollViewer.PanningMode" Value="Both"/><Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <ScrollViewer x:Name="PART_Scroll" Focusable="False" CanContentScroll="True" jsy:Theme.IsBarOver="{TemplateBinding jsy:Theme.IsBarOver}"
+                        jsy:Theme.BarMargin="{TemplateBinding jsy:Theme.BarMargin}"><ItemsPresenter/></ScrollViewer>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="JsyRecordRow" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+    <Setter Property="Padding" Value="0"/><Setter Property="MinHeight" Value="{DynamicResource row}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border}"/><Setter Property="BorderThickness" Value="0,0,0,1"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Stretch"/>
+  </Style>
+  <Style x:Key="JsyRowSymbol" TargetType="jsy:Symbol">
+    <Setter Property="Foreground" Value="{DynamicResource text-muted}"/>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, FallbackValue=False}" Value="True">
+        <Setter Property="Foreground" Value="{DynamicResource accent}"/>
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="GridSplitter">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyFocusLine}"/>
+    <Setter Property="Background" Value="{DynamicResource surface}"/>
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="GridSplitter"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/></ControlTemplate></Setter.Value>
+    </Setter>
+    <Setter Property="PreviewStyle">
+      <Setter.Value>
+        <Style TargetType="Control">
+          <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Control"><Rectangle Fill="{DynamicResource text}" Opacity=".5"/></ControlTemplate></Setter.Value></Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <BorderGapMaskConverter x:Key="JsyHeaderGap"/>
+  <Style TargetType="GroupBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="GroupBox">
+          <Grid SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="6"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="6"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="6"/></Grid.RowDefinitions>
+            <Border Grid.Row="1" Grid.RowSpan="3" Grid.ColumnSpan="4" CornerRadius="8" BorderThickness="{TemplateBinding BorderThickness}"
+                    BorderBrush="Transparent" Background="{TemplateBinding Background}"/>
+            <Border Grid.Row="1" Grid.RowSpan="3" Grid.ColumnSpan="4" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="Transparent">
+              <Border.OpacityMask>
+                <MultiBinding Converter="{StaticResource JsyHeaderGap}" ConverterParameter="7">
+                  <Binding ElementName="Header" Path="ActualWidth"/>
+                  <Binding RelativeSource="{RelativeSource Self}" Path="ActualWidth"/><Binding RelativeSource="{RelativeSource Self}" Path="ActualHeight"/>
+                </MultiBinding>
+              </Border.OpacityMask>
+              <Border CornerRadius="8" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}"/>
+            </Border>
+            <Border x:Name="Header" Grid.RowSpan="2" Grid.Column="1" Padding="3,1,3,0"><ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/></Border>
+            <ContentPresenter Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="{TemplateBinding Padding}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- A link that shows and hides what belongs to it. -->
+  <Style x:Key="JsyExpanderHead" TargetType="ToggleButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyLinkFocus}"/>
+    <Setter Property="Foreground" Value="{DynamicResource accent}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="MinHeight" Value="28"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Grid Background="Transparent">
+            <Border x:Name="Wash" Margin="-6,0" CornerRadius="8"/><Border x:Name="Edge" Margin="-6,0" CornerRadius="8" BorderThickness="2"/>
+            <DockPanel VerticalAlignment="Center">
+              <jsy:Symbol x:Name="Arrow" DockPanel.Dock="Right" Width="16" Height="16" Margin="4,0,0,0" VerticalAlignment="Center" Glyph="{TemplateBinding Tag}"/>
+              <ContentPresenter RecognizesAccessKey="True"/>
+            </DockPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="Expander">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="Background" Value="Transparent"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    <Setter Property="Foreground" Value="{DynamicResource text}"/><Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Expander">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <DockPanel>
+              <!-- WPF looks for this name to tell a screen reader about the button. -->
+              <ToggleButton x:Name="HeaderSite" DockPanel.Dock="Top" HorizontalAlignment="Left" Tag="chevronDown" Style="{StaticResource JsyExpanderHead}"
+                            Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" ContentTemplateSelector="{TemplateBinding HeaderTemplateSelector}"
+                            IsChecked="{Binding IsExpanded,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}"/>
+              <ContentPresenter x:Name="ExpandSite" Visibility="Collapsed" Focusable="False" Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsExpanded" Value="True">
+              <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/><Setter TargetName="HeaderSite" Property="Tag" Value="chevronUp"/>
+            </Trigger>
+            <Trigger Property="ExpandDirection" Value="Up"><Setter TargetName="HeaderSite" Property="DockPanel.Dock" Value="Bottom"/></Trigger>
+            <Trigger Property="ExpandDirection" Value="Right"><Setter TargetName="HeaderSite" Property="DockPanel.Dock" Value="Left"/><Setter TargetName="HeaderSite" Property="VerticalAlignment" Value="Top"/></Trigger>
+            <Trigger Property="ExpandDirection" Value="Left"><Setter TargetName="HeaderSite" Property="DockPanel.Dock" Value="Right"/><Setter TargetName="HeaderSite" Property="VerticalAlignment" Value="Top"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="StatusBar">
+    <Setter Property="Background" Value="{DynamicResource surface}"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+  </Style>
+  <Style x:Key="{x:Static StatusBar.SeparatorStyleKey}" TargetType="Separator"><Setter Property="Background" Value="{DynamicResource border-strong}"/></Style>
+  <Style TargetType="Hyperlink">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="TextDecorations" Value="Underline"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyButtonFocus}"/>
+    <Setter Property="Foreground" Value="{DynamicResource info}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="True"><Setter Property="Cursor" Value="Hand"/></Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource accent}"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource disabled}"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="JsyPlainButton" TargetType="ButtonBase">
+    <Setter Property="OverridesDefaultStyle" Value="True"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="1"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource JsyButtonFocus}"/>
+    <Setter Property="Background" Value="{DynamicResource raised}"/><Setter Property="Foreground" Value="{DynamicResource text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource border-strong}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ButtonBase">
+          <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Frame" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Border x:Name="Wash" CornerRadius="8"/><Border x:Name="Edge" CornerRadius="8" BorderThickness="2"/>
+            <Rectangle x:Name="Dash" Visibility="Collapsed" RadiusX="8" RadiusY="8" Stroke="{DynamicResource disabled-dash}" StrokeDashArray="4 3"/>
+            <Border BorderBrush="Transparent" BorderThickness="{TemplateBinding BorderThickness}">
+              <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" Focusable="False"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Wash" Property="Background" Value="{DynamicResource hover}"/><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Dash" Property="Visibility" Value="Visible"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="ToggleButton.IsChecked" Value="True">
+        <Setter Property="Background" Value="{DynamicResource accent}"/><Setter Property="BorderBrush" Value="{DynamicResource accent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource on-accent}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource canvas}"/><Setter Property="Foreground" Value="{DynamicResource disabled}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource disabled-line}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="ToggleButton" BasedOn="{StaticResource JsyPlainButton}"/>
+  <!-- It acts and chooses nothing, so it looks like the second button. -->
+  <Style TargetType="RepeatButton" BasedOn="{StaticResource JsyPlainButton}">
+    <Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
+    <Setter Property="Background" Value="{DynamicResource button}"/><Setter Property="BorderBrush" Value="{DynamicResource button-line}"/><Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+</ResourceDictionary>

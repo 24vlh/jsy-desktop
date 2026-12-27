@@ -1,0 +1,17 @@
+{
+  "start.damaged": { "en": "The settings could not be read, so the usual ones are in use. The old file is kept as {0}.", "ro": "Setările nu au putut fi citite, așa că se folosesc cele obișnuite. Fișierul vechi este păstrat ca {0}." },
+  "start.readonly": { "en": "Settings are not kept, because nothing can be saved in the folder of the app. Move the app to a folder of your own.", "ro": "Setările nu se păstrează, deoarece în folderul aplicației nu se poate salva. Mută aplicația într-un folder al tău." },
+  "start.temporary": { "en": "Settings are not kept, because the app runs from a temporary folder, for example from inside a ZIP file. Extract the ZIP file and start the app from there.", "ro": "Setările nu se păstrează, deoarece aplicația rulează dintr-un folder temporar, de exemplu direct din fișierul ZIP. Extrage fișierul ZIP și pornește aplicația de acolo." },
+  "start.unsaved": { "en": "The settings could not be saved. {0}", "ro": "Setările nu au putut fi salvate. {0}" },
+  "start.unreachable": { "en": "{0} is already open, but its window can't be reached. Close it there, or try again in a moment.", "ro": "{0} este deja deschis, dar fereastra nu răspunde. Închide-o acolo sau încearcă din nou peste câteva momente." },
+  "start.otherrights": { "en": "{0} is already open. Only one of the two was started as administrator, so this start can't bring the open window to the front. Use that window, or close it first.", "ro": "{0} este deja deschis. Doar una dintre cele două porniri este ca administrator, așa că aceasta nu poate aduce în față fereastra deschisă. Folosește acea fereastră sau închide-o mai întâi." },
+  "start.wrong": { "en": "Something went wrong", "ro": "A apărut o eroare" },
+  "start.continues": { "en": "{0} can go on, but the last step may not be finished. Check it before you try again.", "ro": "{0} poate continua, dar este posibil ca ultimul pas să nu fie terminat. Verifică-l înainte de a încerca din nou." },
+  "start.closes": { "en": "{0} has to close. What was saved is kept.", "ro": "{0} trebuie să se închidă. Ce a fost salvat se păstrează." },
+  "start.failed": { "en": "{0} could not start", "ro": "{0} nu a putut porni" },
+  "start.failed.why": { "en": "Try again. If it stays like this, the details say what is wrong.", "ro": "Încearcă din nou. Dacă problema rămâne, detaliile spun ce nu este în regulă." },
+  "start.copy": { "en": "Copy details", "ro": "Copiază detaliile" },
+  "start.log": { "en": "Open the log", "ro": "Deschide jurnalul" },
+  "start.continue": { "en": "Continue", "ro": "Continuă" },
+  "start.close": { "en": "Close", "ro": "Închide" }
+}
