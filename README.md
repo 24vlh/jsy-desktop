@@ -4,7 +4,7 @@ JSY Desktop provides Windows Presentation Foundation controls for .NET 10, with 
 
 It speaks English and Romanian, works with the keyboard and a screen reader, and runs on x64 and ARM64.
 
-> **This is 1.0.0-rc.1, a release candidate.** Everything planned for 1.0.0 is in it. Its files carry the number of the build that was tested, `1.0.0-rc.1.build.5`. What changed and what nobody has tried yet stands in the [changelog](CHANGELOG.md).
+> **This is 1.0.0-rc.1, a release candidate.** Everything planned for 1.0.0 is in it. Its files carry the number of the build that was tested, `1.0.0-rc.1.build.6`. What changed and what nobody has tried yet stands in the [changelog](CHANGELOG.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/pictures/gallery-dark.png">
@@ -13,7 +13,7 @@ It speaks English and Romanian, works with the keyboard and a screen reader, and
 
 ## Open the gallery
 
-Get `JSY-Desktop-Gallery-1.0.0-rc.1.build.5-win-x64.zip` from [GitHub Releases](https://github.com/24vlh/jsy-desktop/releases) or [build it](#build). Compare the download with `SHA256SUMS.txt`, extract the ZIP and open **JSY Desktop Gallery.exe** as a normal user. On a computer with an ARM processor use the file that ends with `win-arm64.zip`. The program is unsigned. .NET lies in the folder `runtime` beside it, so keep the two together. Nothing is installed or unpacked elsewhere. At the first start Windows checks these files, which can take some seconds. A small window with the name of the program says that it is starting.
+Get `JSY-Desktop-Gallery-1.0.0-rc.1.build.6-win-x64.zip` from [GitHub Releases](https://github.com/24vlh/jsy-desktop/releases) or [build it](#build). Compare the download with `SHA256SUMS.txt`, extract the ZIP and open **JSY Desktop Gallery.exe** as a normal user. On a computer with an ARM processor use the file that ends with `win-arm64.zip`. The program is unsigned. .NET lies in the folder `runtime` beside it, so keep the two together. Nothing is installed or unpacked elsewhere. At the first start Windows checks these files, which can take some seconds. A small window with the name of the program says that it is starting.
 
 Each page shows one group of parts with sample data: lists with a side panel, details, plans, answers and guides, facts and logs, forms, choices, devices, and tasks with steps, output and one button that stops them. **Controls**, **Feedback**, **Icons** and **Typography** show every state and all 218 symbols. **Settings** changes appearance, app colour, text size, spacing and language. Your choice and a log are kept in the folder `Data` beside the program.
 
@@ -27,24 +27,24 @@ dotnet nuget add source C:\Packages\JSY --name jsy
 
 | Package | What it is for |
 | --- | --- |
-| `JSY.Desktop.Templates.1.0.0-rc.1.build.5.nupkg` | Makes a complete new application |
-| `JSY.Desktop.Wpf.1.0.0-rc.1.build.5.nupkg` | The library |
-| `JSY.Desktop.Administrator.1.0.0-rc.1.build.5.nupkg` | Work with the rights of an administrator, for an application and for its helper program. The library brings it along |
-| `JSY.Desktop.Testing.1.0.0-rc.1.build.5.nupkg` | Tests and pictures for an application that uses it |
+| `JSY.Desktop.Templates.1.0.0-rc.1.build.6.nupkg` | Makes a complete new application |
+| `JSY.Desktop.Wpf.1.0.0-rc.1.build.6.nupkg` | The library |
+| `JSY.Desktop.Administrator.1.0.0-rc.1.build.6.nupkg` | Work with the rights of an administrator, for an application and for its helper program. The library brings it along |
+| `JSY.Desktop.Testing.1.0.0-rc.1.build.6.nupkg` | Tests and pictures for an application that uses it |
 
 ## Start a new application
 
 The template makes a small application with a list, a form, long work, settings, help in two languages, tests, pictures of every screen and a build on GitHub.
 
 ```sh
-dotnet new install JSY.Desktop.Templates@1.0.0-rc.1.build.5
+dotnet new install JSY.Desktop.Templates@1.0.0-rc.1.build.6
 dotnet new jsy-desktop -n FolderGuard --title "Folder Guard"
 dotnet run --project FolderGuard/FolderGuard
 ```
 
 ## Use it in an application that exists
 
-Reference JSY.Desktop.Wpf from a WPF project for net10.0-windows, with `Version="[1.0.0-rc.1.build.5]"`. The brackets mean exactly this version. Take all packages in the same one. The shortest and fastest start is `AppStart.Run` without an App.xaml, as in [Guide.md](Guide.md). An application that keeps its App.xaml loads the shared resources there.
+Reference JSY.Desktop.Wpf from a WPF project for net10.0-windows, with `Version="[1.0.0-rc.1.build.6]"`. The brackets mean exactly this version. Take all packages in the same one. The shortest and fastest start is `AppStart.Run` without an App.xaml, as in [Guide.md](Guide.md). An application that keeps its App.xaml loads the shared resources there.
 
 ```xml
 <Application.Resources>

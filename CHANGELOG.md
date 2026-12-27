@@ -15,14 +15,14 @@
 
 **How it was tested**
 
-- On Windows 11 for x64, in the finished programs of build 4: 298 of 299 checks passed and none failed. Two of these results come from build 3, because nothing they look at has changed since: the question of Windows for the rights of an administrator, which needs a person to answer it, and the screens at 300 percent.
-- This release is build 5. Its library and its Gallery are the same files as in build 4, byte for byte. New are the template and one message of the test library, so all 293 live checks and an application made with the template ran again. 292 checks passed at once. The one that presses a message of Windows had pressed while the message was still sliding in. It was corrected and then passed four times.
-- On Windows 11 for ARM64, on a computer of GitHub: all 289 checks that can run there passed. The Gallery opened in 0.36 seconds and used 59 MB of memory.
+- On Windows 11 for x64: 298 of 299 checks passed and none failed. They ran on build 4, whose library and Gallery are the same files as in this release, byte for byte. Two of these results come from build 3, because nothing they look at has changed since: the question of Windows for the rights of an administrator, which needs a person to answer it, and the screens at 300 percent.
+- The template and one message of the test library are newer. They were tested in build 5 with all 293 live checks and with an application made from the template. 292 checks passed at once. The one that presses a message of Windows had pressed while the message was still sliding in. It was corrected and then passed four times.
+- This release is build 6. It differs from build 5 only in its number and in the README of the library package.
+- On Windows 11 for ARM64, on a computer of GitHub: all 289 checks that run there passed. The Gallery opened in 0.36 seconds and used 59 MB of memory.
 - The Gallery opened in 0.61 seconds on x64 and used 54 MB of memory.
 - Build 4 was made twice, with the same files both times.
 
 **What to know**
 
 - The programs are not signed, so Windows can warn at the first start. Compare the download with `SHA256SUMS.txt`.
-- The README inside the package `JSY.Desktop.Wpf` already names the files of 1.0.0. Follow the one in this repository.
 - Not tried yet: Windows 10, a window that moves between two real monitors, a person who works with a screen reader.
