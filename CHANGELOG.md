@@ -15,9 +15,11 @@
 
 **How it was tested**
 
-- In the finished programs on Windows 11 for x64. 298 of 299 checks passed on this build and none failed. Two results come from the build before, because nothing they look at has changed since: the question of Windows for the rights of an administrator, which needs a person to answer it, and the screens at 300 percent.
-- The Gallery opened in 0.61 seconds and used 54 MB of memory.
-- Built twice, with the same files both times.
+- On Windows 11 for x64, in the finished programs of build 4: 298 of 299 checks passed and none failed. Two of these results come from build 3, because nothing they look at has changed since: the question of Windows for the rights of an administrator, which needs a person to answer it, and the screens at 300 percent.
+- This release is build 5. Its library and its Gallery are the same files as in build 4, byte for byte. New are the template and one message of the test library, so all 293 live checks and an application made with the template ran again. 292 checks passed at once. The one that presses a message of Windows had pressed while the message was still sliding in. It was corrected and then passed four times.
+- On Windows 11 for ARM64, on a computer of GitHub: all 289 checks that can run there passed. The Gallery opened in 0.36 seconds and used 59 MB of memory.
+- The Gallery opened in 0.61 seconds on x64 and used 54 MB of memory.
+- Build 4 was made twice, with the same files both times.
 
 **What to know**
 

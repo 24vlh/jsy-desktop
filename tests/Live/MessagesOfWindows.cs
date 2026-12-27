@@ -122,6 +122,7 @@ internal static partial class LiveChecks
                 if (Front() is { } front) yield return front;
                 foreach (AutomationElement each in AutomationElement.RootElement.FindAll(TreeScope.Children, System.Windows.Automation.Condition.TrueCondition)) yield return each;
             }
+            Rect found = Rect.Empty;
             var place = window.Client(() =>
             {
                 for (var watch = Stopwatch.StartNew(); watch.Elapsed.TotalSeconds < 15; Thread.Sleep(250))
@@ -131,7 +132,17 @@ internal static partial class LiveChecks
                         {
                             seen.Add($"{top.Current.ClassName} \"{top.Current.Name}\"");
                             if (top.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Letters has no new backup")) is { } words && words.Current.BoundingRectangle is { IsEmpty: false } box)
+                            {
+                                // The notification centre slides in, so the words are still on their way when they can first be found.
+                                found = box;
+                                for (int rests = 0; rests < 4 && watch.Elapsed.TotalSeconds < 15; Thread.Sleep(100))
+                                {
+                                    var now = words.Current.BoundingRectangle;
+                                    rests = now == box ? rests + 1 : 0;
+                                    box = now;
+                                }
                                 return box;
+                            }
                         }
                         // It went away meanwhile.
                         catch (ElementNotAvailableException) { }
@@ -143,7 +154,7 @@ internal static partial class LiveChecks
             Thread.Sleep(300);
             mouse_event(2, 0, 0, 0, 0);
             mouse_event(4, 0, 0, 0, 0);
-            Wait(() => Galleries() is [var one] && WindowsOf(one).Length == 1, "A press on the message did not open the Gallery.");
+            Wait(() => Galleries() is [var one] && WindowsOf(one).Length == 1, $"A press on the message did not open the Gallery. The message was found at {found} and pressed at {place}.");
             string tab = window.Client(() =>
             {
                 for (int tries = 0; tries < 40; tries++, Thread.Sleep(250))
