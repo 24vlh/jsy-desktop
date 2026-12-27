@@ -54,8 +54,15 @@ internal static partial class LiveChecks
         return shell;
     });
 
-    private static Process Begin(DirectoryInfo folder, params string[] more) =>
-        Process.Start(new ProcessStartInfo(Environment.ProcessPath!, [typeof(LiveChecks).Assembly.Location, BesideIn + folder.FullName, .. more]) { UseShellExecute = false })!;
+    /// <summary>This program once more. "dotnet Live.dll" has to be told the file. Live.exe is the program itself and would take that name for a file to open.</summary>
+    private static Process Again(params string[] arguments)
+    {
+        string program = Environment.ProcessPath!;
+        bool isHost = Path.GetFileNameWithoutExtension(program).Equals("dotnet", StringComparison.OrdinalIgnoreCase);
+        return Process.Start(new ProcessStartInfo(program, isHost ? [typeof(LiveChecks).Assembly.Location, .. arguments] : arguments) { UseShellExecute = false })!;
+    }
+
+    private static Process Begin(DirectoryInfo folder, params string[] more) => Again([BesideIn + folder.FullName, .. more]);
 
     /// <summary>The top windows of a program: all of them, or those that a person sees.</summary>
     private static nint[] WindowsOf(Process program, bool visible = true)

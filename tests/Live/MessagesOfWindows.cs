@@ -73,12 +73,12 @@ internal static partial class LiveChecks
             catch (IOException) { return ""; }
         }
         // What somebody hung on to the link must not count, also not the wish for a quiet start.
-        using var first = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, [typeof(LiveChecks).Assembly.Location, "--at=jsy-quiettest:backup%2FLetters%20%C8%99i", AppStart.Quietly, BesideIn + folder.FullName]) { UseShellExecute = false })!;
+        using var first = Again("--at=jsy-quiettest:backup%2FLetters%20%C8%99i", AppStart.Quietly, BesideIn + folder.FullName);
         try
         {
             Wait(() => WindowsOf(first).Length == 1, "A press on a message should bring the window.");
             Wait(() => Led() == "backup/Letters și, 1 argument;", $"The program was not led to the place, or it took more than the link: \"{Led()}\".");
-            using var later = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, [typeof(LiveChecks).Assembly.Location, "--at=jsy-quiettest:certificates", BesideIn + folder.FullName]) { UseShellExecute = false })!;
+            using var later = Again("--at=jsy-quiettest:certificates", BesideIn + folder.FullName);
             Check(later.WaitForExit(20_000) && later.ExitCode == 0, "The second start should end.");
             Wait(() => Led().EndsWith("certificates;", StringComparison.Ordinal), $"The running program was not led to the place: \"{Led()}\".");
         }

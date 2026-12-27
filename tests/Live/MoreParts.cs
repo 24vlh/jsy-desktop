@@ -352,7 +352,7 @@ internal static partial class LiveChecks
     {
         string typed = System.IO.Path.GetTempFileName();
         using var window = new Fixture(new TextBox());
-        using var other = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, [typeof(LiveChecks).Assembly.Location, "--other", typed]) { UseShellExecute = false })!;
+        using var other = Again("--other", typed);
         try
         {
             nint theirs = 0;

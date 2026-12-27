@@ -27,6 +27,8 @@ public sealed partial class TestWindow : IDisposable
     private static extern IntPtr GetFocus();
     [DllImport("user32.dll")] private static extern nint GetAncestor(nint window, int which);
     [DllImport("user32.dll")] private static extern bool IsWindow(nint window);
+    [DllImport("user32.dll")] private static extern int GetWindowThreadProcessId(nint window, out int process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint window, System.Text.StringBuilder name, int size);
     [DllImport("user32.dll")]
     private static extern bool GetKeyboardState(byte[] keys);
     [DllImport("user32.dll")]
@@ -359,6 +361,20 @@ public sealed partial class TestWindow : IDisposable
         return WindowFromPoint(new Spot(x, y)) is not 0 and var found && (found == window || GetAncestor(found, topmost) == window);
     }
 
+    /// <summary>What stands there instead, for the message of a check. Without the title, because that can be the name of a private document.</summary>
+    internal static string InFrontAt(int x, int y)
+    {
+        nint found = GetAncestor(WindowFromPoint(new Spot(x, y)), 2);
+        if (found == 0) return $"no window at all is at {x}, {y} of the screen";
+        var kind = new System.Text.StringBuilder(256);
+        _ = GetClassName(found, kind, kind.Capacity);
+        _ = GetWindowThreadProcessId(found, out int id);
+        string program;
+        try { using var process = System.Diagnostics.Process.GetProcessById(id); program = process.ProcessName; }
+        catch (ArgumentException) { program = "a program that has ended"; }
+        return $"{kind} of {program} is at {x}, {y} of the screen";
+    }
+
     private static Spot Pixel(FrameworkElement element, Point? at)
     {
         var spot = element.PointToScreen(at ?? new Point(element.ActualWidth / 2, element.ActualHeight / 2));
@@ -377,7 +393,7 @@ public sealed partial class TestWindow : IDisposable
         bool IsThere() => IsInFront(source.Handle, pixel.X, pixel.Y);
         // A menu or a hint that closes just now is gone in a moment.
         for (int i = 0; i < 10 && !IsThere(); i++) Checks.Wait(TimeSpan.FromMilliseconds(100));
-        Check(IsThere(), "Another window covers " + element + ".");
+        Check(IsThere(), $"Another window covers {element}: {InFrontAt(pixel.X, pixel.Y)}.");
         return pixel;
     }
 

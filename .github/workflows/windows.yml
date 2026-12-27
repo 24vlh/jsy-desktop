@@ -10,6 +10,7 @@
 #   3. Add .github/build.ps1. It builds for the runtime it is given and puts the ZIP in artifacts/release.
 #      The name of the ZIP ends with the runtime, such as -win-x64.zip.
 #   4. With an ARM64 version, add .github/check.ps1 with the application's own checks.
+#      When they press or photograph anything, copy .github/desktop.ps1 too and start it first.
 #
 # In a private repository every minute counts against the account, so a push starts nothing there. Start it by hand, once for a finished candidate.
 # In a public repository it also runs after every push to the main branch.

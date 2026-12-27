@@ -4,5 +4,7 @@ param([Parameter(Mandatory)][string]$Program)
 
 $ErrorActionPreference = 'Stop'
 Set-Location "$PSScriptRoot/.."
+# The checks press with the real pointer, so nothing else may stand in front.
+./.github/desktop.ps1 | Out-Host
 dotnet run --project JsyApp.Tests -c Release --no-build
 if ($LASTEXITCODE) { throw 'A check failed.' }

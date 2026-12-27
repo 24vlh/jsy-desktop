@@ -593,7 +593,7 @@ public sealed class Screen
             bool IsThere() => TestWindow.IsInFront(source.Handle, (int)real.X, (int)real.Y);
             // A menu or a hint that closes just now is gone in a moment.
             for (int tries = 0; tries < 10 && !IsThere(); tries++) Wait();
-            if (!IsThere()) throw new InvalidOperationException($"Another window covers row {place}.");
+            if (!IsThere()) throw new InvalidOperationException($"Another window covers row {place}: {TestWindow.InFrontAt((int)real.X, (int)real.Y)}.");
             nint spot = (int)at.Y << 16 | (int)at.X & 0xFFFF;
             const int move = 0x200, down = 0x201, up = 0x202;
             // WPF ignores a press while the real pointer is not over the window. So the pointer goes to the row, as with a person, and then back to where it was.

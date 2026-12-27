@@ -54,8 +54,7 @@ internal static partial class LiveChecks
         finally { folder.Delete(true); }
     }
 
-    private static Process Really(ProcessStartInfo asked, params string[] more) =>
-        Process.Start(new ProcessStartInfo(Environment.ProcessPath!, [typeof(LiveChecks).Assembly.Location, .. more, .. asked.Arguments.Split(' ')]) { UseShellExecute = false })!;
+    private static Process Really(ProcessStartInfo asked, params string[] more) => Again([.. more, .. asked.Arguments.Split(' ')]);
 
     private static byte[] Say(string words) => Encoding.UTF8.GetBytes(words);
 

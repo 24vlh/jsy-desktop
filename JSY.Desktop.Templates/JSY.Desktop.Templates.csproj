@@ -22,6 +22,7 @@
     <Content Include="App/**/*" Exclude="App/**/bin/**;App/**/obj/**;App/artifacts/**;App/*/*.csproj"/>
     <!-- One workflow, manifest and SDK version for the Gallery and for every application. -->
     <None Include="../.github/workflows/windows.yml" Pack="true" PackagePath="content/App/.github/workflows/"/>
+    <None Include="../.github/desktop.ps1" Pack="true" PackagePath="content/App/.github/"/>
     <None Include="../JSY.Desktop.Gallery/app.manifest" Pack="true" PackagePath="content/App/JsyApp/"/>
     <None Include="../JSY.Desktop.Gallery/Gallery.ico" Pack="true" PackagePath="content/App/JsyApp/App.ico"/>
     <None Include="../global.json;../.gitattributes;../.gitignore" Pack="true" PackagePath="content/App/"/>
