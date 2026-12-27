@@ -2,6 +2,7 @@
 # The live checks press with the real pointer, so a window of somebody else in front of theirs makes each of them fail.
 # On GitHub's ARM64 computer the page "Microsoft account" of the setup of Windows lies over the whole screen, always in front. Windows leaves
 # such a page out of the list of windows and it can't be put down, so the program that shows it is ended. Then Windows opens Start, which Escape closes.
+# Its screen has 1024 by 768 pixels. The checks need 1920 by 1080, which it can show too.
 # Only for a computer that is there for tests.
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
@@ -37,6 +38,29 @@ public static class Desktop
         return System.Diagnostics.Process.GetProcessById((int)process);
     }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct Mode
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Device;
+        public short Version, Driver, Size, Extra;
+        public int Fields, X, Y, Turned, Fixed;
+        public short Colour, Duplex, Lines, Fonts, Collate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Form;
+        public short Dots;
+        public int Bits, Width, Height, Flags, Rate, A, B, C, D, E, F, G, H;
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool EnumDisplaySettings(string device, int which, ref Mode mode);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int ChangeDisplaySettings(ref Mode mode, int how);
+
+    /// <summary>Another size for the screen, until the next start of Windows.</summary>
+    public static bool Resize(int width, int height)
+    {
+        var mode = new Mode(); mode.Size = (short)Marshal.SizeOf(typeof(Mode));
+        if (!EnumDisplaySettings(null, -1, ref mode)) return false;
+        mode.Width = width; mode.Height = height; mode.Fields = 0x80000 | 0x100000;
+        return ChangeDisplaySettings(ref mode, 0) == 0;
+    }
+
     public static void Escape() { keybd_event(27, 0, 0, IntPtr.Zero); keybd_event(27, 0, 2, IntPtr.Zero); }
 
     public static string Screen() { return GetSystemMetrics(0) + " by " + GetSystemMetrics(1); }
@@ -64,6 +88,7 @@ public static class Desktop
 }
 '@
 "The screen has $([Desktop]::Screen()) pixels."
+if ($env:GITHUB_ACTIONS -and [Desktop]::Resize(1920, 1080)) { Start-Sleep -Seconds 2; "Now it has $([Desktop]::Screen())." }
 $before = [Desktop]::Windows($true)
 "Windows on it: $($before.Count)"; $before
 $free = 0
@@ -78,5 +103,10 @@ for ($i = 0; $i -lt 30 -and $free -lt 3; $i++) {
     else { $null = [Desktop]::Windows($true) }
   }
   Start-Sleep -Seconds 1
+}
+# That computer also asks again and again, in a terminal, whether it may update WSL. No check uses either.
+if ($env:GITHUB_ACTIONS) {
+  $watch = 'while ($true) { Get-Process wsl, WindowsTerminal -ErrorAction Ignore | Stop-Process -Force -ErrorAction Ignore; Start-Sleep -Milliseconds 500 }'
+  Start-Process pwsh -ArgumentList '-NoProfile', '-Command', "`"$watch`"" -WindowStyle Hidden
 }
 $free -ge 3 ? 'The desktop is free.' : "The desktop is not free. In front: $([Desktop]::InTheMiddle().ProcessName)"
