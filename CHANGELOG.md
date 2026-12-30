@@ -34,6 +34,7 @@
 - The pictures and sizes were tested on build 15. This release is build 16. Its library and its Gallery are the same files, byte for byte. The test library differs, so every live check ran again on build 16.
 - The one folder, with an ordinary account and with one of an administrator: the first start, the way to another drive, an update beside the same `Data`, and a folder without write access. The settings stayed, and nothing was written outside `Data`.
 - Two applications were built with these packages and passed the checks of their windows.
+- On Windows 11 for ARM64, on a computer of GitHub: all 301 checks that run there passed. In four runs the Gallery opened in 0.37 to 0.64 seconds, as a later start, and used at most 54 MB of memory. The first three runs each failed in one check. Twice the check itself was wrong, and once a window of another program had taken the keyboard. The library was never the cause, and the checks were corrected.
 - The Gallery opened in 0.33 seconds on x64 and used 62 MB of memory. This is a later start. When its files are new, after unpacking, a move to another drive or an update, Windows first reads them and scans them for viruses. The window then came after 1.9 to 2.8 seconds on a quiet computer, and after up to 8.7 seconds while two test computers ran side by side on it.
 - Build 16 was made twice, with the same files both times.
 
