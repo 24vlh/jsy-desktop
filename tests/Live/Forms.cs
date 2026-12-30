@@ -94,8 +94,8 @@ internal static partial class LiveChecks
         server.Focus();
         server.Text = "one";
         note.Focus();
-        window.Wait(TimeSpan.FromMilliseconds(400));
-        Check(asked.Count == 1 && Parts<TextBlock>(field).Any(text => text.IsVisible && text.Text == "Checking…"), "The slow check does not show.");
+        // The ring comes from another thread. The first time, when Windows still loads and scans what that needs, it came after 0.9 seconds.
+        window.Until(() => asked.Count == 1 && Reads(field, "Checking…"), "The slow check does not show.");
         Check(note.IsKeyboardFocused, "The slow check stops the person.");
         server.Text = "two";
         Check(asked[0].Stop.IsCancellationRequested, "The old check goes on.");
@@ -142,8 +142,7 @@ internal static partial class LiveChecks
         server.Focus();
         server.Text = "one";
         note.Focus();
-        window.Wait(TimeSpan.FromMilliseconds(400));
-        Check(asked.Count == 1 && Reads(field, "Checking…"), "The look does not show.");
+        window.Until(() => asked.Count == 1 && Reads(field, "Checking…"), "The look does not show.");
         window.Invoke("Add");
         window.Wait(Soon);
         Check(done == 1 && !asked[0].Stop.IsCancellationRequested, "The main button waits for a look that only informs.");

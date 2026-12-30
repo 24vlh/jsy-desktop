@@ -100,7 +100,9 @@ internal static partial class LiveChecks
         if (arguments.FirstOrDefault(argument => argument.StartsWith(WithQuestion, StringComparison.Ordinal)) is { } asking) (realHelper, checks) = (asking[WithQuestion.Length..], [.. checks, ("A No to the question of Windows is calm", RealQuestion)]);
         if (arguments.FirstOrDefault(argument => argument.StartsWith(ChangeScale, StringComparison.Ordinal)) is { } pictures) (scaleFolder, checks) = (pictures[ChangeScale.Length..], [.. checks, ("A window follows another scale", AnotherScale)]);
         if (arguments.Contains("--change-windows-theme")) checks = [.. checks, ("The theme follows Windows", FollowWindows)];
-        return Run(arguments, () => Theme.Apply(app.Resources, Appearance.Light), [.. checks.Select(check => (check.Item1, Alone(check.Item2)))]) == 0 ? 0 : 1;
+        int failed = Run(arguments, () => Theme.Apply(app.Resources, Appearance.Light), [.. checks.Select(check => (check.Item1, Alone(check.Item2)))]);
+        if (OthersInFront.All is { Length: > 0 } others) Console.WriteLine($"Other programs came to the front: {others}.");
+        return failed == 0 ? 0 : 1;
     }
 
     /// <summary>
@@ -111,7 +113,14 @@ internal static partial class LiveChecks
     {
         Window[] Shown() => [.. app.Windows.OfType<Window>().Where(window => window.IsVisible)];
         var before = Shown();
-        check();
+        using (var front = new OthersInFront())
+        {
+            try { check(); }
+            catch (Exception error) when (front.Names() is { Length: > 0 } names)
+            {
+                throw new InvalidOperationException($"{(error is InvalidOperationException ? error.Message : error)} Meanwhile another program came to the front: {names}.", error);
+            }
+        }
         string left = string.Join(", ", Shown().Except(before).Select(window => $"\"{window.Title}\" with \"{Parts<TextBlock>(window).FirstOrDefault(text => text.IsVisible && text.Text.Length > 0)?.Text}\""));
         Check(left.Length == 0, $"It leaves a window open: {left}.");
     };

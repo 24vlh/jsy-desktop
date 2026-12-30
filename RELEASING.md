@@ -43,7 +43,7 @@ A run that passes keeps the four packages, both ZIPs and their SHA-256 for 30 da
 | --- | --- |
 | `.github/workflows/windows.yml` | The steps, the processors and the limits. Its first lines explain how to use it in another application |
 | `.github/build.ps1` | How the application is built and which files are kept |
-| `.github/check.ps1` | The application's own checks. It names each failed one beside the result of the run |
+| `.github/check.ps1` | The application's own checks. It names each failed one beside the result of the run. On GitHub it first keeps Windows from opening the terminal that asks for an update of WSL, because it takes the keyboard from a check |
 | `.github/desktop.ps1` | Makes the test computer ready before the live checks: a screen of 1920 by 1080, nothing in front, and no question about an update of WSL |
 | `release.py` | What is inside the ZIP: one folder with the program at its top, `App` with everything else that `dotnet publish` wrote and the licences, and an empty `Data`. It stops when anything else lies at the top or `Data` holds something |
 | `.github/workflows/release.yml`, `.github/start.ps1` | A check of the finished files. It downloads the draft of a release, compares every file with `SHA256SUMS.txt` and starts the Gallery on x64 and on ARM64 |

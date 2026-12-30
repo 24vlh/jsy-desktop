@@ -11,6 +11,14 @@ function Show([ValidateSet('error', 'notice')][string]$Kind, [string]$Title, [st
   if ($env:GITHUB_ACTIONS -and $text) { Write-Host "::$Kind title=$($Title.Replace('%', '%25').Replace(',', '%2C').Replace(':', '%3A'))::$text" }
 }
 
+# GitHub's ARM64 computer opens a terminal every 90 seconds that asks whether it may update WSL. desktop.ps1 closes it, but only after it had the
+# keyboard for a moment, and a check that asks where the keyboard is fails then. So Windows starts a program there that has no window and ends at once.
+if ($env:GITHUB_ACTIONS) {
+  $instead = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'
+  $null = New-Item $instead -Force
+  Set-ItemProperty $instead Debugger "$env:SystemRoot\System32\systray.exe"
+}
+
 $desktop = ./.github/desktop.ps1
 $desktop | Out-Host
 Show notice 'The desktop' $desktop

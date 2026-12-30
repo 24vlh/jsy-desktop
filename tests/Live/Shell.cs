@@ -350,8 +350,7 @@ internal static partial class LiveChecks
         shell.Close();
         window.Render();
         window.Invoke("Stop copying and close");
-        window.Wait(TimeSpan.FromMilliseconds(500));
-        Check(gone && job.State == JobState.Stopped, "The window did not close after the work ended.");
+        window.Until(() => gone && job.State == JobState.Stopped, "The window did not close after the work ended.");
     }
 
     /// <summary>
