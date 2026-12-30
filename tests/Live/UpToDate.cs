@@ -233,8 +233,7 @@ internal static partial class LiveChecks
 
     private static void LooksForDevices() => InAFolder((folder, begin) =>
     {
-        string file = Path.Combine(folder.FullName, "looked");
-        string Looked() => File.Exists(file) ? File.ReadAllText(file) : "";
+        string Looked() => Written(folder, "looked");
         var program = begin([AppStart.Quietly, LooksBeside]);
         HasStarted(folder);
         Wait(() => Looked() == "b", "An application beside the clock should look once without its window.");

@@ -29,8 +29,17 @@ public sealed class Form : Decorator
         Loaded += (_, _) => Arrive();
     }
 
-    /// <summary>What is wrong with the whole task and not with one field. It shows below the fields until the person changes something.</summary>
-    public string Error { get => note.Error; set => note.Error = value; }
+    /// <summary>What is wrong with the whole task and not with one field. It shows below the fields until the person changes something, and comes into view.</summary>
+    public string Error
+    {
+        get => note.Error;
+        set
+        {
+            note.Error = value;
+            // The button stands below what scrolls. Without this the reason at the end of a long form was out of sight, and the press seemed to do nothing.
+            if (Error.Length > 0) Desktop.Fields.BringIntoView(note);
+        }
+    }
 
     /// <summary>
     /// The person entered or chose something. The values at the start are those that the form had when it showed for the first time.

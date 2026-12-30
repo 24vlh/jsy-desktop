@@ -344,8 +344,7 @@ internal static partial class LiveChecks
         Check(window.Find("Stop the work and close", ControlType.Button) is not null, "With two works the button should speak of both.");
         second.Stop();
         window.Until(() => !second.IsActive, "The second work did not stop.");
-        window.Render();
-        Check(window.Find("Stop copying and close", ControlType.Button) is not null, "The button should name the only work that is left.");
+        window.Until(() => window.Find("Stop copying and close", ControlType.Button) is not null, "The button should name the only work that is left.");
         window.Invoke("Keep the window open");
         window.Render();
         shell.Close();

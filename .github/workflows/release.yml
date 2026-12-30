@@ -59,4 +59,4 @@ jobs:
           if ($zip.Count -ne 1) { throw "Expected one ZIP for $env:RUNTIME, found $($zip.Count)." }
           $app = Join-Path $env:RUNNER_TEMP 'app'
           Expand-Archive -LiteralPath $zip[0].FullName -DestinationPath $app
-          ./.github/start.ps1 -Program (Join-Path $app 'JSY Desktop Gallery.exe') -Title 'JSY Desktop Gallery'
+          ./.github/start.ps1 -Program (Join-Path $app 'jsy-desktop-gallery' 'JSY Desktop Gallery.exe') -Title 'JSY Desktop Gallery'

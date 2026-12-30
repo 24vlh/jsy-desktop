@@ -23,6 +23,7 @@
   "path.whole": { "en": "Enter the whole path, for example C:\\Files.", "ro": "Scrie calea întreagă, de exemplu C:\\Files." },
   "path.noFile": { "en": "This file does not exist.", "ro": "Acest fișier nu există." },
   "path.noFolder": { "en": "This folder does not exist.", "ro": "Acest folder nu există." },
+  "path.new": { "en": "This folder is new and will be made.", "ro": "Acest folder este nou și va fi creat." },
   "path.isFolder": { "en": "This is a folder. Choose a file.", "ro": "Acesta este un folder. Alege un fișier." },
   "path.isFile": { "en": "This is a file. Choose a folder.", "ro": "Acesta este un fișier. Alege un folder." },
   "path.exists": { "en": "A file with this name exists already. Choose another name.", "ro": "Există deja un fișier cu acest nume. Alege alt nume." },

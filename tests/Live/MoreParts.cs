@@ -614,13 +614,13 @@ internal static partial class LiveChecks
         var view = new JobView(job);
         using var window = new Fixture(new StackPanel { Children = { view } }, 400);
         job.Start();
-        window.Until(() => second?.State == StepState.Running, "The second step does not begin.");
+        window.Until(() => second?.State == StepState.Running && Parts<ProgressStep>(view).Any(step => step.State == StepState.Running && step.Title == second.Title), "The second step does not begin.");
         window.Render();
         var steps = Parts<StepList>(view).Single();
         TextBlock Time() => Parts<TextBlock>(view).Single(text => text.IsVisible && (text.Text.EndsWith("so far", StringComparison.Ordinal) || text.Text.StartsWith("Took", StringComparison.Ordinal)));
         Check(Bottom(Time(), view) <= Top(steps, view), "The time of the whole job should stand above its steps.");
         job.Stop();
-        window.Until(() => !job.IsActive, "The job does not stop.");
+        window.Until(() => !job.IsActive && ShowsEnd(view), "The job does not stop.");
         window.Render();
         var line = steps.Steps[1];
         Check(line.State == StepState.Cancelled && Parts<TextBlock>(line).Any(text => text.IsVisible && text.Text == "Stopped") && Parts<TextBlock>(line).Any(text => text.IsVisible && text.Text == "Begins again when you continue."), "The step that broke off should say so and what becomes of it.");

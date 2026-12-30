@@ -67,11 +67,7 @@ internal static partial class LiveChecks
     /// <summary>The link of a message starts a program as a person would, and leads a running one to the place.</summary>
     private static void LinksLead() => InAFolder((folder, begin) =>
     {
-        string Led()
-        {
-            try { return File.ReadAllText(Path.Combine(folder.FullName, "led")); }
-            catch (IOException) { return ""; }
-        }
+        string Led() => Written(folder, "led");
         // What somebody hung on to the link must not count, also not the wish for a quiet start.
         using var first = Again("--at=jsy-quiettest:backup%2FLetters%20%C8%99i", AppStart.Quietly, BesideIn + folder.FullName);
         try

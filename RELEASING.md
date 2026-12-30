@@ -8,7 +8,7 @@ Every GitHub release includes seven assets with matching versions.
 | `JSY.Desktop.Administrator.<version>.nupkg` | The part for work with the rights of an administrator |
 | `JSY.Desktop.Testing.<version>.nupkg` | Tests and pictures for those applications |
 | `JSY.Desktop.Templates.<version>.nupkg` | A new application with `dotnet new jsy-desktop` |
-| `JSY-Desktop-Gallery-<version>-win-x64.zip` | Standalone Gallery for x64 with runtime and licence notices |
+| `JSY-Desktop-Gallery-<version>-win-x64.zip` | The Gallery for x64 in the folder `jsy-desktop-gallery`: the program, `App` with .NET and the licences, and an empty `Data` |
 | `JSY-Desktop-Gallery-<version>-win-arm64.zip` | The same for ARM64 |
 | `SHA256SUMS.txt` | SHA-256 digests of the six downloads |
 
@@ -45,7 +45,7 @@ A run that passes keeps the four packages, both ZIPs and their SHA-256 for 30 da
 | `.github/build.ps1` | How the application is built and which files are kept |
 | `.github/check.ps1` | The application's own checks. It names each failed one beside the result of the run |
 | `.github/desktop.ps1` | Makes the test computer ready before the live checks: a screen of 1920 by 1080, nothing in front, and no question about an update of WSL |
-| `release.py` | What is inside the ZIP: everything that `dotnet publish` wrote, with .NET in the folder `runtime`, and the licences |
+| `release.py` | What is inside the ZIP: one folder with the program at its top, `App` with everything else that `dotnet publish` wrote and the licences, and an empty `Data`. It stops when anything else lies at the top or `Data` holds something |
 | `.github/workflows/release.yml`, `.github/start.ps1` | A check of the finished files. It downloads the draft of a release, compares every file with `SHA256SUMS.txt` and starts the Gallery on x64 and on ARM64 |
 
 ## The project template
@@ -57,6 +57,8 @@ A run that passes keeps the four packages, both ZIPs and their SHA-256 for 30 da
 `tests/kit.py` makes what a test computer needs from the finished files in `artifacts`, and nothing from the source beside it: `python3 -B tests/kit.py artifacts KIT`. Unpack `kit.zip` and `review.zip` into one folder on a computer with Windows x64 that is only there for tests, with the .NET 10 desktop runtime. Then run `complete.ps1` in that folder and leave the mouse alone. It runs every part, also after a failure, and puts what the parts said and all pictures into the folder `out`. With the names of parts, such as `complete.ps1 speed live1`, it runs only these. Each part is meant to end within five minutes, and a part that takes more than four says so: divide it then.
 
 Two parts start a real helper through Windows. For `rights` Windows has to give the rights without a question, because no program can answer it. Set `ConsentPromptBehaviorAdmin` under `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System` to 0 before it, on the test computer only, and put the old value back afterwards. The part shows that both programs find each other across the border of the rights, that the work can be stopped and that the helper ends. `question` runs only when it is named, with the old value. Windows then asks, and somebody has to answer **No** within a minute.
+
+The part `portable` carries the folder of the Gallery along: a first start with a list of every file that was written, another drive, a new program and a new `App` beside the same `Data`, a folder without write access, and the program alone as somebody opens it inside the ZIP. Name a folder on a second drive in the environment variable `OTHER_DRIVE`. Run it as an account without any rights of an administrator too: `portable.ps1 GALLERY WORK OTHER`.
 
 The part `otherscale` changes the scale of the screen while windows are open. Windows sends the same message when a window goes to a monitor with another scale, so this shows what happens there without a second monitor. Dragging a window between two real monitors is still a check for a person.
 

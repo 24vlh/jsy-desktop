@@ -290,6 +290,13 @@ internal static partial class LiveChecks
         var (name, mark, detail) = (Parts<TextBlock>(both).First(block => block.Text.StartsWith("GitHub")), Words("Default"), Words("Work laptop"));
         Check(mark.IsVisible && Left(mark) + mark.ActualWidth <= both.ActualWidth && Left(name) + name.ActualWidth < Left(mark), "The mark should stay beside a name that is cut.");
         Check(detail.IsVisible && Left(state) > Left(detail) + detail.ActualWidth && Math.Abs(Top(state) - Top(detail)) < 6, "The text and the state should be in one line.");
+        // Where the longest word of the name has no room beside the mark, the mark goes under it. No word is parted.
+        (both.Title, both.Width) = ("GitHub", 118);
+        window.Render();
+        var whole = Parts<TextBlock>(both).First(block => block.Text == "GitHub");
+        Check(Top(mark) >= Top(whole) + whole.ActualHeight - 1 && whole.ActualHeight <= whole.FontSize * 2, "The mark should go under a name that has no room beside it.");
+        (both.Title, both.Width) = ("GitHub with a name that is much too long for this narrow place", double.NaN);
+        window.Render();
         both.Detail = both.Mark = "";
         window.Render();
         Check(!mark.IsVisible && Math.Abs(Left(state) - Left(name)) < 1, "Without a text the state should start below the name.");

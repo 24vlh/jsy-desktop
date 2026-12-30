@@ -2,6 +2,8 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 
 namespace Jsy.Desktop;
 
@@ -188,10 +190,14 @@ public sealed class JobView : Border
         line.State = step.State;
     }
 
-    /// <summary>Whoever follows the work with the keyboard sees how it ended, also below many steps. Everybody else keeps the place where they are. The view and its button hear of the end in any order.</summary>
+    /// <summary>
+    /// Whoever follows the work with the keyboard sees how it ended, also below many steps. When it did not go well everybody does, except a person who is writing somewhere. The others keep the place where they are.
+    /// The view and its button hear of the end in any order.
+    /// </summary>
     private void ShowResult()
     {
-        if (result.Visibility == Visibility.Visible && IsKeyboardFocused) Accessibility.Show(result);
+        bool isWrong = Job.State is JobState.Partly or JobState.Failed or JobState.Unknown or JobState.Unfinished && Keyboard.FocusedElement is not (TextBoxBase or PasswordBox);
+        if (result.IsVisible && (IsKeyboardFocused || isWrong)) Desktop.Fields.BringIntoView(result);
     }
 
     private void Conclude(JobState state)

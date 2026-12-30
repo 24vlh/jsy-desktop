@@ -286,7 +286,7 @@ internal static partial class LiveChecks
         window.Render();
         stop.Focus();
         window.Press(Key.Enter);
-        window.Until(() => !job.IsActive, "The work did not stop.");
+        window.Until(() => !job.IsActive && ShowsEnd(view), "The work did not stop.");
         window.Render();
         Look(faults, "the end of the work", Parts<Notice>(view).First(), null, view);
     }
@@ -324,7 +324,7 @@ internal static partial class LiveChecks
         panel.Notices.Visibility = Visibility.Collapsed;
         panel.SetButtons(view.StopButton());
         job.Start();
-        window.Until(() => job.State == JobState.Done, "The work does not end.");
+        window.Until(() => job.State == JobState.Done && ShowsEnd(view), "The work does not end.");
         window.Render();
         Check(Rest(panel) < 2, $"After the work an empty strip of {Rest(panel):0} stays.");
         shell.ClosePanel();
@@ -720,7 +720,7 @@ internal static partial class LiveChecks
         using var window = new Fixture(new StackPanel { Children = { view } }, 400);
         job.Start();
         window.Until(() => Parts<TextBlock>(view).Any(text => text.IsVisible && text.Text is "1 second so far" or "0 seconds so far"), "The time so far has no unit.");
-        window.Until(() => job.State == JobState.Failed, "The job does not fail.");
+        window.Until(() => job.State == JobState.Failed && ShowsEnd(view), "The job does not fail.");
         window.Render();
         ProgressStep[] steps = [.. Parts<ProgressStep>(view)];
         string Sign(ProgressStep step) => Parts<Symbol>(step).First() is { IsVisible: true } sign ? sign.Glyph : "";

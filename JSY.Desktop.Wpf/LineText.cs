@@ -18,6 +18,7 @@ internal sealed class LineText : Decorator
     private Hyperlink? link;
     private string head = "", tail = "", text = "", linkText = "";
     private (string, string, double, double)? fitted;
+    private (string Text, double Size, double Width)? longest;
 
     /// <param name="style">The key of a text style, for example "BodyText".</param>
     public LineText(string style, bool muted = false, bool strong = false)
@@ -42,6 +43,19 @@ internal sealed class LineText : Decorator
 
     /// <summary>A part of the path does not show.</summary>
     public bool IsShorter { get; private set; }
+
+    /// <summary>The width that its longest word needs to stay in one piece.</summary>
+    public double Longest
+    {
+        get
+        {
+            if (longest is { } known && known.Text == text && known.Size == words.FontSize) return known.Width;
+            // A line can also end after one of the signs. WPF can round the room of a text down.
+            double width = string.Concat(text.Select(letter => Signs.Contains(letter) ? letter + " " : letter.ToString())).Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(word => Trimmed.Width(words, word) + 1).DefaultIfEmpty().Max();
+            longest = (text, words.FontSize, width);
+            return width;
+        }
+    }
 
     /// <summary>Begin with a link. An empty text removes it.</summary>
     /// <param name="name">What a screen reader calls the link.</param>

@@ -46,6 +46,7 @@ internal static partial class LiveChecks
         Says(file, folder, Lang.Say("path.isFolder"), "A folder in place of a file");
         Says(file, text, Lang.Say("path.kind", ".pem"), "The wrong kind");
         Says(file, "server.pem", Lang.Say("path.whole"), "Half a path");
+        Says(file, Path.Combine(folder, "server?.pem"), Lang.Say("path.letters"), "A file with a wrong name");
         Says(file, $"\"{key}\"", "", "A path in quotes");
         Check(file.Value == key && file.Good.Length > 0 && Parts<TextBlock>(file).Any(line => line.IsVisible && line.Text == file.Good), "The good answer does not show.");
         // At once, because the new answer can be there a moment later.
@@ -56,6 +57,16 @@ internal static partial class LiveChecks
         Says(place, missing, Lang.Say("path.noFolder"), "A missing folder");
         Says(place, key, Lang.Say("path.isFile"), "A file in place of a folder");
         Says(place, folder, "", "A folder");
+        string fresh = Path.Combine(folder, "New", "Backups");
+        Says(place, fresh, Lang.Say("path.noFolder"), "A new folder that nobody makes");
+        Says(place, Path.Combine(folder, "a|b", "Backups"), Lang.Say("path.letters"), "A folder in one with a wrong name");
+        place.MayBeNew = true;
+        Says(place, fresh, "", "A new folder that the application makes");
+        Check(place.Good.StartsWith(Lang.Say("path.new"), StringComparison.Ordinal) && !Directory.Exists(Path.Combine(folder, "New")), "Nothing says that the folder will be made, or the check made it: " + place.Good);
+        Says(place, Path.Combine(folder, "a|b"), Lang.Say("path.letters"), "A new folder with a wrong name");
+        Says(place, Path.Combine(key, "Backups"), Lang.Say("path.isFile"), "A new folder inside a file");
+        Says(place, Path.Combine(Environment.SystemDirectory, "Backups"), Lang.Say("path.noWrite"), "A new folder where only an administrator may write");
+        Says(place, folder, "", "A folder again");
         place.Needs = 1L << 60;
         window.Until(() => place.Error.Length > 0, "Too little room was not noticed.");
         Check(place.Error.StartsWith(Lang.Say("path.room", Lang.Size(1L << 60), "").Split(',')[0], StringComparison.Ordinal), "The room that is needed is missing: " + place.Error);
@@ -66,6 +77,13 @@ internal static partial class LiveChecks
         string zip = Path.Combine(folder, "new.zip");
         Says(save, zip, "", "A new file");
         Says(save, Path.Combine(folder, "new.txt"), Lang.Say("path.ending", ".zip"), "A name with another ending");
+        string deep = Path.Combine(folder, "New", "list.zip");
+        Says(save, deep, Lang.Say("path.noFolder"), "A file in a folder that nobody makes");
+        save.MayBeNew = true;
+        Says(save, deep, "", "A file in a folder that the application makes");
+        Check(save.Good.StartsWith(Lang.Say("path.new"), StringComparison.Ordinal) && !Directory.Exists(Path.Combine(folder, "New")), "Nothing says that the folder of the file will be made, or the check made it: " + save.Good);
+        Says(save, Path.Combine(folder, "New", "list.txt"), Lang.Say("path.ending", ".zip"), "Another ending in a folder that the application makes");
+        save.MayBeNew = false;
         File.WriteAllText(zip, "");
         Says(save, zip, Lang.Say("path.exists"), "A name that is taken");
         save.MayReplace = true;

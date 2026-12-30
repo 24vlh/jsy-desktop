@@ -4,7 +4,7 @@ The connection between a Windows application and its helper that works with the 
 
 ```csharp
 // In the application. The digest is built in.
-var helper = new AdministratorProgram(Path.Combine(AppContext.BaseDirectory, "Helper", "Disk Helper.exe"), Digest);
+var helper = new AdministratorProgram(Path.Combine(AppData.AppFolder, "Helper", "Disk Helper.exe"), Digest);
 byte[] order = JsonSerializer.SerializeToUtf8Bytes(new Order("attach", 3), Json.Default.Order);
 using var connection = await helper.Connect(window, only: order);
 byte[] answer = await connection.Ask(order, job, stop);

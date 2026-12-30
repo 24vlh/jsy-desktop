@@ -9,6 +9,22 @@
     <Error Condition="'@(_JsyBuild->'%(Number)'->Distinct()->Count())' &gt; '1'" Text="Take all packages of JSY Desktop from one build. This project has @(_JsyBuild->Distinct(), ', ')."/>
   </Target>
   <!--
+    <JsyPortable>true</JsyPortable> in an application publishes a folder that a person can carry along: the program and nothing else at the top, every other file in App, .NET in App/runtime,
+    and an empty Data for what the person makes. An update takes the place of the program and of App, and Data stays.
+    It goes with <SelfContained>false</SelfContained> and <PublishSingleFile>true</PublishSingleFile>. The application finds the files that it brings along in AppData.AppFolder.
+    A step of the application that copies something after publishing puts it into App too.
+  -->
+  <PropertyGroup Condition="'$(JsyPortable)' == 'true'">
+    <JsyDotNetFolder>App/runtime</JsyDotNetFolder>
+  </PropertyGroup>
+  <!-- What is not inside the program goes into App. The name of this step belongs to the SDK, so JsyOnlyTheProgram looks whether it came in time. -->
+  <Target Name="JsyIntoApp" BeforeTargets="_ComputeResolvedFilesToPublishTypes" Condition="'$(JsyPortable)' == 'true'">
+    <Error Condition="'$(PublishSingleFile)' != 'true'" Text="JsyPortable has one program file at the top. Write &lt;PublishSingleFile&gt;true&lt;/PublishSingleFile&gt; into the project."/>
+    <ItemGroup>
+      <ResolvedFileToPublish><RelativePath>App/%(RelativePath)</RelativePath></ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+  <!--
     <JsyDotNetFolder>runtime</JsyDotNetFolder> in an application brings .NET along in a folder beside the program, so nobody has to install it.
     Windows searches an unsigned file completely before its first start: a program with .NET inside, 150 MB, takes half a minute there. The files in this folder stay as Microsoft signed them.
     It goes with <SelfContained>false</SelfContained>. Without that line the SDK sets it to true for every PublishSingleFile, before a package can say anything.
@@ -51,5 +67,17 @@
     <Copy SourceFiles="@(_JsyNetFile)" DestinationFolder="$(_JsyTo)shared/Microsoft.NETCore.App/$(_JsyVersion)"/>
     <Copy SourceFiles="@(_JsyWpfFile)" DestinationFolder="$(_JsyTo)shared/Microsoft.WindowsDesktop.App/$(_JsyVersion)"/>
     <Copy SourceFiles="%(_JsyDotNet.PackageDirectory)/LICENSE.TXT;%(_JsyDotNet.PackageDirectory)/THIRD-PARTY-NOTICES.TXT" DestinationFolder="$(_JsyTo)"/>
+  </Target>
+  <!-- Last, so it sees what the steps before it brought. -->
+  <Target Name="JsyOnlyTheProgram" AfterTargets="JsyDotNetBeside" Condition="'$(JsyPortable)' == 'true'">
+    <PropertyGroup><_JsyTop>$([MSBuild]::EnsureTrailingSlash('$([System.IO.Path]::GetFullPath('$(PublishDir)'))'))</_JsyTop></PropertyGroup>
+    <MakeDir Directories="$(_JsyTop)App;$(_JsyTop)Data"/>
+    <ItemGroup>
+      <_JsyAtTop Remove="@(_JsyAtTop)"/>
+      <_JsyAtTop Include="$(_JsyTop)*"/>
+      <_JsyAtTop Include="$([System.IO.Directory]::GetDirectories('$(_JsyTop)'))"/>
+      <_JsyAtTop Remove="$(_JsyTop)App;$(_JsyTop)Data;$(_JsyTop)$(AssemblyName).exe"/>
+    </ItemGroup>
+    <Error Condition="'@(_JsyAtTop)' != ''" Text="JsyPortable leaves only the program at the top, and there is more: @(_JsyAtTop, ', '). Publish into an empty folder, and copy your own files into App."/>
   </Target>
 </Project>

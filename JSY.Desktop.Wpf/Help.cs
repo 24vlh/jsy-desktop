@@ -45,7 +45,7 @@ public sealed partial class HelpSubjects
     private static readonly string[] Kinds = [".pdf", ".txt", ".png", ".jpg"];
 
     /// <summary>
-    /// The folder with documents that the application brings along, for example <c>Path.Combine(AppContext.BaseDirectory, "Laws")</c>. A link "[The law](file:law.pdf)" opens one of them.
+    /// The folder with documents that the application brings along, for example <c>Path.Combine(AppData.AppFolder, "Laws")</c>. A link "[The law](file:law.pdf)" opens one of them.
     /// Only a PDF, a text or a picture that lies directly in this folder opens.
     /// </summary>
     public string Files { get; init; } = "";

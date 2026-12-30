@@ -306,7 +306,12 @@ public sealed class LineDisclosure : StackPanel, ILine
         line = new LineButton(glyph, title, detail, end) { Unfolds = false };
         // The content stands below the words, not below the symbol.
         below = new Slot(string.IsNullOrEmpty(glyph) ? 0 : 30, 4, 0, 14) { Child = content ?? throw new ArgumentNullException(nameof(content)), Visibility = Visibility.Collapsed };
-        line.Click += (_, _) => IsExpanded = !IsExpanded;
+        line.Click += (_, _) =>
+        {
+            IsExpanded = !IsExpanded;
+            // Near the lower edge it would unfold where nobody sees it.
+            if (IsExpanded) Accessibility.Show(line, below);
+        };
         Children.Add(line);
         Children.Add(below);
     }

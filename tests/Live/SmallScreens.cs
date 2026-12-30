@@ -81,6 +81,53 @@ internal static partial class LiveChecks
         Equal("", string.Join(" | ", faults), "The files of a backup:");
     }
 
+    /// <summary>The same with a choice below the list, up to the largest text of Windows. Docked below the picker it left no line of the list, and the last choice stood below the edge where nobody reached it.</summary>
+    private static void ChoiceBelowFiles()
+    {
+        var faults = new List<string>();
+        try
+        {
+            foreach (double text in (double[])[1, 1.5, 2.25])
+                foreach (var (wide, high) in ((double, double)[])[(1000, 720), (640, 480), (480, 400)])
+                {
+                    Theme.TextSize = text;
+                    string where = $"{wide:0} by {high:0} at {text:P0}";
+                    var first = Choice.Pick("place", "Into Ubuntu", "A new folder in your home folder. Nothing that is there is replaced.");
+                    var last = Choice.Pick("place", "To Windows", "A new folder on a drive of this PC. Names that Windows does not allow are changed.");
+                    first.IsChecked = true;
+                    var picker = new ContentPicker("Backup", "", (_, _) => Task.FromResult<IReadOnlyList<ContentEntry>>([.. Enumerable.Range(1, 400).Select(i => new ContentEntry(i.ToString(), $"file {i:000}.txt", false, 1))]))
+                    {
+                        CanTick = true, Below = new Stack(Choice.Group("Where to", first, last), Words.Body("The backup was checked today."))
+                    };
+                    var panel = new SidePanel { Title = "Get files back", Detail = "Backup of today", IsWide = true, FillsHeight = true, Body = picker };
+                    panel.SetCommands(new Command("Restore…", () => { }));
+                    var (shell, _) = TestShell();
+                    (shell.Width, shell.Height) = (wide, high);
+                    using var window = Show(shell);
+                    shell.Open(panel);
+                    window.Until(() => Parts<ListBoxItem>(picker).Any(), "The files were not read.");
+                    window.Render();
+                    var list = Parts<ListBox>(picker).First();
+                    if (list.ActualHeight < 130) faults.Add($"{where}: the list is {list.ActualHeight:0} high");
+                    if (Parts<ListBoxItem>(picker).Count() > 100) faults.Add($"{where}: the list made {Parts<ListBoxItem>(picker).Count()} lines at once");
+                    foreach (var choice in (RadioButton[])[last, first])
+                    {
+                        choice.Focus();
+                        window.Render();
+                        if (Hidden(choice) is { Length: > 0 } gone) faults.Add($"{where}: \"{choice.Content}\" {gone}");
+                    }
+                    Parts<ListBoxItem>(list).First().Focus();
+                    window.Render();
+                    if (AwayFromKeyboard() is { Length: > 0 } away) faults.Add($"{where}: the file with the keyboard {away}");
+                }
+        }
+        finally
+        {
+            Theme.TextSize = 0;
+        }
+        Equal("", string.Join(" | ", faults), "A choice below the files:");
+    }
+
     private static void LongQuestion()
     {
         string lines = string.Join("\n", Enumerable.Range(1, 200).Select(i => $"Server {i}"));

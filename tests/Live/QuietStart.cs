@@ -16,6 +16,9 @@ internal static partial class LiveChecks
     internal static int Beside(string folder, string[] arguments)
     {
         if (arguments.Contains(First)) TellWhoReadsLooks(folder);
+        if (arguments.Contains(IntoTheGap)) return LoadIntoTheGap(folder);
+        if (arguments.Contains(InOrder)) TellWhatIsLoadedBeside(folder);
+        if (arguments.Contains(OwnApplication)) return BeginsInItsOwn(folder, arguments);
         return Begins(folder, arguments);
     }
 
@@ -92,10 +95,18 @@ internal static partial class LiveChecks
     /// <summary>Its window is there when it has written that it started.</summary>
     private static void HasStarted(DirectoryInfo folder) => Wait(() => Logged(folder, "Started"), "The program did not start.");
 
-    private static bool Logged(DirectoryInfo folder, string words)
+    private static bool Logged(DirectoryInfo folder, string words) => Written(folder, "log.txt").Contains(words, StringComparison.Ordinal);
+
+    /// <summary>What a program has written until now. It can write while this reads, so neither of them keeps the other from the file.</summary>
+    private static string Written(DirectoryInfo folder, string name)
     {
-        try { return File.ReadAllText(Path.Combine(folder.FullName, "log.txt")).Contains(words, StringComparison.Ordinal); }
-        catch (IOException) { return false; }
+        try
+        {
+            using var file = new FileStream(Path.Combine(folder.FullName, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var text = new StreamReader(file);
+            return text.ReadToEnd();
+        }
+        catch (FileNotFoundException) { return ""; }
     }
 
     private static void InAFolder(Action<DirectoryInfo, Func<string[], Process>> work)

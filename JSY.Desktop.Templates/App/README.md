@@ -4,10 +4,16 @@ Say in one sentence what the application does for a person.
 
 ## Use it
 
-1. Unpack the ZIP into a folder of your own.
-2. Start `JSY Desktop Gallery.exe`. Nothing is installed.
+1. Unpack the ZIP. It holds one folder, which can lie wherever you may write.
+2. Start `JSY Desktop Gallery.exe` in it. Nothing is installed.
 
-Settings and data are in the folder `Data` beside the program. To move the application, move the whole folder.
+| In the folder | What it is |
+| --- | --- |
+| `JSY Desktop Gallery.exe` | The program |
+| `App` | Every other file of the application |
+| `Data` | Your settings and what the application keeps for you |
+
+To move the application, move the whole folder. For a new version, close the program, replace it and `App`, and leave `Data` as it is.
 
 ## Build it
 

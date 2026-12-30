@@ -153,7 +153,7 @@ public sealed class RecordList<T> : Grid where T : notnull
             string key = id(record);
             return new MenuButton(name(record), () => body.Find(key) is { } entry ? Named((T)entry.Record) : [])
             {
-                Margin = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Right
+                Margin = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Right, Work = EntryOf(key)?.Menu ?? new()
             };
         }, (cell, record) => AutomationProperties.SetName(cell, name(record)));
         (column.Pixels, column.Before) = (36, 4);
@@ -166,7 +166,7 @@ public sealed class RecordList<T> : Grid where T : notnull
             Control[] all = [.. items(record)];
             // A narrow list has no room for the button of the next step and for the symbols. They are the first things here then, unless the menu has them anyway.
             Command?[] lost = [steps is { Column.IsHidden: true } ? Step(record) : null, .. symbols is { Column.IsHidden: true } && body.Find(id(record)) is { } entry ? Symbols(entry, record) : []];
-            Control[] first = [.. lost.OfType<Command>().Where(command => !command.IsHidden && !all.Any(item => AutomationProperties.GetName(item) == command.Words)).Select(command => MenuButton.Item(command, body.Find(id(record))?.Row))];
+            Control[] first = [.. lost.OfType<Command>().Where(command => !command.IsHidden && !all.Any(item => AutomationProperties.GetName(item) == command.Words)).Select(command => MenuButton.Item(command, body.Find(id(record))?.Row, body.Find(id(record))?.Menu))];
             if (first.Length > 0)
             {
                 if (all.Length > 0) first = [.. first, new Separator()];
@@ -185,7 +185,7 @@ public sealed class RecordList<T> : Grid where T : notnull
     public RecordColumn<T> AddMenu(Func<T, string> name, Func<T, IEnumerable<Command?>> commands)
     {
         ArgumentNullException.ThrowIfNull(commands);
-        Func<T, IEnumerable<Control>> items = record => MenuButton.Items(commands(record), body.Find(id(record))?.Row);
+        Func<T, IEnumerable<Control>> items = record => MenuButton.Items(commands(record), body.Find(id(record))?.Row, body.Find(id(record))?.Menu);
         var column = AddMenu(name, items);
         body.RowCommands ??= entry => commands((T)entry.Record);
         return column;
@@ -906,7 +906,7 @@ public sealed class RecordTitle : Grid
         ColumnDefinitions.Add(new ColumnDefinition());
         symbol.SetResourceReference(StyleProperty, "JsyRowSymbol");
         symbol.VerticalAlignment = VerticalAlignment.Center;
-        var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new Beside(title, tag, 8), below is null ? detail : new Beside(detail, below, 12) } };
+        var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new Beside(title, tag, 8, () => title.Longest), below is null ? detail : new Beside(detail, below, 12) } };
         SetColumn(lines, 1);
         Children.Add(symbol);
         Children.Add(lines);
@@ -959,25 +959,44 @@ internal sealed class Beside : Panel
 {
     private readonly UIElement first, second;
     private readonly double gap;
+    private readonly Func<double>? least;
+    private bool below;
 
-    public Beside(UIElement first, UIElement second, double gap)
+    /// <param name="least">The width that the first one needs at least. Without it the second one goes under the first, so a mark never parts a short name in the middle of a word.</param>
+    public Beside(UIElement first, UIElement second, double gap, Func<double>? least = null)
     {
-        (this.first, this.second, this.gap) = (first, second, gap);
+        (this.first, this.second, this.gap, this.least) = (first, second, gap, least);
         Children.Add(first);
         Children.Add(second);
     }
+
+    /// <summary>Between the two when one stands under the other.</summary>
+    private const double Between = 2;
 
     private double Gap => first.Visibility == Visibility.Collapsed || second.Visibility == Visibility.Collapsed ? 0 : gap;
 
     protected override Size MeasureOverride(Size available)
     {
         second.Measure(available);
-        first.Measure(new Size(Math.Max(0, available.Width - second.DesiredSize.Width - Gap), available.Height));
+        double rest = Math.Max(0, available.Width - second.DesiredSize.Width - Gap);
+        below = Gap > 0 && least is not null && rest < least();
+        if (below)
+        {
+            first.Measure(available);
+            return new Size(Math.Max(first.DesiredSize.Width, second.DesiredSize.Width), first.DesiredSize.Height + Between + second.DesiredSize.Height);
+        }
+        first.Measure(new Size(rest, available.Height));
         return new Size(first.DesiredSize.Width + Gap + second.DesiredSize.Width, Math.Max(first.DesiredSize.Height, second.DesiredSize.Height));
     }
 
     protected override Size ArrangeOverride(Size size)
     {
+        if (below)
+        {
+            first.Arrange(new Rect(0, 0, size.Width, first.DesiredSize.Height));
+            second.Arrange(new Rect(0, first.DesiredSize.Height + Between, Math.Min(size.Width, second.DesiredSize.Width), second.DesiredSize.Height));
+            return size;
+        }
         double width = Math.Min(first.DesiredSize.Width, Math.Max(0, size.Width - second.DesiredSize.Width - Gap));
         first.Arrange(new Rect(0, 0, width, size.Height));
         second.Arrange(new Rect(width + Gap, 0, Math.Max(0, size.Width - width - Gap), size.Height));
@@ -1046,6 +1065,9 @@ internal sealed class ListEntry(string id, object record, string title)
 
     /// <summary>The same for its symbols.</summary>
     public Command[]? Symbols { get; set; }
+
+    /// <summary>The same for what was chosen in its menu, or with a shortcut on the row.</summary>
+    public MenuWork Menu => field ??= new();
 
     /// <summary>Typing the first letters looks here. It must not lead to a heading.</summary>
     public override string ToString() => IsHeading ? "" : Title;
@@ -1761,7 +1783,7 @@ internal sealed partial class ListBody : ListBox
             else if (e.Key is not (Key.Left or Key.Right or Key.Tab) && RowCommands?.Invoke(from).FirstOrDefault(command => command?.Fits(e) == true) is { } command)
             {
                 e.Handled = true;
-                if (!e.IsRepeat) _ = command.Run(from.Row);
+                if (!e.IsRepeat) _ = from.Menu.Run(command, from.Row);
                 return;
             }
             else if (e.Key == Key.C && control)
@@ -1864,9 +1886,9 @@ internal sealed partial class ListBody : ListBox
 
     protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
     {
-        // The content is there before WPF would put the record itself into the row.
-        if (element is ListRow row && item is ListEntry entry) row.Fill(this, entry);
+        // WPF first: from then on the content of a row is no logical child of it. Filled before, the content named a row that no longer counted it, and whatever spreads later, such as Theme.IsBehind, passed the cells by.
         base.PrepareContainerForItemOverride(element, item);
+        if (element is ListRow row && item is ListEntry entry) row.Fill(this, entry);
     }
 
     protected override void ClearContainerForItemOverride(DependencyObject element, object item)

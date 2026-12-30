@@ -96,7 +96,12 @@ public sealed partial class TestWindow : IDisposable
         Point((FrameworkElement)Window.Content, Window is AppShell ? new Point(4, 70) : new Point(-6, -6));
         var handle = new WindowInteropHelper(Window).Handle;
         // The name comes with the announcement, as it was in that moment. Whoever asks the element later hears what it says by then.
-        listener = (sender, _) => heard.Enqueue(((AutomationElement)sender).Cached.Name);
+        // A window that closes while something in it speaks leaves only the call, without the part. An error here is on a thread of UI Automation and would end the whole test.
+        listener = (sender, _) =>
+        {
+            if (sender is AutomationElement part) heard.Enqueue(part.Cached.Name);
+            else Console.WriteLine("  Something was announced by a part that was gone before anybody could read it.");
+        };
         var name = new CacheRequest();
         name.Add(AutomationElement.NameProperty);
         root = Client(() => AutomationElement.FromHandle(handle));
@@ -173,7 +178,7 @@ public sealed partial class TestWindow : IDisposable
     /// <summary>
     /// Everything that the window has said until now, as often as it arrived. Windows hands announcements on in their order: when the one of the test has arrived, all before it have too, however busy the PC is.
     /// </summary>
-    private string[] Arrived()
+    private string[] Arrived() => Taken(heard, () =>
     {
         if (Window.IsVisible)
             Marked((mark, peer) =>
@@ -182,9 +187,24 @@ public sealed partial class TestWindow : IDisposable
                 Until(() => heard.Count(each => each == mark) >= copies, "Announcements do not reach the test.");
                 return true;
             });
+    });
+
+    /// <summary>
+    /// Take out what has arrived. A window can speak while the announcement of the test is on its way. Then one copy of that is here and the other one still comes, and each half would belong to another call.
+    /// So the test asks again until nothing comes after its own announcement. What arrives after the look stays for the next call.
+    /// </summary>
+    internal static string[] Taken(ConcurrentQueue<string> heard, Action ask)
+    {
+        static bool IsMark(string name) => name.StartsWith(Mark, StringComparison.Ordinal);
         var names = new List<string>();
-        while (heard.TryDequeue(out string? name))
-            if (!name.StartsWith(Mark, StringComparison.Ordinal)) names.Add(name);
+        for (int tries = 0; tries < 20; tries++)
+        {
+            ask();
+            string[] now = [.. heard];
+            for (int i = 0; i < now.Length; i++) heard.TryDequeue(out _);
+            names.AddRange(now.Where(name => !IsMark(name)));
+            if (now.SkipWhile(name => !IsMark(name)).All(IsMark)) break;
+        }
         return [.. names];
     }
 

@@ -139,7 +139,7 @@ public sealed class Job : IWorkReport
     public string ContinueWords { get; set; } = "";
 
     /// <summary>
-    /// How an error becomes a sentence for the person. Give null for an error that you don't know: a few usual ones have words, the rest show their own message.
+    /// How an error of a job, a <see cref="Command"/> or a <see cref="Refresher"/> becomes a sentence for the person. Give null for an error that you don't know: a few usual ones have words, the rest show their own message.
     /// The message itself is always in the log.
     /// </summary>
     public static Func<Exception, string?>? Explain { get; set; }

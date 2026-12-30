@@ -7,9 +7,11 @@ using System.Reflection;
 using System.Runtime;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Loader;
 using System.Text;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Baml2006;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -87,10 +89,29 @@ public static class AppStart
         ArgumentNullException.ThrowIfNull(make);
         // Before the first window, also before the sign of a slow start.
         NativeFiles.OnlyFromWindows();
+        // The sign has a thread of its own, so it comes after them.
+        MakeListsOfWpf();
         // Nobody waits for a program that Windows started by itself.
         if (!arguments.Contains(Quietly)) StartSign.Begin(options.Name);
         try { return Work(options, arguments, make); }
         finally { StartSign.End(); }
+    }
+
+    private static bool hasLists;
+
+    /// <summary>
+    /// WPF keeps three lists of the parts of a program. While it makes one, .NET already tells it of every part that is loaded, a moment before the list is there. A part that another thread loads
+    /// in that moment ends the program (<c>XamlSchemaContext.InitializeAssemblyLoadHook</c> in .NET 10). So all three are made while the start has only this thread. Whoever adds a thread to the start begins it after this.
+    /// </summary>
+    private static void MakeListsOfWpf()
+    {
+        if (hasLists) return;
+        hasLists = true;
+        _ = System.Windows.Markup.XamlReader.GetWpfSchemaContext();
+        // The two for compiled pages come with a reader of one. This page has only its head: the length of its name, the name and three times version 0.96.
+        byte[] page = [12, 0, 0, 0, .. Encoding.Unicode.GetBytes("MSBAML"), 0, 0, 96, 0, 0, 0, 96, 0, 0, 0, 96, 0];
+        _ = new Baml2006Reader(new MemoryStream(page));
+        _ = new Baml2006Reader(new MemoryStream(page), new System.Xaml.XamlReaderSettings { ValuesMustBeString = true });
     }
 
     private static int Work(AppOptions options, string[] arguments, Func<AppStarted, Window> make)
@@ -191,6 +212,11 @@ public static class AppStart
         ArgumentNullException.ThrowIfNull(arguments);
         if (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA) throw new InvalidOperationException("Put [STAThread] above Main.");
         if (Current is not null) throw new InvalidOperationException("The application has started already.");
+        // .NET looks for the native part of a package beside the program. In a portable application it lies in App.
+        AssemblyLoadContext.Default.ResolvingUnmanagedDll += (_, name) =>
+            NativeLibrary.TryLoad(Path.Combine(AppData.AppFolder, name), out nint part) || NativeLibrary.TryLoad(Path.Combine(AppData.AppFolder, name + ".dll"), out part) ? part : 0;
+        // An application with an App.xaml of its own comes here first.
+        MakeListsOfWpf();
         ReadAhead();
         // Any page in a browser can use the link too. So it only leads somewhere, and nothing that somebody hung on to it counts.
         string destination = Destination(arguments);

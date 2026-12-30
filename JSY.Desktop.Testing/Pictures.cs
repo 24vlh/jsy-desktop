@@ -365,12 +365,12 @@ public sealed class Pictures(Func<Window> make, Action<Appearance, double>? look
 
     /// <summary>
     /// The main buttons of a window that shows more than one. A main button says what the person came for, and with two of them the person has to find out which one goes on.
-    /// One behind an open panel looks like a usual one and does not count. One that is out of view or switched off does. A red button counts apart, because its colour says something else.
+    /// One behind an open panel looks like a usual one and does not count. One that is out of view or switched off does. A red button counts apart, because its colour says something else. The two parts of a <see cref="SplitButton"/> are one.
     /// </summary>
     public static string[] Rivals(Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
-        string[] main = [.. Checks.Parts<Button>(window).Where(button => button.IsVisible && !Theme.GetIsBehind(button) && ButtonLook.IsMain(button)).Select(button => $"\"{Name(button)}\"")];
+        string[] main = [.. Checks.Parts<Button>(window).Where(button => button.IsVisible && !Theme.GetIsBehind(button) && ButtonLook.IsMain(button)).DistinctBy(button => button.Parent is SplitButton split ? (object)split : button).Select(button => $"\"{Name(button)}\"")];
         return main.Length > 1 ? main : [];
     }
 

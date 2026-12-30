@@ -179,5 +179,5 @@ public sealed record Pressable(string Text, string Kind, double X, double Y, dou
     }
 
     /// <summary>Without the signs that only hold a line together or say where it may break.</summary>
-    private static string Plain(string words) => string.Join(' ', words.Replace("\u2060", "").Replace("\u200b", "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    private static string Plain(string words) => string.Join(' ', words.Replace("\ufeff", "").Replace("\u200b", "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }

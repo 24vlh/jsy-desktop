@@ -100,9 +100,11 @@ class Kit:
             self.compile(source / f'tests/{project}', project.lower())
         self.compile(source / 'tests/Helper', 'helper', single=True)
         with zipfile.ZipFile(self.files / f'JSY-Desktop-Gallery-{self.build}-win-x64.zip') as gallery:
-            gallery.extractall(self.out / 'gallery')
+            gallery.extractall(self.work / 'unpacked')
+        (self.work / 'unpacked/jsy-desktop-gallery').rename(self.out / 'gallery')
         self.compile(self.application('new', 'Teal') / 'FolderGuard.Tests', 'template', 'build')
-        shutil.copy(ROOT / 'tests/complete.ps1', self.out)
+        for script in ('complete.ps1', 'portable.ps1'):
+            shutil.copy(ROOT / 'tests' / script, self.out)
 
     def review(self):
         example, made = ROOT / 'tests/Review/App', self.application('example', 'Rust')  # The colour of the Gallery, because both are one set.
@@ -126,7 +128,8 @@ class Kit:
         self.compile(pictures, 'review-gallery', 'build', '-r', 'win-x64', '--no-self-contained')
 
     def pack(self, target):
-        files = sorted(path for path in self.out.rglob('*') if path.is_file())
+        # An empty folder counts too, such as Data of the Gallery.
+        files = sorted(path for path in self.out.rglob('*') if path.is_file() or not any(path.iterdir()))
         with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=4) as archive:
             for file in files:
                 archive.write(file, file.relative_to(self.out))

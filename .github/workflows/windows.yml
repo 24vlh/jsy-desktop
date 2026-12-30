@@ -8,7 +8,7 @@
 #   2. Add global.json with the exact .NET SDK and "rollForward": "disable".
 #      With another value GitHub may use a newer SDK, which can ask for other packages than the lock files.
 #   3. Add .github/build.ps1. It builds for the runtime it is given and puts the ZIP in artifacts/release.
-#      The name of the ZIP ends with the runtime, such as -win-x64.zip.
+#      The name of the ZIP ends with the runtime, such as -win-x64.zip. In the ZIP is one folder with the program, App and an empty Data.
 #   4. With an ARM64 version, add .github/check.ps1 with the application's own checks.
 #      When they press or photograph anything, copy .github/desktop.ps1 too and start it first.
 #
@@ -81,9 +81,15 @@ jobs:
           $release = Get-ChildItem artifacts/release -File
           $zip = @($release | Where-Object Name -Like "*-$env:RUNTIME.zip")
           if ($zip.Count -ne 1) { throw "Expected one ZIP for $env:RUNTIME, found $($zip.Count)." }
-          $app = Join-Path $env:RUNNER_TEMP 'app'
-          Expand-Archive -LiteralPath $zip[0].FullName -DestinationPath $app
-          if (-not (Test-Path -LiteralPath (Join-Path $app $env:PROGRAM))) { throw "$env:PROGRAM is not in the ZIP." }
+          $unpacked = Join-Path $env:RUNNER_TEMP 'app'
+          Expand-Archive -LiteralPath $zip[0].FullName -DestinationPath $unpacked
+          $top = @(Get-ChildItem $unpacked -Force)
+          if ($top.Count -ne 1 -or -not $top[0].PSIsContainer) { throw "The ZIP has to hold one folder and nothing beside it: $($top.Name -join ', ')." }
+          $app = $top[0].FullName
+          "APP=$app" >> $env:GITHUB_ENV
+          $names = @(Get-ChildItem $app -Force | Sort-Object Name | ForEach-Object Name)
+          if (Compare-Object $names @('App', 'Data', $env:PROGRAM)) { throw "$($top[0].Name) has to hold App, Data and $env:PROGRAM, and nothing else: $($names -join ', ')." }
+          if (Get-ChildItem (Join-Path $app 'Data') -Force) { throw 'Data is not empty.' }
           $expected = @{ 'win-x64' = 0x8664; 'win-arm64' = 0xAA64 }[$env:RUNTIME]
           foreach ($file in Get-ChildItem $app -Recurse -File -Filter *.exe) {
             $bytes = [IO.File]::ReadAllBytes($file.FullName)
@@ -106,7 +112,7 @@ jobs:
         if: matrix.runtime == 'win-arm64'
         run: |
           Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-          $path = Join-Path $env:RUNNER_TEMP 'app' $env:PROGRAM
+          $path = Join-Path $env:APP $env:PROGRAM
           # The first start is slower. The later ones show what a person sees every day.
           foreach ($round in 'First start', 'Second start', 'Third start') {
             $watch = [Diagnostics.Stopwatch]::StartNew()
@@ -143,7 +149,7 @@ jobs:
 
       - name: Run the application's own checks
         if: matrix.runtime == 'win-arm64'
-        run: ./.github/check.ps1 -Program (Join-Path $env:RUNNER_TEMP 'app' $env:PROGRAM)
+        run: ./.github/check.ps1 -Program (Join-Path $env:APP $env:PROGRAM)
 
       - name: Make sure that the checked files are unchanged
         run: |

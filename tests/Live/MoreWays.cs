@@ -378,7 +378,7 @@ internal static partial class LiveChecks
         window.Click(later);
         window.Until(() => job.StopsLater, "The wish does not arrive.");
         gates[1].SetResult();
-        window.Until(() => !job.IsActive || job.Steps[2].State == StepState.Running, "The second part does not end.");
+        window.Until(() => ShowsEnd(view) || job.Steps[2].State == StepState.Running, "The second part does not end.");
         window.Render();
         Equal("Stopped, Complete, Complete, NotRun", string.Join(", ", (string[])[job.State.ToString(), .. job.Steps.Select(step => step.State.ToString())]), "The work should end after the part that ran, with that part finished.");
         Equal("Stopped. Finished: Documents, Photos. Not finished: Music.", job.Result, "The result should name what is finished and what is not.");

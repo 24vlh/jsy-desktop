@@ -185,6 +185,42 @@ internal static class Accessibility
         }
     }
 
+    private static readonly DependencyProperty KeptProperty = DependencyProperty.RegisterAttached("Kept", typeof(FrameworkElement), typeof(Accessibility));
+
+    /// <summary>What was just shown stays in view when the room gets smaller, for example because the buttons of a panel come after its result. It ends when the person scrolls.</summary>
+    public static void Keep(FrameworkElement part)
+    {
+        foreach (var (view, _) in Around(part))
+        {
+            view.SetValue(KeptProperty, part);
+            view.ScrollChanged -= RoomChanged;
+            view.ScrollChanged += RoomChanged;
+        }
+    }
+
+    private static void RoomChanged(object sender, ScrollChangedEventArgs e)
+    {
+        var view = (ScrollViewer)sender;
+        if (e.OriginalSource != view) return;
+        if (e.ViewportHeightChange < 0 && view.GetValue(KeptProperty) is FrameworkElement { IsVisible: true } part)
+        {
+            // Not in the middle of the layout that made it smaller.
+            view.Dispatcher.BeginInvoke(() => Show(part), DispatcherPriority.Loaded);
+            return;
+        }
+        // Without another height it was the person who moved it, or something else that came into view.
+        if (e.VerticalChange == 0 || e.ViewportHeightChange != 0 || e.ExtentHeightChange != 0) return;
+        if (view.GetValue(KeptProperty) is FrameworkElement { IsVisible: true } still && IsInView(still, view)) return;
+        view.ScrollChanged -= RoomChanged;
+        view.ClearValue(KeptProperty);
+    }
+
+    private static bool IsInView(FrameworkElement part, ScrollViewer view)
+    {
+        double top = part.TranslatePoint(default, view).Y;
+        return top >= 0 && top + Math.Min(part.ActualHeight, view.ViewportHeight) <= view.ViewportHeight + 1;
+    }
+
     /// <summary>How far the ring of the keyboard reaches around a control.</summary>
     private const double Ring = 4;
 
@@ -279,12 +315,32 @@ internal static class Accessibility
             }
             if (part is Control { Focusable: true, IsTabStop: true, IsEnabled: true } field and not ScrollViewer && (buttons || IsField(field)))
             {
+                field = Chosen(field);
                 if (fits?.Invoke(field) == false) return false;
                 if (field.Focus()) return true;
             }
             if (Look(part, fits, buttons) is { } found) return found;
         }
         return null;
+    }
+
+    /// <summary>In a group of choices the chosen one comes first, as in a list. From another one the next arrow key would choose something that the person did not look at.</summary>
+    private static Control Chosen(Control field)
+    {
+        if (field is not RadioButton { IsChecked: not true } first) return field;
+        DependencyObject? group = first;
+        while (group is not null and not ChoiceGroup) group = VisualTreeHelper.GetParent(group);
+        return group is null ? field : Within(group).FirstOrDefault(one => one is { IsChecked: true, IsVisible: true, IsEnabled: true, Focusable: true } && one.GroupName == first.GroupName) ?? field;
+
+        static IEnumerable<RadioButton> Within(DependencyObject place)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(place); i++)
+            {
+                var part = VisualTreeHelper.GetChild(place, i);
+                if (part is RadioButton one) yield return one;
+                else foreach (var inside in Within(part)) yield return inside;
+            }
+        }
     }
 
     /// <summary>The control inside goes away with the keyboard on it. In a list the row takes it, elsewhere the element itself.</summary>

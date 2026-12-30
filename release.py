@@ -11,7 +11,7 @@ import re
 import struct
 import sys
 import xml.etree.ElementTree as ET
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 # The number that Windows reads in a program file to know its processor.
@@ -102,26 +102,27 @@ def main():
             named += [found for file in archive.namelist() if file.endswith(".csproj") for found in re.findall(r'"JSY\.[^"]+" Version="([^"]+)"', archive.read(file).decode())]
             if set(named) != ({f"[{release}]"} if name != "JSY.Desktop.Administrator" else set()):
                 raise SystemExit(f"{name} accepts another build: {named}")
-    exe = "JSY Desktop Gallery.exe"
+    top, exe = "jsy-desktop-gallery/", "JSY Desktop Gallery.exe"
     galleries = []
     for target in targets:
-        # Everything that dotnet publish wrote goes into the ZIP.
+        # Everything that dotnet publish wrote goes into the ZIP, in one folder: the program, App with every other file, and an empty Data.
         folder = output / target
-        entries = {path.relative_to(folder).as_posix(): path for path in sorted(folder.rglob("*")) if not path.is_dir()}
-        if exe not in entries:
-            raise SystemExit(f"Missing {exe} for {target}")
-        entries.update({"Licences/" + name: path for name, path in notices(target).items()})
+        if not folder.is_dir() or {path.name for path in folder.iterdir()} != {exe, "App", "Data"} or any((folder / "Data").iterdir()):
+            raise SystemExit(f"{folder} has to hold {exe}, App and an empty Data, and nothing else")
+        entries = {top + path.relative_to(folder).as_posix(): path for path in sorted(folder.rglob("*")) if not path.is_dir()}
+        entries.update({f"{top}App/Licences/{name}": path for name, path in notices(target).items()})
         for path in entries.values():
             if path.is_symlink() or not path.is_file() or not path.stat().st_size:
                 raise SystemExit(f"Missing or invalid Gallery input {path.name} for {target}")
-        if machine(entries[exe]) != RUNTIMES[target]:
+        if machine(entries[top + exe]) != RUNTIMES[target]:
             raise SystemExit(f"The Gallery in {target} is built for another processor")
         gallery = output / f"JSY-Desktop-Gallery-{release}-{target}.zip"
         with ZipFile(gallery, "w", compression=ZIP_DEFLATED) as archive:
+            archive.writestr(ZipInfo(top + "Data/"), b"")
             for name, path in entries.items():
                 archive.write(path, name)
         with ZipFile(gallery) as archive:
-            if archive.namelist() != list(entries) or any(archive.read(k) != p.read_bytes() for k, p in entries.items()):
+            if archive.namelist() != [top + "Data/", *entries] or any(archive.read(k) != p.read_bytes() for k, p in entries.items()):
                 raise SystemExit("Gallery archive differs from the published build")
         galleries.append(gallery)
     lines = [f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n" for path in (*packages, *galleries)]

@@ -171,6 +171,8 @@
       </Setter.Value>
     </Setter>
   </Style>
+  <!-- Around a mark with words. The words end where the control ends, so the ring stays away from their last letter. -->
+  <Style x:Key="JsyMarkFocus" TargetType="Control" BasedOn="{StaticResource JsyButtonFocus}"><Setter Property="Margin" Value="-4,-4,-8,-4"/></Style>
   <!-- Inside a row, a tab or a menu item, where a ring around it would be cut off. -->
   <Style x:Key="JsyFocusLine" TargetType="Control" BasedOn="{StaticResource JsyKeyboardFocus}"/>
   <Style x:Key="JsyRowFocusLine" TargetType="Control" BasedOn="{StaticResource JsyKeyboardFocus}"><Setter Property="Margin" Value="1"/></Style>
@@ -841,7 +843,7 @@
             </ContentPresenter>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="HasContent" Value="True"><Setter Property="Padding" Value="12,0,0,0"/></Trigger>
+            <Trigger Property="HasContent" Value="True"><Setter Property="Padding" Value="12,0,0,0"/><Setter Property="FocusVisualStyle" Value="{StaticResource JsyMarkFocus}"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline-filled}"/></Trigger>
             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
             <Trigger Property="IsChecked" Value="True">
@@ -880,7 +882,7 @@
             </ContentPresenter>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="HasContent" Value="True"><Setter Property="Padding" Value="12,0,0,0"/></Trigger>
+            <Trigger Property="HasContent" Value="True"><Setter Property="Padding" Value="12,0,0,0"/><Setter Property="FocusVisualStyle" Value="{StaticResource JsyMarkFocus}"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline-filled}"/></Trigger>
             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
             <Trigger Property="IsChecked" Value="True"><Setter TargetName="Ring" Property="BorderThickness" Value="6"/><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource accent}"/></Trigger>
@@ -948,7 +950,7 @@
             </ContentPresenter>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="HasContent" Value="True"><Setter Property="Padding" Value="12,0,0,0"/></Trigger>
+            <Trigger Property="HasContent" Value="True"><Setter Property="Padding" Value="12,0,0,0"/><Setter Property="FocusVisualStyle" Value="{StaticResource JsyMarkFocus}"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource outline-filled}"/></Trigger>
             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Wash" Property="Background" Value="{DynamicResource pressed}"/></Trigger>
             <Trigger Property="IsChecked" Value="True">

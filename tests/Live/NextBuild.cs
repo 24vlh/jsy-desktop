@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -151,6 +152,21 @@ internal static partial class LiveChecks
         ])
             Equal(expected, string.Join(' ', count(arrived.Split(' '), copies)), $"{what} is counted wrong.");
         Throws<InvalidOperationException>(() => count(["A", "A", "B"], 2), "An announcement of which a copy is missing should stop the check.");
+
+        // A window speaks while the test asks what has arrived. The two copies of that belong into one answer, and what comes after the answer into the next one.
+        var take = typeof(Fixture).GetMethod("Taken", BindingFlags.Static | BindingFlags.NonPublic)!.CreateDelegate<Func<ConcurrentQueue<string>, Action, string[]>>();
+        string mark = (string)typeof(Fixture).GetField("Mark", BindingFlags.Static | BindingFlags.NonPublic)!.GetRawConstantValue()! + 1;
+        foreach (var (what, arrives, expected) in ((string, string[], string)[])
+        [
+            ("Silence", ["M M"], ""), ("What was said before", ["A A M M"], "A A"), ("What was said before, in turns", ["A M A M", "M M"], "A A"),
+            ("A word whose second copy comes later", ["A A M M B", "B M M"], "A A B B"), ("A word between the two of the test", ["M B M", "B M M"], "B B"), ("One word after the other", ["M M A", "A M M B", "B M M"], "A A B B")
+        ])
+        {
+            var heard = new ConcurrentQueue<string>();
+            int asked = 0;
+            string said = string.Join(' ', take(heard, () => { foreach (string word in arrives[asked++].Split(' ')) heard.Enqueue(word == "M" ? mark : word); }));
+            Equal((expected, arrives.Length, 0), (said, asked, heard.Count), $"{what} is taken wrong.");
+        }
     }
 
     /// <summary>An application can announce something while the test is still finding out how to listen. That belongs to its start, and the test counts only its own.</summary>
@@ -178,6 +194,24 @@ internal static partial class LiveChecks
             Equal("Loaded", string.Join('|', window.Heard()), "After the start only the new announcement should count, and once.");
         }
         finally { often.Stop(); }
+    }
+
+    /// <summary>A window can close while something in it speaks. UI Automation then calls the test on a thread of its own and without the part, and an error there ends the whole program. A window can miss that moment, so several try.</summary>
+    private static void WindowClosesAsItSpeaks()
+    {
+        int SpeakAndClose()
+        {
+            var label = new Button { Content = "Copying" };
+            using var window = new Fixture(label);
+            var peer = UIElementAutomationPeer.CreatePeerForElement(label);
+            for (int time = 0; time < 5; time++) peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+            window.Window.Close();
+            window.Wait(TimeSpan.FromMilliseconds(500));
+            return 0;
+        }
+        for (int windows = 1; windows <= 20; windows++)
+            if (Heard(SpeakAndClose).Said.Contains("a part that was gone", StringComparison.Ordinal)) return;
+        Check(false, "No window closed in the moment in which it spoke, so this check proves nothing.");
     }
 
     /// <summary>The signs for the lines stay out of what a screen reader says, and a cleared search leaves no mark behind.</summary>

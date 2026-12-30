@@ -26,6 +26,35 @@ internal static partial class LiveChecks
         // The second is out of view and switched off, and a person still finds it.
         using var other = new Fixture(new Stack(new Command("New key", () => { }).Button(Jsy.Desktop.Look.Main), new Border { Height = 2000 }, new Command("Renew", () => { }) { Off = "Nothing to renew." }.Button(Jsy.Desktop.Look.Main)));
         Equal("\"New key\"|\"Renew\"", string.Join('|', Pictures.Rivals(other.Window)), "Two main buttons should be named.");
+        // The arrow of a split button is a part of it. With another main button both are named once.
+        var split = new SplitButton(new Command("Open", () => { }), [new Command("Open with…", () => { })], Jsy.Desktop.Look.Main);
+        using var one = new Fixture(new Stack(split), 1100);
+        Check(Pictures.Rivals(one.Window).Length == 0, "The arrow counts as a button of its own: " + string.Join(", ", Pictures.Rivals(one.Window)));
+        using var two = new Fixture(new Stack(new SplitButton(new Command("Open", () => { }), [new Command("Open with…", () => { })], Jsy.Desktop.Look.Main), new Command("Close", () => { }).Button(Jsy.Desktop.Look.Main)), 1100);
+        Equal(2, Pictures.Rivals(two.Window).Length, "Main buttons, one of them split");
+    }
+
+    /// <summary>The main button can stand in a row that needs the person. It steps back behind a panel like every other one, and comes back with the same row.</summary>
+    private static void RowsStepBack()
+    {
+        var list = new RecordList<Folder>("Folders", folder => folder.Id, folder => folder.Name);
+        list.AddText("Name", folder => folder.Name);
+        list.AddColumn("", folder => new Command("Open " + folder.Name, () => { }).Button(Jsy.Desktop.Look.Main), (_, _) => { }).Key = "open";
+        list.SetItems(Folders(1));
+        var page = new ListPage(list);
+        page.Show(ListState.Ready);
+        var layout = new PanelLayout(page);
+        using var window = new Fixture(layout, 1100);
+        window.Render();
+        var main = Parts<Button>(list).Single(button => button.Content is string words && words.StartsWith("Open"));
+        Check(main.Background == Colour("accent"), "The button of the row should lead.");
+        var panel = new SidePanel { Title = "Folder", Body = new TextBox() };
+        layout.Open(panel);
+        window.Render();
+        InEveryTheme(window, mode => Check(main.Background == Colour("button"), $"In {mode} the button of a row leads still behind a panel."));
+        layout.Close();
+        window.Render();
+        Check(main.Background == Colour("accent"), "Without the panel the button of the row should lead again.");
     }
 
     /// <summary>The first step stands in the middle of an empty list. The one above the list offers the same, and only one of them leads.</summary>

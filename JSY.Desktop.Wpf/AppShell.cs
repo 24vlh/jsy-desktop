@@ -307,10 +307,13 @@ public class AppShell : Window
         return await Command.Wait(question);
     }
 
-    /// <summary>Bring an error to the panel that the control is in, or to the page when that panel is closed or there is none. Null when there is no shell.</summary>
+    /// <summary>
+    /// Bring an error to the panel that the control is in, or to the page when that panel is closed or there is none. Null when there is no shell.
+    /// It has the same words as in a job, see <see cref="Job.Explain"/>, and the message itself stands in its details.
+    /// </summary>
     /// <param name="subject">A message about the same subject takes the place of the one before.</param>
     internal static Notice? Report(UIElement? from, string title, Exception problem, string subject = "") =>
-        PlaceOf(from)?.Tell(Outcome.Failure, problem.Message, title: title, details: problem.ToString(), subject: subject);
+        PlaceOf(from)?.Tell(Outcome.Failure, Job.InWords(problem), title: title, details: problem.ToString(), subject: subject);
 
     /// <summary>The messages of the open panel around this control, or those of the page.</summary>
     internal static NoticeBar? PlaceOf(UIElement? from)

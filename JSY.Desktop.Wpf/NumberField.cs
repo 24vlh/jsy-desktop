@@ -148,9 +148,11 @@ public sealed class NumberField : Field
     {
         get
         {
-            string words = Least > decimal.MinValue && Most < decimal.MaxValue ? Lang.Say("number.between", Write(Least), Write(Most))
-                : Least > decimal.MinValue ? Lang.Say("number.least", Write(Least)) : Most < decimal.MaxValue ? Lang.Say("number.most", Write(Most)) : "";
             string last = UnitFor?.Invoke(Most) ?? unitWords;
+            // An amount is easier to read in groups. A number without a unit can be a name, such as a port or a year, and stays as it is written.
+            string Said(decimal number) => last.Length > 0 ? number.ToString("#,0." + new string('#', decimals), Lang.Culture) : Write(number);
+            string words = Least > decimal.MinValue && Most < decimal.MaxValue ? Lang.Say("number.between", Said(Least), Said(Most))
+                : Least > decimal.MinValue ? Lang.Say("number.least", Said(Least)) : Most < decimal.MaxValue ? Lang.Say("number.most", Said(Most)) : "";
             return words.Length > 0 && last.Length > 0 ? $"{words} {last}" : words;
         }
     }

@@ -11,7 +11,7 @@ Everything is in the namespace `Jsy.Desktop` and made for code. [Guide.md](Guide
 | `AppStart.Run(options, arguments, app => new MainWindow(app))` | The whole start: one instance, settings, language, look, errors in words. `Begin` does it for an App.xaml of your own. `Speak(options)` only loads words and language, for a start that ends without a window |
 | `AppOptions(name)` | `Look`, `Accent`, `Compact`, `LanguageCode`, `Words`, `Version`, `OnlyOne`, `RemembersPlace`, `DataFolder`, `ShowError` |
 | `AppStarted` | `Data`, `Files`, `Opened` (files from a second start), and the choices `Look`, `Accent`, `Compact`, `TextSize`, `LanguageCode`, `RemembersPlace`: setting one applies and saves it |
-| `AppData` | `Get`, `Set`, `Save`, `Log`, `Folder`, `LogFile`. In the folder `Data` beside the program. The file `start.cache` there only makes the next start faster |
+| `AppData` | `Get`, `Set`, `Save`, `Log`, `Folder`, `LogFile`. In the folder `Data` beside the program. `ProgramFolder` is the folder of the program and `AppFolder` the one of the files that it brings along, which is `App` in a portable application. The file `start.cache` there only makes the next start faster |
 | `AppShell(name)` | `AddPage`, `Page`, `SetCommands(settings, own)` for the buttons in the title bar with Settings and Help at their end, `OpenSettings`, `Header`, `Open`, `Show`, `ClosePanel`, `ClosePanels` of every page, `Tell`, `Ask`, `Jobs`, `Commands`, `Front`, `TakeFiles`, `TakeContent`, `Help`, `ShowHelp`, `Place` |
 | `AppPage` | What `AddPage` returns: `Name`, `Count`, `IsHidden`, `Notices`, `Refresh`, `Commands`, `HelpSubject`, `Opened` |
 | `AppHeader` | `Context` for what is open, in a row of its own when the window is narrow, `Keys` for a padlock. `SetCommands` for a window of your own without `AppShell` |
@@ -60,7 +60,7 @@ Keys that every window has: Ctrl+K or Ctrl+F search, F1 help, F5 refresh, F6 nex
 
 | Name | What it does |
 | --- | --- |
-| `PathField(label, PathMode, purpose, kind)` | A path to type, drop or pick, checked at once. `Value`, `Values`, `Check()`, `IsGood`, `Checked`, `Needs`, `IsWritten`, `MayReplace`, `IsOptional`, `UsualName`, `PickTitle`, `Limit`, `TakesContent` with `Contents`, `KeepsEarlier` and `Earlier` for the choice before, `Help`, `Error`, `Good` |
+| `PathField(label, PathMode, purpose, kind)` | A path to type, drop or pick, checked at once. `Value`, `Values`, `Check()`, `IsGood`, `Checked`, `Needs`, `IsWritten`, `MayBeNew`, `MayReplace`, `IsOptional`, `UsualName`, `PickTitle`, `Limit`, `TakesContent` with `Contents`, `KeepsEarlier` and `Earlier` for the choice before, `Help`, `Error`, `Good` |
 | `TakenFile` | A dropped file: `Name`, `Path` or nothing, `Size`, `Open()`, `IsInMemory`, `Problem`. From a mail program or a ZIP folder it is only in memory |
 | `FileChoice` | `OpenFile`, `OpenFiles`, `OpenFolder`, `SaveFile` for one kind or for several in one window, `LastFolder`, `Remember` |
 | `FileKind(words, endings)` | Which files are meant |
@@ -70,7 +70,7 @@ Keys that every window has: Ctrl+K or Ctrl+F search, F1 help, F5 refresh, F6 nex
 | `EmptyPage.Details` | The exact words of an error behind "Show details" |
 | `Picker<T>(hint)` | A drop-down with details. `Options`, `Source`, `Other`, `Chosen`, `Choose(value)`, `Clear()`, `Changed`, `IsLoading` |
 | `Option<T>(value, title)` | `Glyph`, `Detail`, `State`, `StateWords`, `Off` |
-| `ContentPicker(name, root, read)` | Files and folders inside something. `Ticked`, `Summary`, `TickedChanged`, `Activated`, `CanTick`, `Folder`, `Refresh()`, `ReadFolder` |
+| `ContentPicker(name, root, read)` | Files and folders inside something. `Ticked`, `Summary`, `TickedChanged`, `Activated`, `CanTick`, `Folder`, `Below`, `Refresh()`, `ReadFolder` |
 | `ContentEntry(path, name, isFolder, size, date, files, note, glyph)` | One file or folder in it. The note is a word that helps to decide, such as "Changed since" |
 
 ## Panel
@@ -165,4 +165,4 @@ Text: `TitleText`, `HeadingText`, `LeadText`, `BodyText`, `SectionText`, `SmallT
 
 ## Tests
 
-The package `JSY.Desktop.Testing` uses a window with real keys, the pointer, the wheel and a screen reader (`TestWindow`), presses a button (`Invoke`) or turns a switch (`Toggle`) as a screen reader does, drops files with and without a path, and photographs every screen in light, dark, contrast, narrow and with large text, and chosen ones in every colour (`Pictures`). `OpenedOutside` hears what `Outside` would open. It names words that are cut off. `Pictures.Widths` gives every screen every width and finds a layout that never comes to rest, where the window would hang.
+The package `JSY.Desktop.Testing` uses a window with real keys, the pointer, the wheel and a screen reader (`TestWindow`), presses a button (`Invoke`) or turns a switch (`Toggle`) as a screen reader does, drops files with and without a path, and photographs every screen in light, dark, contrast, narrow and with large text, and chosen ones in every colour (`Pictures`). `OpenedOutside` hears what `Outside` would open. It names words that are cut off. `Pictures.Widths` gives every screen every width and finds a layout that never comes to rest, where the window would hang. `InventedDrives` gives a `PathField` the drives and folders of an invented computer.

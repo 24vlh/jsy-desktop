@@ -63,7 +63,7 @@ public sealed class RowState : Grid
 
     /// <summary>
     /// Show a <see cref="Job"/> while it runs or waits: words with the percent, the bar, the time left and the button that stops it. It changes with the job.
-    /// Once it ended, set <see cref="Label"/> and <see cref="State"/> to what is true now.
+    /// Once it ended, the words come back that you set last, also when you set them while it was still running. Set <see cref="Label"/> and <see cref="State"/> to what is true now.
     /// </summary>
     /// <param name="words">What happens, in one or two words for the row, for example "Saving".</param>
     /// <param name="canStop">Offer the button here. Leave it out while the open panel has it.</param>
@@ -73,9 +73,10 @@ public sealed class RowState : Grid
         (this.job, doing, stops, waits) = (job, words, canStop, false);
         if (job is null)
         {
-            SetCurrentValue(IsRunningProperty, false);
+            End();
             return;
         }
+        if (Label != shown) own = (Label, Detail, DetailState);
         // A row that is gone must not be kept by its job.
         if (IsLoaded) job.Changed += Draw;
         Draw();
@@ -95,18 +96,35 @@ public sealed class RowState : Grid
         SetCurrentValue(IsRunningProperty, true);
     }
 
+    /// <summary>What the application said last, and the words of the job that stand in its place. A record is often written before its job has ended, and nothing changes afterwards that would say it again.</summary>
+    private (string Label, string Detail, State DetailState)? own;
+    private string? shown;
+
+    private void End()
+    {
+        if (own is { } before && Label == shown)
+        {
+            SetCurrentValue(LabelProperty, before.Label);
+            SetCurrentValue(DetailProperty, before.Detail);
+            SetCurrentValue(DetailStateProperty, before.DetailState);
+        }
+        (own, shown) = (null, null);
+        SetCurrentValue(IsRunningProperty, false);
+    }
+
     private void Draw()
     {
         if (job is null) return;
         if (!job.IsActive)
         {
-            SetCurrentValue(IsRunningProperty, false);
+            End();
             return;
         }
         waits = job.State == JobState.Waiting;
         string what = job.State == JobState.Running && doing.Length > 0 ? doing : job.StateText;
         SetCurrentValue(PercentProperty, job.Percent);
-        SetCurrentValue(LabelProperty, job.State == JobState.Running && job.Percent is { } percent ? $"{what}, {Lang.Percent(percent)}" : what);
+        shown = job.State == JobState.Running && job.Percent is { } percent ? $"{what}, {Lang.Percent(percent)}" : what;
+        SetCurrentValue(LabelProperty, shown);
         SetCurrentValue(DetailProperty, job.Left);
         SetCurrentValue(DetailStateProperty, State.Normal);
         SetCurrentValue(StopTextProperty, stops && job.StopWords.Length > 0 ? Lang.Say("row.stop") : "");

@@ -42,14 +42,16 @@ $parts = [ordered]@{
     Get-Content "$out\widths-?.txt", "$out\widths-?-errors.txt"
     "$((Select-String -Path "$out\widths-?.txt" -Pattern '^Rests').Count) screens rest at every width"
   }
-  live1 = { Live '1/8' }
-  live2 = { Live '2/8' }
-  live3 = { Live '3/8' }
-  live4 = { Live '4/8' }
-  live5 = { Live '5/8' }
-  live6 = { Live '6/8' }
-  live7 = { Live '7/8' }
-  live8 = { Live '8/8' }
+  live1 = { Live '1/10' }
+  live2 = { Live '2/10' }
+  live3 = { Live '3/10' }
+  live4 = { Live '4/10' }
+  live5 = { Live '5/10' }
+  live6 = { Live '6/10' }
+  live7 = { Live '7/10' }
+  live8 = { Live '8/10' }
+  live9 = { Live '9/10' }
+  live10 = { Live '10/10' }
   # A helper that Windows starts with the rights of an administrator. The checks before this one start theirs without Windows.
   rights = { Check 'live\Live.dll' 'has the rights of an administrator' "--with-rights=$helper" }
   question = { Check 'live\Live.dll' 'question of Windows' "--with-question=$helper" }
@@ -57,6 +59,11 @@ $parts = [ordered]@{
   template = {
     Check 'template\FolderGuard.Tests.dll'
     Check 'template\FolderGuard.Tests.dll' 'pictures' "$out\template"
+  }
+  # The folder of the Gallery as a person carries it along. OTHER_DRIVE names a folder on another drive.
+  portable = {
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$kit\portable.ps1" "$kit\gallery" "$kit\carried" $env:OTHER_DRIVE 2>&1
+    if ($LASTEXITCODE) { $script:failed++ }
   }
   # Every screen with the Tab key.
   tour = { Check 'pictures\Pictures.dll' "$out\tour" '1/1' 'en' 'tour' }

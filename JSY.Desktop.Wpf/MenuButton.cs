@@ -14,12 +14,14 @@ namespace Jsy.Desktop;
 /// <summary>
 /// A button with three dots that opens a menu, for the less common actions of a row or a page.
 /// The menu is made each time it opens, so it shows the present state and costs nothing while it is closed.
+/// While a command that was chosen in it is at work, the button shows a turning ring, because the menu is closed by then. It goes on opening the menu.
 /// With a word or a <see cref="SymbolText"/> as its Content, for example "Add", it is an ordinary button with an arrow after the words.
 /// </summary>
 public sealed class MenuButton : Button
 {
     private readonly Func<IEnumerable<Control>> items = () => [];
     private readonly Symbol dots = new("more");
+    private readonly BusyRing ring;
     private ContextMenu? menu;
     private int? closedBy;
 
@@ -29,8 +31,17 @@ public sealed class MenuButton : Button
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         this.items = items ?? throw new ArgumentNullException(nameof(items));
+        ring = new BusyRing(this);
         Content = dots;
         AutomationProperties.SetName(this, name);
+        // Only while it is on the screen: the work of a row lives longer than the button that the list made for it.
+        Loaded += (_, _) =>
+        {
+            Work.Changed -= Turn;
+            Work.Changed += Turn;
+            Turn();
+        };
+        Unloaded += (_, _) => Work.Changed -= Turn;
     }
 
     /// <param name="commands">The menu as commands. A null is a line between two groups.</param>
@@ -39,6 +50,18 @@ public sealed class MenuButton : Button
     {
         ArgumentNullException.ThrowIfNull(commands);
         items = () => Items(commands(), this);
+    }
+
+    /// <summary>What was chosen in this menu and has not ended.</summary>
+    internal MenuWork Work { get; init; } = new();
+
+    private void Turn() => ring?.Show(Work.IsBusy);
+
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        ring.Take(GetTemplateChild("PART_Busy") as Decorator, GetTemplateChild("PART_Content") as UIElement);
+        Turn();
     }
 
     /// <summary>One action in the menu.</summary>
@@ -65,16 +88,21 @@ public sealed class MenuButton : Button
 
     /// <summary>The menu item of a command, with its shortcut. While the command is off it says why.</summary>
     /// <param name="from">The control that the menu belongs to. It tells where an error belongs.</param>
-    public static MenuItem Item(Command command, UIElement? from = null)
+    public static MenuItem Item(Command command, UIElement? from = null) => Item(command, from, (from as MenuButton)?.Work);
+
+    /// <param name="work">Tells the button of the menu that the command works. Without it nobody hears of it.</param>
+    internal static MenuItem Item(Command command, UIElement? from, MenuWork? work)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var item = Item(command.Glyph, command.Words, () => _ = command.Run(from), command.IsBusy ? Lang.Say("command.busy") : command.Off, command.IsDanger);
+        var item = Item(command.Glyph, command.Words, () => _ = work is null ? command.Run(from) : work.Run(command, from), command.IsBusy ? Lang.Say("command.busy") : command.Off, command.IsDanger);
         item.InputGestureText = command.Keys;
         return item;
     }
 
     /// <summary>The items of several commands. A null is a line between two groups. Hidden commands are left out.</summary>
-    public static IEnumerable<Control> Items(IEnumerable<Command?> commands, UIElement? from = null)
+    public static IEnumerable<Control> Items(IEnumerable<Command?> commands, UIElement? from = null) => Items(commands, from, (from as MenuButton)?.Work);
+
+    internal static IEnumerable<Control> Items(IEnumerable<Command?> commands, UIElement? from, MenuWork? work)
     {
         ArgumentNullException.ThrowIfNull(commands);
         bool line = false, any = false;
@@ -84,7 +112,7 @@ public sealed class MenuButton : Button
             if (command is null or { IsHidden: true }) continue;
             if (line) yield return new Separator();
             (line, any) = (false, true);
-            yield return Item(command, from);
+            yield return Item(command, from, work);
         }
     }
 
@@ -190,6 +218,7 @@ public sealed class MenuButton : Button
         }
         if (newContent != dots) Show(newContent);
         base.OnContentChanged(oldContent, newContent);
+        Turn();
     }
 
     private void Show(object content)
@@ -255,6 +284,40 @@ public sealed class MenuButton : Button
         }
 
         public void Collapse() => owner.Close();
+    }
+}
+
+/// <summary>
+/// The commands of one menu that are at work. A row of a list keeps it, so the ring is there again when the row scrolls away and comes back.
+/// While a command waits for an answer of the person it is not at work: the question shows that.
+/// </summary>
+internal sealed class MenuWork : DispatcherObject
+{
+    private readonly HashSet<Command> busy = [];
+
+    public bool IsBusy => busy.Count > 0;
+    public event Action? Changed;
+
+    public async Task Run(Command command, UIElement? from)
+    {
+        command.Changed += Look;
+        try { await command.Run(from); }
+        finally
+        {
+            command.Changed -= Look;
+            Look();
+        }
+
+        void Look()
+        {
+            // Words or a reason can change on another thread.
+            if (!CheckAccess())
+            {
+                Dispatcher.BeginInvoke(Look);
+                return;
+            }
+            if (command.IsBusy ? busy.Add(command) : busy.Remove(command)) Changed?.Invoke();
+        }
     }
 }
 

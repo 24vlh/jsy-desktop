@@ -52,11 +52,16 @@ public static class Fields
 
     /// <summary>
     /// Bring a part of a page or a panel into view from its beginning, for example the answer to a question that was asked further up. What shows already does not move, and the keyboard stays where it is.
+    /// It stays in view when buttons come below it afterwards, until the person scrolls.
     /// </summary>
     public static void BringIntoView(FrameworkElement part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        Once(part, () => Accessibility.Show(part));
+        Once(part, () =>
+        {
+            Accessibility.Show(part);
+            Accessibility.Keep(part);
+        });
     }
 
     private static void Once(FrameworkElement part, Action act)

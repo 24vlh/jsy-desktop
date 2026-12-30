@@ -36,7 +36,7 @@ public sealed class ContentPicker : Grid
     private readonly RecordList<Line> list;
     private readonly TextBlock count = Words.Small("");
     private readonly Button clear = new() { Content = Lang.Say("list.clear") };
-    private readonly Slot foot;
+    private readonly Slot foot, below = new(Across, 0, Across, Along) { Visibility = Visibility.Collapsed };
     private readonly PageRows page;
     /// <summary>What scrolls cuts off the ring of a field at its edge. So it reaches this far beyond the picker, and its bar stands there too.</summary>
     private const double Across = 14, Along = 4;
@@ -93,7 +93,7 @@ public sealed class ContentPicker : Grid
         clear.Click += (_, _) => Ticked = [];
         AutomationProperties.SetLiveSetting(count, AutomationLiveSetting.Polite);
         foot = new Slot(Across, 8, Across, Along) { Child = new Ends(count, clear) };
-        page = new PageRows([new Slot(Across, Along, Across, 0) { Child = bar }, new Slot(Across, 8, Across, 8) { Child = search }], [new Slot(Across, 0, Across, 0) { Child = list }], foot);
+        page = new PageRows([new Slot(Across, Along, Across, 0) { Child = bar }, new Slot(Across, 8, Across, 8) { Child = search }], [new Slot(Across, 0, Across, 0) { Child = list }], new StackPanel { Children = { foot, below } });
         page.Page.Margin = new Thickness(-Across, -Along, -Across, -Along);
         Children.Add(page.Page);
         PreviewKeyDown += Keys;
@@ -120,6 +120,16 @@ public sealed class ContentPicker : Grid
         }
         return found;
     }, cancel);
+
+    /// <summary>
+    /// What belongs to the choice and stands below it, for example where the files go. It stays in view. Where it would leave no room for three lines, all of it scrolls together,
+    /// so nothing lies out of reach. Put it here and not below the picker, because a panel that fills its height doesn't scroll itself.
+    /// </summary>
+    public UIElement? Below
+    {
+        get => below.Child;
+        set => (below.Child, below.Visibility) = (value, value is null ? Visibility.Collapsed : Visibility.Visible);
+    }
 
     /// <summary>Show tick boxes. Without them the picker only looks.</summary>
     public bool CanTick
@@ -474,9 +484,8 @@ internal sealed class PathBar : Panel
         if (hidden > 0) all += InternalChildren[1].DesiredSize.Width;
         for (int i = 0; i < steps.Count; i++) steps[i].Visibility = i >= 1 && i <= hidden ? Visibility.Hidden : Visibility.Visible;
         InternalChildren[1].Visibility = hidden > 0 ? Visibility.Visible : Visibility.Hidden;
-        // The last name gives way.
-        double least = Math.Max(0, steps[^1].DesiredSize.Width - Math.Max(0, all - available.Width));
-        steps[^1].Measure(new Size(least, double.PositiveInfinity));
+        // The last name gives way, and only without room. Measured again with exactly its own width it would lose letters to a rounding.
+        if (all > available.Width) steps[^1].Measure(new Size(Math.Max(0, steps[^1].DesiredSize.Width - (all - available.Width)), double.PositiveInfinity));
         return new Size(Math.Min(all, available.Width), InternalChildren.Cast<UIElement>().Max(child => child.DesiredSize.Height));
     }
 
@@ -485,7 +494,8 @@ internal sealed class PathBar : Panel
         double left = 0;
         foreach (UIElement child in InternalChildren)
         {
-            double width = child.Visibility == Visibility.Visible ? Math.Min(child.DesiredSize.Width, Math.Max(0, size.Width - left)) : 0;
+            double room = Math.Max(0, size.Width - left);
+            double width = child.Visibility != Visibility.Visible ? 0 : child == steps[^1] ? room : Math.Min(child.DesiredSize.Width, room);
             child.Arrange(new Rect(left, 0, width, size.Height));
             left += width;
         }

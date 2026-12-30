@@ -174,6 +174,12 @@ public sealed class PathField : Grid
     /// <summary>The folder gets new files, so the person needs the right to write there. A new file always does.</summary>
     public bool IsWritten { get; set; }
 
+    /// <summary>
+    /// The folder may be one that is not there yet, because the application makes it when the work begins. The field then says so in place of an error.
+    /// Use it wherever the application itself proposes a folder, for example the first place for backups on a new computer.
+    /// </summary>
+    public bool MayBeNew { get; set; }
+
     /// <summary>A new file may take the place of an old one. The field then says so in place of an error.</summary>
     public bool MayReplace { get; set; }
 
@@ -458,7 +464,7 @@ public sealed class PathField : Grid
         }
         try
         {
-            var look = PathCheck.Look(paths, new PathRules(mode!.Value, Kind, Needs, IsWritten, MayReplace), Limit, cancel);
+            var look = PathCheck.Look(paths, new PathRules(mode!.Value, Kind, Needs, IsWritten, MayReplace, MayBeNew), Limit, cancel);
             // Only a drive that takes its time needs a word about it.
             if (await Task.WhenAny(look, Task.Delay(500, cancel)) != look && !cancel.IsCancellationRequested) note.Help = Lang.Say("list.checking");
             var (error, good) = await look;

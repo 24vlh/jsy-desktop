@@ -47,6 +47,12 @@ public sealed class AppData
         Environment.ProcessPath is { } path && !Path.GetFileNameWithoutExtension(path).Equals("dotnet", StringComparison.OrdinalIgnoreCase)
             ? Path.GetDirectoryName(path)! : AppContext.BaseDirectory;
 
+    /// <summary>
+    /// The folder of the files that the application brings along, such as documents, scripts and a helper: App beside the program when it was published with JsyPortable.
+    /// Without App it is the folder of the program, as in a build that nobody published. Nothing is ever written here, because an update puts a new one in its place.
+    /// </summary>
+    public static string AppFolder { get; } = Path.Combine(ProgramFolder, "App") is var app && Directory.Exists(app) ? app : AppContext.BaseDirectory;
+
     public string Folder { get; }
 
     /// <summary>A text file with a time in front of every entry. At 1 MB it becomes log-old.txt and a new one begins.</summary>

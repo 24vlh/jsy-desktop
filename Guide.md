@@ -4,7 +4,17 @@ What each part is for and how to use it, with examples that you can copy. The [R
 
 ## An application in one file
 
-`AppStart` starts an application, and `AppShell` is its window. Both do what every application needs, so an application writes only its records, its commands and its work. For a project of your own, create a WPF project for net10.0-windows without an App.xaml, set `OutputType` to `WinExe`, add the package and this file. Leave `InvariantGlobalization` off, because WPF loads no fonts with it. For a fast start, publish with `PublishSingleFile` and `PublishReadyToRun`, and with `TieredPGO` and `EventSourceSupport` off. `<JsyDotNetFolder>runtime</JsyDotNetFolder>` puts .NET into a folder beside the program when you publish, so nobody has to install it. Write `<SelfContained>false</SelfContained>` beside it, because the SDK would put .NET into the single file as well. Windows searches one large unsigned file for half a minute before its first start, and knows the files in that folder as those of Microsoft. A start that takes longer than two seconds shows a small window with the icon and the name. The template has all of that.
+`AppStart` starts an application, and `AppShell` is its window. Both do what every application needs, so an application writes only its records, its commands and its work. For a project of your own, create a WPF project for net10.0-windows without an App.xaml, set `OutputType` to `WinExe`, add the package and this file. Leave `InvariantGlobalization` off, because WPF loads no fonts with it. For a fast start, publish with `PublishSingleFile` and `PublishReadyToRun`, and with `TieredPGO` and `EventSourceSupport` off. A start that takes longer than two seconds shows a small window with the icon and the name. The template has all of that.
+
+`<JsyPortable>true</JsyPortable>` publishes a folder that a person can carry along and use without installing anything:
+
+| In the folder | What it is |
+| --- | --- |
+| The program | The only file at the top |
+| `App` | Every other file: .NET in `App/runtime`, native parts, documents, scripts and helpers |
+| `Data` | Empty. Settings, the log and all that the application keeps go there from the first start on |
+
+An update replaces the program and `App` and leaves `Data` alone. Write `<SelfContained>false</SelfContained>` and `<PublishSingleFile>true</PublishSingleFile>` beside it. Without the first line the SDK puts .NET into the program as well, and Windows searches one large unsigned file for half a minute before its first start. It knows the files in `App/runtime` as those of Microsoft. Files with `CopyToPublishDirectory` go into `App` by themselves. The application finds them in `AppData.AppFolder`, which is also right in a build that nobody published. Publishing stops when something else lies at the top. What you copy afterwards, such as a licence or a helper that is a program of its own, belongs in `App` too. An archive has to name the empty `Data` as well. `<JsyDotNetFolder>runtime</JsyDotNetFolder>` alone still puts only .NET into a folder beside the program and leaves the rest where it is.
 
 ```csharp
 using Jsy.Desktop;
@@ -117,7 +127,7 @@ public sealed class FoldersWindow : AppShell
 - **Locked keys.** `Header.Keys = new KeyButton(keys, unlock)` shows a padlock with "Locked" or "Keys open until 18:30", while every page stays readable. For an application that shows nothing while it is locked, call `ClosePanels()` and set `Front`. It closes the panels of every page, also of those that don't show, and empties their password fields.
 - **Files.** `TakeFiles` accepts files that are dropped anywhere. `TakeContent` does the same with a name and the content, so it takes attachments from a mail program, files from a browser and files out of a ZIP folder too. They have no path and stay in memory. A second start of the program hands its files to the first one in `AppStarted.Opened`.
 - **Work.** The taskbar shows progress, flashes when long work ends behind other windows, and the PC stays awake. Closing the window asks once: keep it open, close it when the work is done, or stop the work and close. The last button uses the `StopWords` of the job, for example "Stop copying and close".
-- **Data.** Settings and a log are in the folder `Data` beside the program. A damaged file gives the usual settings and a notice. `start.cache` there holds the names of the parts of the program that the first window needed, so the next start gets them ready on a second processor core. It holds nothing of the person, can be deleted at any time and belongs in no backup.
+- **Data.** Settings and a log are in the folder `Data` beside the program. A damaged file gives the usual settings and a notice. `start.cache` there holds the names of the parts of the program that the first window needed, so the next start gets them ready on a second processor core. It holds nothing of the person, can be deleted at any time and belongs in no backup. Begin work on a thread of its own when the window is made or later, never in `Main` before `AppStart.Run`: WPF first makes its lists of the parts of the program, and a part that another thread loads in that moment can end the program.
 - **Languages.** The parts speak English and Romanian, and only the languages in which your application has words of its own. Add your own words as embedded files whose names begin with `Words/`, with `AppOptions.Words` or with `Lang.Add`, and ask for them with `Lang.Say` and `Lang.Count`, which knows the plural forms. In XAML that is `Text="{jsy:Say 'Save now'}"`. Take the words where the window is made and not in a static field: after a change of language the window is made again. The English words themselves can be the key, as in the Gallery. `Lang.Size`, `Date`, `When`, `Duration` and `FromNow` write the rest. In a test, set `AppOptions.From` to the assembly of the application, because the program that runs is the test. `Lang.Differences()` and `Lang.Unknown` then find missing words. `Lang.Size` and `Lang.Percent` join the number and its unit, and `Date` and `When` the day and its month, with a space that never parts them at the end of a line.
 
 ## Lists and side panels
@@ -173,7 +183,7 @@ Tab goes from the row to its buttons and then out of the list. The arrow keys, H
 ### Files, menus and states
 
 - `DropArea(title, detail, button)` takes files that are dragged from Windows. `Accepts` decides which, `Dropped` gives their paths. `Taken` gives the name and the content of each, and only with it the area takes what a mail program holds. Look at `Problem` first, because the other program can refuse a file. `Surface` makes a whole page or window take them, and `Cover` shows the area only while files are held over it. Always offer a button that does the same.
-- `MenuButton(name, items)` is the "⋯" button outside a list. With `Content = "Add"` it shows that word and an arrow. `MenuButton.Item` takes a symbol, words and an action. Give `off` a reason and the item is switched off and says why. `MenuButton.Heading` puts a heading between the items, with an optional second line and a `State` for its colour.
+- `MenuButton(name, items)` is the "⋯" button outside a list. With `Content = "Add"` it shows that word and an arrow. `MenuButton.Item` takes a symbol, words and an action. Give `off` a reason and the item is switched off and says why. `MenuButton.Heading` puts a heading between the items, with an optional second line and a `State` for its colour. The menu closes with the press, so while a chosen `Command` works the button shows a turning ring, also the one in a row of a `RecordList`. It still opens its menu.
 - `SplitButton(main, others)` has the usual action on its words and the other ways of doing the same behind its arrow, for example "Save" with "Save a copy" and "Save as ZIP". One press does the usual thing, and nobody opens a menu for it. F4 opens the menu from the words too. `SplitButton.Pair(open, folder)` has one other action in place of the menu, with its symbol. What has nothing to do with the main action gets a button of its own.
 - `RowState` shows a word and a symbol, or progress with a button to stop it. After a press it shows that it is stopping until you set the result. `Detail` is a second line, for example the reason, with a `DetailState` for its colour. It stays quiet for screen readers unless you set [a live setting](#announcements). `State.Inactive` has a dashed ring: something is off, unknown or never happened.
 
@@ -341,7 +351,7 @@ A long subject, such as a law with its history, has a few more signs:
 | `\| What you compare \| Simple \| Advanced \|` | A row of a table. The first row names the columns. In a narrow panel each value stands below the name of its column |
 | Four headings or more | A list of them at the top of the subject. A press leads to one |
 
-A link with `file:` opens a document that the application brings along. Name its folder with `new HelpSubjects { Files = Path.Combine(AppContext.BaseDirectory, "Laws") }`. Only a PDF, a text or a picture directly in this folder opens, never a program, another path or a link. Without a program for it Windows can't open it, and the help offers to show the folder. In a wide window the person can open the help wide.
+A link with `file:` opens a document that the application brings along. Name its folder with `new HelpSubjects { Files = Path.Combine(AppData.AppFolder, "Laws") }`. Only a PDF, a text or a picture directly in this folder opens, never a program, another path or a link. Without a program for it Windows can't open it, and the help offers to show the folder. In a wide window the person can open the help wide.
 
 `HelpSubjects.Differences()` names subjects without a translation, links that lead nowhere and documents that are missing. A test of the application should find none.
 
@@ -469,7 +479,7 @@ var file = new PathField("Source file", path, current =>
 - **`FilterBar`** stands below the tools of a `ListPage`. Each `Filter` has a count, and a state gives the number its sign and colour. Several can be on. `FilterBar.OneOf` is for one choice of a few. Call `Refresh` after every search and change.
 - **`ListPage.Show`** says how the list is: `Ready`, `Loading`, `Checking`, `Empty`, `NothingFound`, `Failed` or `Offline`. Give the list its records first. Known ones stay visible, and the message goes above them.
 - **`Picker<T>`** is a drop-down whose options have a symbol, a second line, a state or a reason why they are off. From ten options on it has a search. `Source` reads the options when it opens, and `Other` stands at the end. For a few plain words use a ComboBox. The wheel over a closed one moves the page and never changes the choice, so nobody changes an answer by scrolling on.
-- **`ContentPicker`** looks into a backup, a folder or a store and ticks files and whole folders. It asks for a folder when that opens. `ContentPicker.ReadFolder` reads a real one. `Note` of a `ContentEntry` is a word that helps to decide, for example "Changed since", "Gone from the original" or "Link to Projects". It stands below the name, and the search finds it too, so "changed" leaves what changed. `Glyph` replaces the symbol of a file, for example for a link. The search looks into the open folder, and its words say so. In a panel turn on `FillsHeight`, so the list is as high as the window allows.
+- **`ContentPicker`** looks into a backup, a folder or a store and ticks files and whole folders. It asks for a folder when that opens. `ContentPicker.ReadFolder` reads a real one. `Note` of a `ContentEntry` is a word that helps to decide, for example "Changed since", "Gone from the original" or "Link to Projects". It stands below the name, and the search finds it too, so "changed" leaves what changed. `Glyph` replaces the symbol of a file, for example for a link. The search looks into the open folder, and its words say so. In a panel turn on `FillsHeight`, so the list is as high as the window allows. What belongs to the choice, such as where the files go, stands in `Below`. With very large text all of it then scrolls together and nothing lies out of reach.
 
 ```csharp
 (string Name, bool IsExpired)[] keys = [("studio", false), ("camera", true)];
@@ -495,6 +505,8 @@ var start = new Command("Back up", async () =>
     if (await target.Check()) page.Notices.Tell(Outcome.Information, $"The backup goes to {target.Value}.");
 });
 ```
+
+A folder that does not exist is an error. When the application makes it itself, for example the first place for backups that it proposes on a new computer, set `MayBeNew = true`. The field then says that the folder is new and will be made, and checks the right and the room in the folder above. With `PathMode.NewFile` it means the folder of the new file.
 
 ## A page without content
 
@@ -558,7 +570,7 @@ The caller decides which fields changed and labels each result. Show missing evi
 
 The permission of `AdministratorStep.Run` is for one request. For several with one permission, or in a job of your own, use `Connect` and `Ask`. An `AdministratorException` says how it ended. After `Lost` nobody knows what was done, so look before you try again. What the program throws comes to the person in its own words and stands in the log, so put no secret into them. An answer can have 16 MB. In a `Job` with steps before the question give `StoppedWords`, because only you know what a No leaves behind.
 
-The part for both ends is the package [JSY.Desktop.Administrator](JSY.Desktop.Administrator/README.md). It comes with the library. The program that works with the rights references only this one, so it stays small and brings no window parts along.
+The part for both ends is the package [JSY.Desktop.Administrator](JSY.Desktop.Administrator/README.md). It comes with the library. The program that works with the rights references only this one, so it stays small and brings no window parts along. Give it a folder of its own in `App`, because it is refused when a library lies beside it.
 
 ```csharp
 using Jsy.Desktop;
@@ -570,7 +582,7 @@ static class ServerPanel
 
     public static SidePanel Make(AppShell shell, string trusted, string shown, DateTime from, DateTime until)
     {
-        var worker = new AdministratorProgram(System.IO.Path.Combine(AppData.ProgramFolder, "worker.exe"), Digest);
+        var worker = new AdministratorProgram(System.IO.Path.Combine(AppData.AppFolder, "Worker", "worker.exe"), Digest);
         var attach = AdministratorStep.Run("Attach the disk", worker, () => """{"attach": 3}"""u8.ToArray(), jobs: shell.Jobs);
         attach.DoneWords = "The disk is attached.";
         return new SidePanel
