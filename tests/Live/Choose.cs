@@ -1,4 +1,6 @@
 using System.IO;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -65,7 +67,13 @@ internal static partial class LiveChecks
         Check(place.Good.StartsWith(Lang.Say("path.new"), StringComparison.Ordinal) && !Directory.Exists(Path.Combine(folder, "New")), "Nothing says that the folder will be made, or the check made it: " + place.Good);
         Says(place, Path.Combine(folder, "a|b"), Lang.Say("path.letters"), "A new folder with a wrong name");
         Says(place, Path.Combine(key, "Backups"), Lang.Say("path.isFile"), "A new folder inside a file");
-        Says(place, Path.Combine(Environment.SystemDirectory, "Backups"), Lang.Say("path.noWrite"), "A new folder where only an administrator may write");
+        // This one refuses everybody. The folder of Windows refuses only those without the rights of an administrator, and the computers of GitHub have them.
+        var closed = Directory.CreateDirectory(Path.Combine(folder, "Closed"));
+        var rights = closed.GetAccessControl();
+        rights.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.CreateDirectories, AccessControlType.Deny));
+        closed.SetAccessControl(rights);
+        Says(place, Path.Combine(closed.FullName, "Backups"), Lang.Say("path.noWrite"), "A new folder where nobody may write");
+        Says(place, Path.Combine(Environment.SystemDirectory, "Backups"), Environment.IsPrivilegedProcess ? "" : Lang.Say("path.noWrite"), "A new folder where only an administrator may write");
         Says(place, folder, "", "A folder again");
         place.Needs = 1L << 60;
         window.Until(() => place.Error.Length > 0, "Too little room was not noticed.");
