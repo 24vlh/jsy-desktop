@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.0.0-rc.3
+
+30 December 2026. The third release candidate. It corrects what two applications met on the second one. Everything in 1.0.0-rc.2 is still there under the same name.
+
+**What is new**
+
+- After the folder of an application was moved, the entries that Windows keeps of it follow at the next start: the start with Windows, "Open with" and the messages. An entry that leads to another copy, or to a drive that is only missing at the moment, stays as it is, and so does one that the person took out.
+- `Lang.Replaced` names the words of the library that gave way to words of the application with the same name. The template has a test for it.
+- A mistake in the code of a job, a command, a setting, a field or a question stands in the log with its place, and a check of `JSY.Desktop.Testing` fails with it. The person still reads only that something did not work.
+
+**What is corrected**
+
+- Several lines of a settings page could end with the same button, such as "Open", and a screen reader said only that word. The name now goes on with the title of the line: "Open, Licence". A name that the application gave a button stays.
+- A line no longer ends inside a short word with a hyphen, such as "într-un", "oprește-l" or "e-mail".
+- `Screen.Item` in a test refuses a line of a menu that is off, with the reason that stands there. Before, it pressed what a person cannot press.
+- `Pressable.From` in the list of a picture names the words from which a text was really made, and no longer another text that also fits.
+- Tests can refer to an application when only one of the two brings .NET with it. The SDK stopped them with NETSDK1150 or NETSDK1151.
+- The template named its list `items`, as the library names the number of items, so work counted in items showed no number. The key is `items.title` now.
+- On the ARM64 computers of GitHub, a terminal that asks for an update of WSL came in front of a window under test. The template keeps it away.
+- `.github/desktop.ps1` of the template in 1.0.0-rc.2 ends every terminal on a computer of GitHub. On the Windows Server there one of them carries the run itself, so the run stops. It now leaves a terminal alone that was open before.
+
+**How it was tested**
+
+- On Windows 11 for x64: all 313 live checks passed, and every other part of the complete test except the limits for time, see below. Each screen of the Gallery was photographed in light, dark and contrast, narrow, with large text and at other scales, in English and Romanian. The way with the keyboard, the example, an application made from the template and work with the rights of an administrator passed too. One live check, the look of a second button under the pointer, failed once and passed 53 times after it. The cause is not known.
+- On Windows 11 for ARM64, on computers of GitHub: all 313 live checks passed. So did every other part of the complete test that runs there: each screen of the Gallery in light, dark and contrast, narrow, with large text and at 150, 175 and 200 percent, in English and Romanian, the way through it with the keyboard, the example, and an application made from the template.
+- The 589 pictures of the screens were compared with those of 1.0.0-rc.2. More than 460 are the same in every byte. The others differ in the time, the computer, a movement or the place of the keyboard.
+- On a Windows Server for x64, also of GitHub: all 313 live checks, the way with the keyboard and the template passed. This is no Windows 11.
+- The one folder with an ordinary account on all three, and on Windows 11 for x64 also with the account of an administrator: the first start, the way to another drive, an update beside the same `Data`, and a folder without write access. The settings stayed, nothing was written outside `Data`, and the entries of Windows followed to the new drive.
+- Copies of two applications ran the checks of their windows with trial packages of this source, in Wine. One passed completely. In the other, two long walks through all screens ran out of time, as had happened with 1.0.0-rc.2, and the rest passed.
+- On ARM64 the Gallery opened in about 0.6 seconds and used about 55 MB of memory. Windows reads new files first, so the start right after a download, a move or an update took about one to four seconds there.
+- In a virtual PC with Windows 11 for x64, always in turns with 1.0.0-rc.2 and with the middle of all starts: the first start from a new folder took 8.0 seconds, and 8.2 with 1.0.0-rc.2. Later starts took 1.2 seconds with both, where our own limit is one second.
+- Build 18 was made on two computers, with the same files both times.
+
+**What to know**
+
+- A window with common parts opens about 0.1 seconds later than with 1.0.0-rc.2. In 36 rounds the middle was 1.55 seconds, 1.31 with 1.0.0-rc.2 and 1.14 for an empty window. The difference within a round was 0.11 seconds, with a range from 0.01 to 0.25. About 0.02 of it come from two preparations at the start, which the next version leaves out. The rest is not explained yet.
+- The name of a button in a settings line is longer now. `Find`, `Ask` and `Invoke` of `TestWindow` still find it as "Open". Where several buttons of a page begin like that, `Invoke` names them and asks for the whole name, "Open, Licence". Before, it pressed the first. The names in the lists beside pictures change too.
+- Known, and left for a later version: beside an open panel a long name in a list can break inside a word. In a narrow list the name of a column can stand in the middle beside a value of two lines. While a person types, the reason below a field can be out of sight until the next press.
+- An application made with an earlier template: rename `items` in `Words/App.json` and in the two places of `MainWindow.cs`, when it counts work in items.
+- The programs are not signed, so Windows can warn at the first start. Compare the download with `SHA256SUMS.txt`.
+- Not tried yet with any version: an answer of a person to the question of Windows for the rights of an administrator, Windows 10, a window that moves between two real monitors, a person who works with a screen reader.
+
 ## 1.0.0-rc.2
 
 30 December 2026. The second release candidate. Two applications were built on the first one, and this one has what they met. Everything in 1.0.0-rc.1 is still there under the same name.

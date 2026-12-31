@@ -127,7 +127,11 @@ public sealed class AdministratorStep : Border
         Exception? problem = null;
         try { (end, then) = await work(this); }
         catch (Exception error) when (error is OperationCanceledException || IsNo(error)) { end = AdministratorState.Declined; }
-        catch (Exception error) { (end, problem) = (AdministratorState.Failed, error); }
+        catch (Exception error)
+        {
+            Mistake.Look(error);
+            (end, problem) = (AdministratorState.Failed, error);
+        }
         // Only an error of the work itself changes how it ended. One of the application that comes now must not offer the same work again, so it goes the way of every unexpected error.
         try { then?.Invoke(); }
         finally { Become(end, problem); }

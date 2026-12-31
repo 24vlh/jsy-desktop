@@ -118,7 +118,11 @@ public sealed class SupportFile : Border
             {
                 string text;
                 try { text = part.Read() ?? ""; }
-                catch (Exception error) { text = error.Message; }
+                catch (Exception error)
+                {
+                    Mistake.Look(error);
+                    text = error.Message;
+                }
                 texts.Add((part.Name, scrubber.Clean(text, counts)));
             }
             return (texts, counts);

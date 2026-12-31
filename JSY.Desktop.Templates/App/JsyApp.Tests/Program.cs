@@ -40,6 +40,7 @@ internal static class Tests
                 ("Every text has both languages", () =>
                 {
                     Equal("", string.Join(", ", Lang.Differences()), "Texts are missing");
+                    Equal("", string.Join(", ", Lang.Replaced), "A text here has the name of one in the library and takes its place");
                     Equal("", string.Join(", ", new HelpSubjects(typeof(MainWindow).Assembly).Differences()), "Help is missing");
                 }),
                 ("A new item needs a name", () =>

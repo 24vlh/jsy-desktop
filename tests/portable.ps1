@@ -44,6 +44,27 @@ function CompactSwitch($Window) { Find $Window 'Compact' ([Windows.Automation.To
 
 function IsCompact($Window) { (CompactSwitch $Window).Current.ToggleState -eq 'On' }
 
+# The program that Windows starts by itself, and the one in the menu "Open with". Nothing where there is no entry.
+function Started {
+  "$((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue).'JSY Desktop Gallery')"
+  $kind = (Get-Item 'HKCU:\Software\Classes\.md\OpenWithProgids' -ErrorAction SilentlyContinue).Property | Where-Object { $_ -like 'JSY*' } | Select-Object -First 1
+  "$(if ($kind) { (Get-Item "HKCU:\Software\Classes\$kind\shell\open\command").GetValue('') })"
+}
+
+# Both name this program, or with an empty word none is there. The program sees to them beside its window, so they get ten seconds.
+function StartsFrom([string]$With) {
+  $watch = [Diagnostics.Stopwatch]::StartNew()
+  do {
+    $now = @(Started)
+    if (@($now | Where-Object { if ($With) { $_.StartsWith($With) } else { -not $_ } }).Count -eq 2) { return $true }
+    Start-Sleep -Milliseconds 250
+  } while ($watch.Elapsed.TotalSeconds -lt 10)
+  "  Windows starts: $($now -join ' | ')" | Out-Host
+  $false
+}
+
+function TurnBoth($Window) { foreach ($name in 'Start with Windows', "In the menu $([char]0x201c)Open with$([char]0x201d)") { (Find $Window $name ([Windows.Automation.TogglePattern]::Pattern)).Toggle() } }
+
 # Start, do something with the window and close it as a person does.
 # The program gets a folder for temporary files of its own. The one of the account is written by others too, such as an update of Windows, so nobody could say whose files they are.
 function Visit([string]$Folder, [scriptblock]$Do) {
@@ -85,7 +106,7 @@ Expect ((Entries $Gallery) -eq "App, Data, $exe") "At the top are only the progr
 
 'The first start'
 # What Windows and this script write by themselves, with the folder for temporary files that the program does not have. Everything else that changes outside Data is a fault.
-$ofWindows = '\\Microsoft\\|\\Packages\\|\\Comms\\UnistoreDB\\|\\D3DSCache\\|\\ConnectedDevicesPlatform\\|\\ntuser|\\UsrClass|\\USOShared\\|\\USOPrivate\\|\\AppData\\Local\\Temp\\|\\Windows\\Temp\\'
+$ofWindows = '\\Microsoft\\|^[A-Z]:\\ProgramData\\Microsoft OneDrive\\|\\Packages\\|\\Comms\\UnistoreDB\\|\\D3DSCache\\|\\ConnectedDevicesPlatform\\|\\ntuser|\\UsrClass|\\USOShared\\|\\USOPrivate\\|\\AppData\\Local\\Temp\\|\\Windows\\Temp\\'
 if ($Tool) { $ofWindows += '|\\' + [regex]::Escape($Tool) + '\\' }
 $around = @($Work, $env:USERPROFILE, $env:ProgramData, "$env:SystemRoot\Temp") | Where-Object { Test-Path $_ }
 $before = Seen $around
@@ -102,10 +123,18 @@ Expect ($foreign.Count -eq 0) "Nothing was written outside Data. $($foreign -joi
 
 'On another drive'
 if ($Other) {
+  Visit $place { param($window) OpenSettings $window; TurnBoth $window; Expect (StartsFrom "`"$place\$exe`"") 'Windows starts the program from this folder.' }
   $moved = Join-Path $Other 'jsy-desktop-gallery'
   Move-Item -LiteralPath $place -Destination $moved
   $place = $moved
-  Visit $place { param($window) OpenSettings $window; Expect (-not (IsCompact $window)) 'The settings came along.' }
+  Visit $place {
+    param($window)
+    Expect (StartsFrom "`"$place\$exe`"") 'After the move Windows starts it from the new folder.'
+    OpenSettings $window
+    Expect (-not (IsCompact $window)) 'The settings came along.'
+    TurnBoth $window
+    Expect (StartsFrom '') 'Switched off, both entries are gone.'
+  }
 }
 else { '  Not tried: no other drive was named' }
 
@@ -135,9 +164,12 @@ finally { $null = icacls $place /remove:d "*$($own.User)" }
 $alone = Join-Path $env:TEMP 'Temp1_gallery.zip'
 New-Item -ItemType Directory -Force $alone | Out-Null
 Copy-Item -LiteralPath "$Gallery\$exe" -Destination $alone
+# Without App it takes the .NET of the computer and opens, or it says that .NET is missing. Where nobody has used that .NET before, this took 14 seconds.
+$watch = [Diagnostics.Stopwatch]::StartNew()
 $app = Start-Process -FilePath "$alone\$exe" -PassThru
-for ($try = 0; $try -lt 100 -and -not $app.HasExited -and $app.MainWindowHandle -eq 0; $try++) { Start-Sleep -Milliseconds 100; $app.Refresh() }
-Expect (-not $app.HasExited -and $app.MainWindowHandle -ne 0) "A window says something: `"$($app.MainWindowTitle)`""
+for ($try = 0; $try -lt 600 -and -not $app.HasExited -and $app.MainWindowHandle -eq 0; $try++) { Start-Sleep -Milliseconds 100; $app.Refresh() }
+$end = if ($app.HasExited) { "The program ended with $($app.ExitCode)" } else { "`"$($app.MainWindowTitle)`"" }
+Expect (-not $app.HasExited -and $app.MainWindowHandle -ne 0) "A window says something: $end, after $($watch.ElapsedMilliseconds) ms"
 if (-not $app.HasExited) { $app.Kill(); $app.WaitForExit() }
 Remove-Item $alone, $place, $Work -Recurse -Force -ErrorAction SilentlyContinue
 "$faults faults"

@@ -8,7 +8,7 @@ public enum StartWithWindowsState
 {
     Off,
     On,
-    /// <summary>The entry leads to another folder, because this one was moved or copied. Turn it on again.</summary>
+    /// <summary>The entry leads to another copy of the application, or to a drive that is missing. Turn it on again. After its folder was moved the application corrects the entry by itself.</summary>
     Elsewhere,
     /// <summary>The person turned it off in Windows itself, in the Task Manager or the settings.</summary>
     Refused
@@ -17,6 +17,7 @@ public enum StartWithWindowsState
 /// <summary>
 /// Starts a portable application together with Windows, for the person who uses this computer and without administrator rights, and takes the entry out again.
 /// What counts is what stands in Windows. So do not keep a copy of it in your settings, and never put the entry back by yourself: who took it out in Windows meant it.
+/// An entry that is there follows the application when its folder was moved.
 /// For the settings use <see cref="SettingsPage.StartsWithWindows(AppStarted, string)"/>.
 /// </summary>
 public sealed class StartWithWindows
@@ -67,6 +68,15 @@ public sealed class StartWithWindows
         if (!File.Exists(Program)) throw new FileNotFoundException(Lang.Say("openWith.noProgram", Program));
         using (var key = Registry.CurrentUser.CreateSubKey(Run)) key.SetValue(name, $"\"{Program}\" {Arguments}".TrimEnd());
         Forget(Approved);
+    }
+
+    /// <summary>The folder of the application was moved. Only the path changes: what the program is started with stays, and so does a No of the person in Windows, which stands elsewhere.</summary>
+    internal void Follow()
+    {
+        string leads = Leads;
+        if (!MovedFolder.Left(leads)) return;
+        using var key = Registry.CurrentUser.OpenSubKey(Run, true);
+        if (key?.GetValue(name) is string words) key.SetValue(name, words.StartsWith('"') ? $"\"{Program}\"{words[(leads.Length + 2)..]}" : $"\"{Program}\" {Arguments}".TrimEnd());
     }
 
     /// <summary>Take the entry out. Nothing of it stays behind.</summary>

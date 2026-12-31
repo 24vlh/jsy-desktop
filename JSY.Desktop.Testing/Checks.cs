@@ -97,6 +97,8 @@ public static class Checks
             {
                 failed++;
                 Console.WriteLine($"FAILED  {name}\n        {(error is InvalidOperationException ? error.Message : error)}");
+                // Often the reason why it waited in vain. Left where it is, it would fail the next check.
+                foreach (var also in Came()) Console.WriteLine($"        Meanwhile: {also}");
                 // What it leaves open would fail the next check too.
                 // A window can leave another one behind when it closes, for example the next question.
                 for (int i = 0; i < 5 && Shown().Except(open).ToArray() is { Length: > 0 } left; i++)
@@ -186,9 +188,14 @@ public static class Checks
         GC.WaitForPendingFinalizers();
         Rest(Dispatcher.CurrentDispatcher);
         // A program with AppStart hears of a lost task there too.
+        if (Came() is { Length: > 0 } came) throw new AggregateException("Something unexpected happened.", came);
+    }
+
+    private static Exception[] Came()
+    {
         Exception[] came = [.. errors.Distinct()];
         errors.Clear();
-        if (came.Length > 0) throw new AggregateException("Something unexpected happened.", came);
+        return came;
     }
 
     private static bool caught;
@@ -206,5 +213,8 @@ public static class Checks
             e.SetObserved();
             errors.Enqueue(e.Exception.InnerExceptions is [var only] ? only : e.Exception);
         };
+        Lang.Remember();
+        // The person only reads that something did not work, so whoever wrote it would not notice.
+        Mistake.Made += (error, _) => errors.Enqueue(error);
     }
 }

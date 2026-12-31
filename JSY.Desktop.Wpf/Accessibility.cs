@@ -1,8 +1,11 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -85,6 +88,28 @@ internal static class Accessibility
     {
         AutomationProperties.SetName(button, $"{word}, {about}");
         button.SetValue(WordProperty, word);
+    }
+
+    /// <summary>
+    /// The words stand on this button, and others like it can stand on the same page. So its name goes on with the title of its line: "Open in the browser, Every version".
+    /// It follows the words. A name that the application gives, before or after, takes its place, and a button with a content of its own kind names itself.
+    /// </summary>
+    public static void BelongsTo(Button button, string title)
+    {
+        if (button.Content is not (null or string or SymbolText) || AutomationProperties.GetName(button) is { Length: > 0 } given && given != OnButton(button.Content)) return;
+        button.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(Button.Content)) { RelativeSource = RelativeSource.Self, Mode = BindingMode.OneWay, Converter = new InLine(title) });
+    }
+
+    /// <summary>The words inside the content changed. Nothing happens to a button that belongs to no line.</summary>
+    public static void NameAgain(DependencyObject button) => BindingOperations.GetBindingExpression(button, AutomationProperties.NameProperty)?.UpdateTarget();
+
+    /// <summary>Behind a low line stands the letter for the keyboard, and two of them are a real one.</summary>
+    private static string OnButton(object? content) => content switch { string text => Regex.Replace(text, "_(.)", "$1"), SymbolText text => text.Text, _ => "" };
+
+    private sealed class InLine(string title) : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => OnButton(value) is { Length: > 0 } words ? $"{words}, {title}" : "";
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
     }
 
     /// <summary>"Less" of "Less, Port". Null when the button has no such name.</summary>

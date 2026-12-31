@@ -5,7 +5,7 @@ body:
     id: version
     attributes:
       label: Version of JSY Desktop and of Windows
-      placeholder: 1.0.0-rc.2.build.16, Windows 11 25H2, x64
+      placeholder: 1.0.0-rc.3.build.18, Windows 11 25H2, x64
     validations:
       required: true
   - type: textarea

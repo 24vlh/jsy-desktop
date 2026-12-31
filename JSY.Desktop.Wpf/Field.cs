@@ -14,7 +14,7 @@ namespace Jsy.Desktop;
 public class Field : StackPanel
 {
     private readonly FieldNote note;
-    private readonly AccessText words;
+    private readonly LabelText words;
     private readonly List<(Func<string?> Check, Func<string>? Good)> checks = [];
     private Func<CancellationToken, Task<string?>>? slow;
     private Func<string>? slowGood;
@@ -35,7 +35,7 @@ public class Field : StackPanel
         ArgumentException.ThrowIfNullOrWhiteSpace(label);
         Input = input ?? throw new ArgumentNullException(nameof(input));
         Label = Plain(label);
-        words = new AccessText { Text = RunningText.Hold(label), TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, LineHeight = 24, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
+        words = new LabelText(label);
         if (AutomationProperties.GetName(input).Length == 0) AutomationProperties.SetName(input, Label);
         note = new FieldNote(input) { Help = help };
         Margin = new Thickness(0, 0, 0, 14);
@@ -57,11 +57,11 @@ public class Field : StackPanel
     internal void Rename(string label)
     {
         string before = Label;
-        (words.Text, Label) = (label, Plain(label));
+        (words.Label, Label) = (label, Plain(label));
         if (AutomationProperties.GetName(Input) == before) AutomationProperties.SetName(Input, Label);
     }
 
-    private static string Plain(string label) => label.Replace("__", "\n").Replace("_", "").Replace('\n', '_');
+    internal static string Plain(string label) => label.Replace("__", "\n").Replace("_", "").Replace('\n', '_');
 
     /// <summary>What to enter, or what happens with it. Empty shows no line.</summary>
     public string Help { get => note.Help; set => note.Help = value; }
@@ -209,7 +209,11 @@ public class Field : StackPanel
         }
         catch (Exception) when (running != mine) { return null; }
         catch (OperationCanceledException) { words = late; }
-        catch (Exception problem) { words = Lang.Say("form.notChecked", problem.Message); }
+        catch (Exception problem)
+        {
+            Mistake.Look(problem);
+            words = Lang.Say("form.notChecked", problem.Message);
+        }
         if (running != mine) return null;
         running = null;
         note.Busy = "";

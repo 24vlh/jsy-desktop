@@ -16,7 +16,7 @@ public enum WindowsMessagesState
     On,
     /// <summary>They are on here, but the person or an administrator turned them off in Windows.</summary>
     Refused,
-    /// <summary>The entry leads to another folder, because this one was moved or copied. Turn it on again.</summary>
+    /// <summary>The entry leads to another copy of the application, or to a drive that is missing. Turn it on again. After its folder was moved the application corrects the entry by itself.</summary>
     Elsewhere
 }
 
@@ -99,6 +99,12 @@ public sealed class WindowsMessages
         ours.SetValue("URL Protocol", "");
         using var command = ours.CreateSubKey(@"shell\open\command");
         command.SetValue(null, $"\"{Program}\" \"{AppStart.LeadsTo}%1\"");
+    }
+
+    /// <summary>The folder of the application was moved. The picture moved with it, and what the person chose for these messages in Windows stays.</summary>
+    internal void Follow()
+    {
+        if (MovedFolder.Left(Leads)) TurnOn();
     }
 
     /// <summary>Take the entries out, together with the messages that are still there. What the person chose for the application in Windows stays.</summary>

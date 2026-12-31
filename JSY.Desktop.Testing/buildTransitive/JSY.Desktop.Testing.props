@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- A portable application takes .NET from its own folder. Its test program uses it as a library and brings .NET itself, or takes the installed one, and .NET otherwise refuses that with NETSDK1150 or NETSDK1151. -->
+    <ValidateExecutableReferencesMatchSelfContained Condition="'$(ValidateExecutableReferencesMatchSelfContained)' == ''">false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+</Project>

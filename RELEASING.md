@@ -43,10 +43,23 @@ A run that passes keeps the four packages, both ZIPs and their SHA-256 for 30 da
 | --- | --- |
 | `.github/workflows/windows.yml` | The steps, the processors and the limits. Its first lines explain how to use it in another application |
 | `.github/build.ps1` | How the application is built and which files are kept |
-| `.github/check.ps1` | The application's own checks. It names each failed one beside the result of the run. On GitHub it first keeps Windows from opening the terminal that asks for an update of WSL, because it takes the keyboard from a check |
-| `.github/desktop.ps1` | Makes the test computer ready before the live checks: a screen of 1920 by 1080, nothing in front, and no question about an update of WSL |
+| `.github/check.ps1` | The application's own checks. It names each failed one beside the result of the run |
+| `.github/desktop.ps1` | Makes the test computer ready before the live checks: a screen of 1920 by 1080, nothing in front, and no terminal that asks for an update of WSL, because it takes the keyboard from a check. An application made with the template gets the same file |
+| `.github/quiet.ps1` | Keeps the setup page of Windows and OneDrive away from the checks of this repository on GitHub's Windows 11. The template doesn't have it |
 | `release.py` | What is inside the ZIP: one folder with the program at its top, `App` with everything else that `dotnet publish` wrote and the licences, and an empty `Data`. It stops when anything else lies at the top or `Data` holds something |
+| `.github/workflows/complete.yml` | The complete test below on GitHub, before the source reaches `master` |
 | `.github/workflows/release.yml`, `.github/start.ps1` | A check of the finished files. It downloads the draft of a release, compares every file with `SHA256SUMS.txt` and starts the Gallery on x64 and on ARM64 |
+
+### The complete test on GitHub
+
+Push the source to a branch such as `test/1.0.0`. `.github/workflows/complete.yml` then makes the finished files and the kit on an empty computer and runs the parts of the complete test side by side, each on a computer of its own. It keeps the files, what each part said and all pictures with the run. Everything on such a branch is public at once.
+
+| Computer | What it shows | What it doesn't show |
+| --- | --- | --- |
+| `windows-11-arm`, a Windows 11 on ARM64 | All live checks, every screen in every size, look, language and scale, the terminal, and the folder of the Gallery as an account without any rights of an administrator | A helper that Windows starts with the rights of an administrator, because every program has them there. The speed, because others work on the same computer |
+| `windows-latest`, a Windows Server on x64 | The live checks, the template and the folder of the Gallery on x64 | A Windows 11 on x64. Test that one yourself |
+
+The build runs in the folder `/tmp/jsy-desktop`. The compiler writes a digest of the path of a source file into some names, so a build in the same folder on another computer has the same files. Compare them with `python3 -B release.py --like FOLDER`, or look at each file inside both packages. A difference is a damaged file or another source.
 
 ## The project template
 
@@ -54,11 +67,13 @@ A run that passes keeps the four packages, both ZIPs and their SHA-256 for 30 da
 
 ## The complete test
 
-`tests/kit.py` makes what a test computer needs from the finished files in `artifacts`, and nothing from the source beside it: `python3 -B tests/kit.py artifacts KIT`. Unpack `kit.zip` and `review.zip` into one folder on a computer with Windows x64 that is only there for tests, with the .NET 10 desktop runtime. Then run `complete.ps1` in that folder and leave the mouse alone. It runs every part, also after a failure, and puts what the parts said and all pictures into the folder `out`. With the names of parts, such as `complete.ps1 speed live1`, it runs only these. Each part is meant to end within five minutes, and a part that takes more than four says so: divide it then.
+`tests/kit.py` makes what a test computer needs from the finished files in `artifacts`, and nothing from the source beside it: `python3 -B tests/kit.py artifacts KIT`. Unpack `kit.zip` and `review.zip` into one folder on a computer with Windows x64 that is only there for tests, with the .NET 10 desktop runtime. For a computer with ARM64 add `--arm64`. Then run `complete.ps1` in that folder and leave the mouse alone. It runs every part, also after a failure, and puts what the parts said and all pictures into the folder `out`. With the names of parts, such as `complete.ps1 speed live1`, it runs only these. Each part is meant to end within five minutes, and a part that takes more than four says so: divide it then.
 
 Two parts start a real helper through Windows. For `rights` Windows has to give the rights without a question, because no program can answer it. Set `ConsentPromptBehaviorAdmin` under `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System` to 0 before it, on the test computer only, and put the old value back afterwards. The part shows that both programs find each other across the border of the rights, that the work can be stopped and that the helper ends. `question` runs only when it is named, with the old value. Windows then asks, and somebody has to answer **No** within a minute.
 
-The part `portable` carries the folder of the Gallery along: a first start with a list of every file that was written, another drive, a new program and a new `App` beside the same `Data`, a folder without write access, and the program alone as somebody opens it inside the ZIP. Name a folder on a second drive in the environment variable `OTHER_DRIVE`. Run it as an account without any rights of an administrator too: `portable.ps1 GALLERY WORK OTHER`.
+`terminal` also runs only when it is named. It needs the rights of an administrator, which `portable` must not have. It lets `.github/desktop.ps1` of the template keep `wsl.exe` away as on GitHub, looks whether that works, and puts everything back.
+
+The part `portable` carries the folder of the Gallery along: a first start with a list of every file that was written, another drive with the start with Windows and "Open with" turned on before, a new program and a new `App` beside the same `Data`, a folder without write access, and the program alone as somebody opens it inside the ZIP. Name a folder on a second drive in the environment variable `OTHER_DRIVE`. Run it as an account without any rights of an administrator too: `ordinary.ps1` makes such an account and a second drive, and starts it there.
 
 The part `otherscale` changes the scale of the screen while windows are open. Windows sends the same message when a window goes to a monitor with another scale, so this shows what happens there without a second monitor. Dragging a window between two real monitors is still a check for a person.
 

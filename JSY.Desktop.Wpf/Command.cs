@@ -110,6 +110,7 @@ public sealed class Command
         try { Failed?.Invoke(problem); }
         // Whoever only listens cannot keep the person from reading the first error.
         catch (Exception second) { Raise(second); }
+        Mistake.Look(problem, isLogged: true);
     }
 
     /// <summary>An error without a place where the person could read it goes the way of every unexpected one: <see cref="AppStart"/> shows it, and without that the program ends.</summary>

@@ -22,7 +22,7 @@ internal static partial class LiveChecks
         return Begins(folder, arguments);
     }
 
-    private static int Begins(string folder, string[] arguments) => AppStart.Run(new AppOptions(QuietName) { DataFolder = folder, LanguageCode = "en", Words = WordsFor(arguments) }, arguments, started =>
+    private static int Begins(string folder, string[] arguments) => AppStart.Run(new AppOptions(QuietName) { DataFolder = arguments.Contains(UsesItsOwnData) ? null : folder, LanguageCode = "en", Words = WordsFor(arguments) }, arguments, started =>
     {
         if (arguments.Contains(AsksFirst)) new System.Windows.Window { Title = "Which folder?", Width = 300, Height = 200 }.ShowDialog();
         var shell = new AppShell(QuietName) { Width = 700, Height = 400 };
@@ -49,6 +49,8 @@ internal static partial class LiveChecks
             shell.Quit();
         };
         soon.Start();
+        if (arguments.Contains(Slips)) Slip(shell);
+        if (arguments.Contains(TakesWords) || arguments.Contains(Two)) File.WriteAllText(Path.Combine(folder, "gaveway"), Lang.Replaced is { Count: > 0 } words ? string.Join(", ", words) : "none");
         if (arguments.Contains(First)) FirstPage(started, shell, folder);
         if (arguments.Contains(LibrariesFrom)) SayLibraries(shell, folder);
         if (arguments.Contains(OpenedBy)) ReadsFiles(started, shell, folder);

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Make what a test computer needs from the finished files of a version. Usage: kit.py FILES OUT [PACKAGES]
+"""Make what a test computer needs from the finished files of a version. Usage: kit.py FILES OUT [PACKAGES] [--arm64]
 
-FILES has the four packages, the Gallery for x64 and SHA256SUMS.txt, as release.py leaves them in artifacts.
+FILES has the four packages, the Galleries and SHA256SUMS.txt, as release.py leaves them in artifacts.
 OUT gets two archives. Unpack both into one folder on the test computer and run complete.ps1 there.
   kit.zip     the checks, the Gallery, an application made with the template, and complete.ps1
   review.zip  the example application and the Gallery, with the pictures for a review
 Everything in them uses the library of FILES through its packages, as another project does, and never the source beside this script.
 PACKAGES is a package folder of NuGet. What does not come from JSY is linked from there and not fetched again.
+The kit is for a computer with x64. With --arm64 it has the Gallery and the programs for ARM64.
 """
 import hashlib
 import os
@@ -37,8 +38,8 @@ def replace(file, *pairs):
 
 
 class Kit:
-    def __init__(self, files, work, packages):
-        self.files, self.work, self.out = files, work, work / 'out'
+    def __init__(self, files, work, packages, runtime):
+        self.files, self.work, self.out, self.runtime = files, work, work / 'out', runtime
         self.check()
         self.build = next(files.glob('JSY.Desktop.Wpf.*.nupkg')).name.removeprefix('JSY.Desktop.Wpf.').removesuffix('.nupkg')
         self.libraries = {}
@@ -82,7 +83,9 @@ class Kit:
 
     def source(self, name):
         folder = self.work / name
-        shutil.copytree(ROOT, folder, ignore=LEFT_OUT)
+        # The files and the result can lie inside the repository too.
+        inside = {self.files, self.work.parent}
+        shutil.copytree(ROOT, folder, ignore=lambda place, names: LEFT_OUT(place, names) | {name for name in names if pathlib.Path(place, name) in inside})
         for project in ('Live', 'Pictures', 'Speed', 'Helper'):
             replace(folder / f'tests/{project}/{project}.csproj',
                     (r'<ProjectReference Include="\.\./\.\./JSY\.Desktop\.(Wpf|Testing|Administrator)/[^"]*" ?/>', rf'<PackageReference Include="JSY.Desktop.\1" Version="[{self.build}]"/>'),
@@ -98,12 +101,19 @@ class Kit:
         source = self.source('checks')
         for project in ('Live', 'Pictures', 'Speed'):
             self.compile(source / f'tests/{project}', project.lower())
+        replace(source / 'tests/Helper/Helper.csproj', ('<RuntimeIdentifier>win-x64<', f'<RuntimeIdentifier>{self.runtime}<'))
         self.compile(source / 'tests/Helper', 'helper', single=True)
-        with zipfile.ZipFile(self.files / f'JSY-Desktop-Gallery-{self.build}-win-x64.zip') as gallery:
+        with zipfile.ZipFile(self.files / f'JSY-Desktop-Gallery-{self.build}-{self.runtime}.zip') as gallery:
             gallery.extractall(self.work / 'unpacked')
         (self.work / 'unpacked/jsy-desktop-gallery').rename(self.out / 'gallery')
-        self.compile(self.application('new', 'Teal') / 'FolderGuard.Tests', 'template', 'build')
-        for script in ('complete.ps1', 'portable.ps1'):
+        made = self.application('new', 'Teal')
+        self.compile(made / 'FolderGuard.Tests', 'template', 'build', '-r', self.runtime)
+        shutil.copy(made / '.github/desktop.ps1', self.out)
+        # An application can bring .NET with it by itself. Its tests, which take the one that is installed, still have to build beside it.
+        replace(made / 'FolderGuard/FolderGuard.csproj', (r'<SelfContained>false<', '<SelfContained>true<'))
+        self.dotnet('build', made / 'FolderGuard.Tests', '-c', 'Release', '-v', 'q', '-nologo', '-o', self.work / 'carried')
+        print('an application that brings .NET, with its tests', flush=True)
+        for script in ('complete.ps1', 'portable.ps1', 'ordinary.ps1'):
             shutil.copy(ROOT / 'tests' / script, self.out)
 
     def review(self):
@@ -117,7 +127,7 @@ class Kit:
             shutil.copy(example / file, place)
         replace(app / 'Program.cs', (r'new MainWindow\(app\)', 'new MainWindow(app, new SampleGuard())'))
         replace(app / 'FolderGuard.csproj', (r'<AssemblyName>[^<]*', '<AssemblyName>FolderGuard'))
-        self.compile(tests, 'review-app', 'build')
+        self.compile(tests, 'review-app', 'build', '-r', self.runtime)
         pictures = self.source('gallery') / 'tests/Pictures'
         (pictures / 'Program.cs').unlink()
         shutil.copytree(ROOT / 'tests/Review/Gallery/Words', pictures / 'Words')
@@ -125,7 +135,7 @@ class Kit:
         for file in (*(ROOT / 'tests/Review/Gallery').glob('*.cs'), example / 'Record.cs'):
             shutil.copy(file, pictures)
         # With a program file of its own, because Windows shows the icon of the program that runs in the title of a question.
-        self.compile(pictures, 'review-gallery', 'build', '-r', 'win-x64', '--no-self-contained')
+        self.compile(pictures, 'review-gallery', 'build', '-r', self.runtime, '--no-self-contained')
 
     def pack(self, target):
         # An empty folder counts too, such as Data of the Gallery.
@@ -138,13 +148,14 @@ class Kit:
 
 
 def main():
-    if len(sys.argv) not in (3, 4):
+    given = [argument for argument in sys.argv[1:] if argument != '--arm64']
+    if len(given) not in (2, 3):
         raise SystemExit(__doc__)
-    files, out, *packages = (pathlib.Path(argument).resolve() for argument in sys.argv[1:])
+    files, out, *packages = (pathlib.Path(argument).resolve() for argument in given)
     out.mkdir(parents=True, exist_ok=True)
     # Beside the result, because linked packages have to lie on the same disk.
     with tempfile.TemporaryDirectory(dir=out, prefix='work-') as work:
-        kit = Kit(files, pathlib.Path(work), packages[0] if packages else None)
+        kit = Kit(files, pathlib.Path(work), packages[0] if packages else None, 'win-arm64' if '--arm64' in sys.argv else 'win-x64')
         kit.checks()
         kit.pack(out / 'kit.zip')
         kit.review()

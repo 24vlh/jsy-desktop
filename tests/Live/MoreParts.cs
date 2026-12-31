@@ -254,9 +254,19 @@ internal static partial class LiveChecks
             Check(Named(off, "Surface").Background == Colour("button-off") && off.Foreground == Colour("disabled") && ((SolidColorBrush)Named(off, "Frame").BorderBrush).Color.A == 0, $"A button that is off ignores {mode}.");
             foreach (var other in others) Check(((SolidColorBrush)Named(other, "Frame").BorderBrush).Color.A == (strict ? 255 : 0), $"Only the second button has a line of its own, in {mode}.");
         });
+        // Windows tells a window about its pointer when it gets to it. So this waits for the state, at most a second, and says what it saw.
+        var since = System.Diagnostics.Stopwatch.StartNew();
         window.Point(second);
-        window.Render();
-        Check(second.IsMouseOver && Named(second, "Wash").Background == Colour("button-hover") && Named(second, "Frame").BorderBrush == Colour("button-line"), "Under the pointer the second button should be shaded inside its line.");
+        bool over, shaded, lined;
+        while (true)
+        {
+            (over, shaded, lined) = (second.IsMouseOver, Named(second, "Wash").Background == Colour("button-hover"), Named(second, "Frame").BorderBrush == Colour("button-line"));
+            if (over && shaded && lined || since.ElapsedMilliseconds >= 1000) break;
+            window.Wait(TimeSpan.FromMilliseconds(20));
+        }
+        string saw = $"After {since.ElapsedMilliseconds} ms: the pointer is {(over ? "" : "not ")}over the button, its shade is {(shaded ? "" : "not ")}there, its line is {(lined ? "" : "not ")}there.";
+        Console.WriteLine("  " + saw);
+        Check(over && shaded && lined, "Under the pointer the second button should be shaded inside its line. " + saw);
         second.Focus();
         window.Press(Key.Space, up: false);
         Check(second.IsPressed && Named(second, "Wash").Background == Colour("button-pressed"), "While it is pressed the second button should be darker.");

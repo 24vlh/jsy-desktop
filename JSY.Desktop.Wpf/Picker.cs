@@ -262,6 +262,7 @@ public sealed class Picker<T> : Button where T : notnull
         catch (Exception error)
         {
             if (now.IsCancellationRequested) return;
+            Mistake.Look(error);
             problem = Job.InWords(error);
         }
         finally { if (reading == now && !now.IsCancellationRequested) IsLoading = false; }

@@ -9,7 +9,7 @@ public enum OpenWithState
 {
     Off,
     On,
-    /// <summary>The entry leads to another folder, because this one was moved or copied. Turn it on again.</summary>
+    /// <summary>The entry leads to another copy of the application, or to a drive that is missing. Turn it on again. After its folder was moved the application corrects the entry by itself.</summary>
     Elsewhere
 }
 
@@ -74,25 +74,38 @@ public sealed class OpenWith
     {
         if (!File.Exists(Program)) throw new FileNotFoundException(Lang.Say("openWith.noProgram", Program));
         TurnOff();
-        using (var ours = Registry.CurrentUser.CreateSubKey($@"{Classes}\{id}"))
-        {
-            ours.SetValue(null, name);
-            using (var icon = ours.CreateSubKey("DefaultIcon")) icon.SetValue(null, $"\"{Program}\",0");
-            using (var app = ours.CreateSubKey("Application"))
-            {
-                app.SetValue("ApplicationName", name);
-                app.SetValue("ApplicationIcon", $"\"{Program}\",0");
-            }
-            using var open = ours.CreateSubKey(@"shell\open");
-            open.SetValue("FriendlyAppName", name);
-            using var command = open.CreateSubKey("command");
-            command.SetValue(null, $"\"{Program}\" \"%1\"");
-        }
+        Write();
         foreach (string ending in endings)
         {
             using var ids = Registry.CurrentUser.CreateSubKey($@"{Classes}\.{ending}\{Ids}");
             ids.SetValue(id, "");
         }
+        Tell();
+    }
+
+    private void Write()
+    {
+        using var ours = Registry.CurrentUser.CreateSubKey($@"{Classes}\{id}");
+        ours.SetValue(null, name);
+        using (var icon = ours.CreateSubKey("DefaultIcon")) icon.SetValue(null, $"\"{Program}\",0");
+        using (var app = ours.CreateSubKey("Application"))
+        {
+            app.SetValue("ApplicationName", name);
+            app.SetValue("ApplicationIcon", $"\"{Program}\",0");
+        }
+        using var open = ours.CreateSubKey(@"shell\open");
+        open.SetValue("FriendlyAppName", name);
+        using var command = open.CreateSubKey("command");
+        command.SetValue(null, $"\"{Program}\" \"%1\"");
+    }
+
+    /// <summary>The folder of the application was moved. The kinds of files stay as they are, because the entries at them name the application and no path.</summary>
+    internal static void Follow(string name, string program)
+    {
+        // Which endings it has is of no account here.
+        var entry = new OpenWith(name, "any") { Program = program };
+        if (!MovedFolder.Left(entry.Leads)) return;
+        entry.Write();
         Tell();
     }
 

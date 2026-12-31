@@ -28,7 +28,7 @@ public sealed record Pressable(string Text, string Kind, double X, double Y, dou
     /// <summary>What stands on it, when the name says more: "Browse…" for "Browse… Folder", or "Less" for the arrow "Less, Port". Null when both are the same or when it shows only a symbol.</summary>
     public string? On { get; init; }
 
-    /// <summary>The words of the application that it was made from, when a part of them changes: "More for {0}" for "More for projects".</summary>
+    /// <summary>The words of the application that it was made from, when a part of them changes: "More for {0}" for "More for projects". It is about <see cref="On"/> where that says less than the name.</summary>
     public string? From { get; init; }
 
     /// <summary>A row of a list, or its tick. What it is called is content and no name of a function.</summary>
@@ -106,9 +106,10 @@ public sealed record Pressable(string Text, string Kind, double X, double Y, dou
             place.Intersect(new Rect(area.Left, area.Top, area.Width, area.Height));
             if (place.IsEmpty || name.Length == 0) return;
             bool row = kind == "row" || kind == "choice" && Above(part!).Any(around => around is ListBoxItem);
+            string? on = row || part is null ? null : Standing(part, name);
             all.Add(new(name, kind, Share(place.X - area.Left, area.Width), Share(place.Y - area.Top, area.Height), Share(place.Width, area.Width), Share(place.Height, area.Height))
             {
-                Row = row, On = row || part is null ? null : Standing(part, name), From = row ? null : Lang.SourceOf(name)
+                Row = row, On = on, From = row ? null : Lang.SourceOf(on ?? name)
             });
         }
         static double Share(double part, double whole) => Math.Round(100 * part / whole, 2);

@@ -217,7 +217,7 @@ public sealed class Pictures(Func<Window> make, Action<Appearance, double>? look
 
     /// <summary>
     /// Give every screen every width, growing and shrinking, and print where the layout never comes to rest, so that the window would hang, and where it depends on the width from before.
-    /// It needs no keyboard, so several can run side by side.
+    /// It needs no keyboard. Several can run side by side, unless a screen presses a row with <see cref="Screen.Row"/>, because then its window has to be in front.
     /// </summary>
     /// <param name="part">The same as in <see cref="Run"/>.</param>
     public int Widths(string part = "1/1", int from = 320, int to = 1440, int step = 8)
@@ -656,11 +656,12 @@ public sealed class Screen
         return Wait(250);
     }
 
-    /// <summary>Press an item of the menu that is open.</summary>
+    /// <summary>Press an item of the menu that is open. One that is off refuses it with the reason that it shows.</summary>
     public Screen Item(string words)
     {
         var item = PresentationSource.CurrentSources.OfType<HwndSource>().Select(source => source.RootVisual).Where(root => root is not null and not System.Windows.Window)
             .SelectMany(Checks.Parts<MenuItem>).FirstOrDefault(item => Says(item, words)) ?? throw new InvalidOperationException($"The menu has no \"{words}\".");
+        if (!item.IsEnabled) throw new InvalidOperationException($"\"{words}\" is off in the menu. {System.Windows.Automation.AutomationProperties.GetHelpText(item)}".TrimEnd());
         // The row with the menu may be gone afterwards.
         MenuButton[] menus = [.. All<MenuButton>()];
         // WPF changes the tick first and tells the press afterwards.

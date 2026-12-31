@@ -1,5 +1,5 @@
 {
-  "items": { "en": "Items", "ro": "Elemente" },
+  "items.title": { "en": "Items", "ro": "Elemente" },
   "items.search": { "en": "Search items", "ro": "Caută elemente" },
   "items.none": { "en": "No items yet", "ro": "Încă nu există elemente" },
   "items.first": { "en": "Add the first one. It is kept in the folder of this application.", "ro": "Adaugă primul element. Rămâne în folderul acestei aplicații." },

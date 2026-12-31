@@ -97,6 +97,7 @@ internal sealed class KeptValue<T>(Func<T> get, Func<T, Task> set, Action<T> sho
         catch (OperationCanceledException) { Problem = ""; }
         catch (Exception error)
         {
+            Mistake.Look(error);
             // The old value still counts, so the control goes back to it.
             Problem = Lang.Say("settings.failed", error.Message);
         }
@@ -108,7 +109,11 @@ internal sealed class KeptValue<T>(Func<T> get, Func<T, Task> set, Action<T> sho
             Differs = !Equals(get(), first);
         }
         // Nobody knows what counts now, and that belongs where the person pressed. A refusal says more.
-        catch (Exception error) { if (Problem.Length == 0) Problem = $"{Lang.Say("refresh.failed")}: {error.Message}"; }
+        catch (Exception error)
+        {
+            Mistake.Look(error);
+            if (Problem.Length == 0) Problem = $"{Lang.Say("refresh.failed")}: {error.Message}";
+        }
         Settled?.Invoke();
     }
 }

@@ -266,6 +266,7 @@ internal sealed class QuestionWindow : SmallWindow
         catch (Exception) when (ended) { return false; }
         catch (Exception problem)
         {
+            Mistake.Look(problem);
             field.Error = Lang.Say("form.notChecked", problem.Message);
             field.Go();
             return false;

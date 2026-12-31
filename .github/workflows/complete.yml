@@ -1,0 +1,182 @@
+# The complete test of RELEASING.md on the computers of GitHub, as far as they can show it. Its parts run side by side, each on a computer of its own.
+# They get only the finished files and the kit that tests/kit.py makes from them, as any other test computer does, and nothing of the source.
+# windows-11-arm is a real Windows 11, on ARM64. windows-latest is a Windows Server on x64, so what it shows is no proof for a Windows 11 on x64. That one is tested outside GitHub.
+# The speed is not measured here, because these computers are busy with the work of others too.
+#
+# It runs after a push to a branch such as test/1.0.0, before the source reaches the main branch, and by hand. It never publishes, tags or commits.
+name: Complete test
+
+on:
+  push:
+    branches: ['test/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kit:
+    name: Files and kit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          check-latest: false
+          cache: true
+          cache-dependency-path: '**/packages*.lock.json'
+
+      # The compiler writes a digest of the path of a source file into some names. Whoever builds in the same folder gets the same files and can compare them with these.
+      - name: Build and pack in /tmp/jsy-desktop
+        run: |
+          cp -r . /tmp/jsy-desktop
+          cd /tmp/jsy-desktop
+          python3 -B tests/values.py
+          python3 -B tests/outside.py
+          dotnet restore JSY.Desktop.slnx --locked-mode
+          # The README names the build that it belongs to, and nothing when it is a release.
+          JsyBuild=$(grep -ohE 'rc\.[0-9]+\.build\.[0-9]+' README.md | sort -u || true)
+          export JsyBuild
+          for library in Administrator Wpf Testing Templates; do dotnet pack "JSY.Desktop.$library" -c Release --no-restore -o artifacts; done
+          for runtime in win-x64 win-arm64; do dotnet publish JSY.Desktop.Gallery -c Release --no-restore -r "$runtime" -o "artifacts/$runtime"; done
+          python3 -B release.py
+          git diff --exit-code
+          mkdir artifacts/files
+          mv artifacts/*.nupkg artifacts/*.zip artifacts/SHA256SUMS.txt artifacts/files/
+          { echo '```'; cat artifacts/files/SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: files
+          path: /tmp/jsy-desktop/artifacts/files/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Make the kits
+        run: |
+          cd /tmp/jsy-desktop
+          python3 -B tests/kit.py artifacts/files artifacts/kit-win-x64
+          python3 -B tests/kit.py artifacts/files artifacts/kit-win-arm64 --arm64
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kit-win-x64
+          path: /tmp/jsy-desktop/artifacts/kit-win-x64/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kit-win-arm64
+          path: /tmp/jsy-desktop/artifacts/kit-win-arm64/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+  parts:
+    needs: kit
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [win-arm64, win-x64]
+        parts:
+          - live1
+          - live2
+          - live3
+          - live4
+          - live5
+          - live6
+          - live7
+          - live8
+          - live9
+          - live10
+          - widths1 widths2 widths3
+          - tour template
+          - otherscale scale
+          - terminal
+          - portable
+          - looks1 looks2
+          - looks3 looks4
+          - romanian1 romanian2 romanian3
+          - example1 example2 example3
+          - shots1 shots2 shots3 shots4
+          - shots5 shots6 shots7 shots8
+        # Pictures and scales of a Windows Server answer nothing that the Windows 11 beside it does not answer better.
+        exclude:
+          - { runtime: win-x64, parts: widths1 widths2 widths3 }
+          - { runtime: win-x64, parts: otherscale scale }
+          - { runtime: win-x64, parts: terminal }
+          - { runtime: win-x64, parts: looks1 looks2 }
+          - { runtime: win-x64, parts: looks3 looks4 }
+          - { runtime: win-x64, parts: romanian1 romanian2 romanian3 }
+          - { runtime: win-x64, parts: example1 example2 example3 }
+          - { runtime: win-x64, parts: shots1 shots2 shots3 shots4 }
+          - { runtime: win-x64, parts: shots5 shots6 shots7 shots8 }
+    name: ${{ matrix.parts }} (${{ matrix.runtime == 'win-arm64' && 'Windows 11, ARM64' || 'Windows Server, x64' }})
+    runs-on: ${{ matrix.runtime == 'win-arm64' && 'windows-11-arm' || 'windows-latest' }}
+    timeout-minutes: 30
+    env:
+      PARTS: ${{ matrix.parts }}
+    defaults:
+      run:
+        # The one that every Windows brings, as on other test computers.
+        shell: powershell
+    steps:
+      # Only the number of the .NET SDK, and what keeps the windows of GitHub's own Windows away.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            global.json
+            .github/quiet.ps1
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          check-latest: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kit-${{ matrix.runtime }}
+          path: download
+
+      - name: Unpack the kit
+        run: |
+          New-Item C:\kit -ItemType Directory | Out-Null
+          foreach ($zip in Get-ChildItem download -Filter *.zip) {
+            tar.exe -xf $zip.FullName -C C:\kit
+            if ($LASTEXITCODE) { throw "$($zip.Name) cannot be unpacked." }
+          }
+          $system = Get-CimInstance Win32_OperatingSystem
+          "$($system.Caption) $($system.Version), $($system.OSArchitecture), $env:NUMBER_OF_PROCESSORS processors, $([Math]::Round($system.TotalVisibleMemorySize / 1MB)) GB"
+
+      - name: Run ${{ matrix.parts }}
+        run: |
+          ./.github/quiet.ps1
+          # The part terminal looks at the computer before desktop.ps1 has changed it, and starts that script itself.
+          if ($env:PARTS -ne 'terminal') { C:\kit\desktop.ps1 }
+          if ($env:PARTS -eq 'portable') { powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\kit\ordinary.ps1 | Tee-Object C:\kit\parts.txt }
+          else { powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\kit\complete.ps1 ($env:PARTS -split ' ') | Tee-Object C:\kit\parts.txt }
+          $code = $LASTEXITCODE
+          Select-String -Path C:\kit\parts.txt -Pattern '^== ' | ForEach-Object { "- $($_.Line.Substring(3))" } | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          exit $code
+
+      - name: Keep what the parts said, and the pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: out ${{ matrix.runtime }} ${{ matrix.parts }}
+          path: C:\kit\out
+          retention-days: 14

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -9,7 +10,8 @@ namespace Jsy.Desktop;
 
 /// <summary>
 /// Words that go on in the next line. WPF parts a Windows path before a backslash, so "D:" would stand at the end of one line and "\Code" at the start of the next.
-/// Here a path is parted only after its slash. A text block of WPF decides about its lines alone, so the text itself says where: two signs without a width stand around each slash.
+/// Here a path is parted only after its slash. It also parts after every hyphen, and Romanian joins its short words with one, so "oprește-" would end a line and "l" begin the next. Such a word stays whole.
+/// A text block of WPF decides about its lines alone, so the text itself says where: two signs without a width stand around each slash.
 /// Whoever reads the words back, such as a screen reader, gets them without these signs, see <see cref="Reading.Said"/>.
 /// </summary>
 internal sealed class RunningText : TextBlock
@@ -30,7 +32,9 @@ internal sealed class RunningText : TextBlock
     /// <summary>The words with their places for a new line. For text that is built from runs or stands in a label.</summary>
     public static string Hold(string text)
     {
-        if (!text.Contains('\\') || text.Contains(MayPart)) return text;
+        if (text.Contains(MayPart)) return text;
+        if (text.Contains('-')) text = HoldShort(text);
+        if (!text.Contains('\\')) return text;
         var held = new StringBuilder(text.Length + 16);
         string[] words = text.Split(' ');
         for (int at = 0; at < words.Length; at++)
@@ -48,6 +52,13 @@ internal sealed class RunningText : TextBlock
         }
         return held.ToString();
     }
+
+    /// <summary>
+    /// "oprește-l", "într-un" or "e-mail": a hyphen between two letters, with at most two of them on one side. A longer pair and a name such as "wsl-manager" may part there.
+    /// </summary>
+    private static string HoldShort(string text) => Joined.Replace(text, "$0" + Together);
+
+    private static readonly Regex Joined = new(@"(?<=(?<!\p{L})\p{L}{1,2})-(?=\p{L})|(?<=\p{L})-(?=\p{L}{1,2}(?!\p{L}))");
 
     /// <summary>A link with these words. A screen reader gets them without the signs.</summary>
     public static Hyperlink Link(string words)
@@ -72,6 +83,30 @@ internal sealed class RunningText : TextBlock
     private sealed class Peer(RunningText owner) : TextBlockAutomationPeer(owner)
     {
         protected override string GetNameCore() => Plain(base.GetNameCore());
+    }
+}
+
+/// <summary>The words of a label, with the letter that reaches its input with Alt. Its lines begin as in <see cref="RunningText"/>, and a screen reader gets the words without the signs for them.</summary>
+internal sealed class LabelText : AccessText
+{
+    public LabelText(string label)
+    {
+        Label = label;
+        (TextWrapping, FontWeight, LineHeight, LineStackingStrategy) = (TextWrapping.Wrap, FontWeights.SemiBold, 24, LineStackingStrategy.BlockLineHeight);
+    }
+
+    /// <summary>The words with the underscore before that letter.</summary>
+    public string Label { set => Text = RunningText.Hold(value); }
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
+
+    /// <summary>WPF shows the text block inside as a text of its own, with the signs in its name. This takes its place.</summary>
+    private sealed class Peer(LabelText owner) : FrameworkElementAutomationPeer(owner)
+    {
+        protected override string GetNameCore() => Field.Plain(RunningText.Plain(((LabelText)Owner).Text));
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
+        protected override string GetClassNameCore() => nameof(TextBlock);
+        protected override List<AutomationPeer>? GetChildrenCore() => null;
     }
 }
 

@@ -15,7 +15,7 @@ internal static partial class LiveChecks
     /// <summary>WPF tells nobody which style of Windows a part took.</summary>
     private static readonly PropertyInfo ThemeStyle = typeof(FrameworkElement).GetProperty("ThemeStyle", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
-    private static string WordsFor(string[] arguments) => arguments.Contains(Three) ? """{"hello": {"en": "Hello", "ro": "Salut", "de": "Hallo"}}""" : arguments.Contains(Two) ? """{"hello": {"en": "Hello", "ro": "Salut"}}""" : arguments.Contains(One) ? """{"hello": {"en": "Hello"}}""" : "";
+    private static string WordsFor(string[] arguments) => arguments.Contains(TakesWords) ? """{"job.retry": {"en": "Once more", "ro": "Din nou", "de": "Noch einmal"}, "hello": {"en": "Hello", "ro": "Salut"}}""" : arguments.Contains(Three) ? """{"hello": {"en": "Hello", "ro": "Salut", "de": "Hallo"}}""" : arguments.Contains(Two) ? """{"hello": {"en": "Hello", "ro": "Salut"}}""" : arguments.Contains(One) ? """{"hello": {"en": "Hello"}}""" : "";
 
     private static bool IsLook(string? name) => name is not null && name.StartsWith("PresentationFramework.", StringComparison.Ordinal) && !name.EndsWith(".resources", StringComparison.Ordinal);
 

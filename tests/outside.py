@@ -19,9 +19,9 @@ KINDS = {
         'AppStart.cs': 'the text file with a fault, when the person presses its button',
         'Outside.cs': 'a folder or a page that the application opens'}),
     'writes into the registry': (r'\b(?:Create|Delete)SubKey\w*\(|DeleteValue\(|\bRegistry\.SetValue\(|\bRegistryValueKind\.', {
-        'OpenWith.cs': 'the entry in Open with, when the person turns it on or off',
-        'StartWithWindows.cs': 'the start with Windows, when the person turns it on or off',
-        'WindowsMessages.cs': 'the messages of Windows, when the person turns them on or off'}),
+        'OpenWith.cs': 'the entry in Open with, when the person turns it on or off, and its path after the folder was moved',
+        'StartWithWindows.cs': 'the start with Windows, when the person turns it on or off, and its path after the folder was moved',
+        'WindowsMessages.cs': 'the messages of Windows, when the person turns them on or off, and their path after the folder was moved'}),
     'writes or deletes a file': (r'\bFile\.(?:Write|Create|Move|Delete|Copy|Append|Replace|OpenWrite)|FileMode\.(?:Create|OpenOrCreate|Append)|\bDirectory\.(?:Create|Delete|Move)', {
         'AppData.cs': 'settings, log and lock in the folder of the application',
         'LogView.cs': 'the output, in the file that the person chose',
@@ -37,7 +37,7 @@ KINDS = {
         'AdministratorConnection.cs': 'the wish to stop, for a program that may have ended already',
         'AdministratorProgram.cs': 'watching for the end of the program that was started',
         'AppData.cs': 'the settings are written a moment later, and a notice says when that fails',
-        'AppStart.cs': 'getting ready for the first window, which meets the same trouble itself, and waiting for a second start',
+        'AppStart.cs': 'getting ready for the first window, which meets the same trouble itself, waiting for a second start, and the entries of Windows after the folder was moved, which writes its error into the log',
         'ContentPicker.cs': 'reading a folder, which shows its error in the list',
         'Field.cs': 'the check of a field, which shows its error below it',
         'Job.cs': 'the work of a job, which ends as failed',

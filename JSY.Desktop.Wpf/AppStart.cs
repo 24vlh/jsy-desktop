@@ -49,7 +49,7 @@ public sealed record AppOptions(string Name)
     /// <summary>A second start from the same folder hands its files to the first one and ends.</summary>
     public bool OnlyOne { get; init; } = true;
 
-    /// <summary>Another folder than Data beside the program, for example in a test.</summary>
+    /// <summary>Another folder than Data beside the program, for example in a test. What Windows keeps then stays as it is after the folder of the program was moved.</summary>
     public string? DataFolder { get; init; }
 
     /// <summary>
@@ -394,7 +394,17 @@ public sealed class AppStarted
             AppStart.Prepared();
             Data.Log("Started " + Facts);
             first?.Listen(wish => app.Dispatcher.BeginInvoke(() => ComeForward(wish)));
+            // With a folder of its own for the settings it can be a test or an example. That must not lead the entries of the real application to itself.
+            if (Options.DataFolder is null) _ = Task.Run(FollowFolder);
         }, Clocks.Late);
+    }
+
+    /// <summary>Beside the window, because the folder from before can lie on a computer that does not answer.</summary>
+    private void FollowFolder()
+    {
+        try { MovedFolder.Follow(this); }
+        // The settings still say where the entry leads.
+        catch (Exception error) { Data.Log(error, "What Windows keeps still leads to the folder from before"); }
     }
 
     private void Make()
@@ -508,6 +518,11 @@ public sealed class AppStarted
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Crash(e.ExceptionObject as Exception ?? new InvalidOperationException(e.ExceptionObject.ToString()));
         // The person sees this one already, in the panel or the page of the command.
         Command.Failed += error => Data.Log(error, "A command failed");
+        // The person reads only that something did not work. What it was about can be private, so the log says no more than the error.
+        Mistake.Made += (error, isLogged) =>
+        {
+            if (!isLogged) Data.Log(error, "A mistake in the application");
+        };
         Data.NoticeChanged += () => app.Dispatcher.BeginInvoke(Warn);
         app.SessionEnding += (_, _) =>
         {

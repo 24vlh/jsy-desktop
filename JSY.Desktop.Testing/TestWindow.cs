@@ -283,12 +283,38 @@ public sealed partial class TestWindow : IDisposable
         return names.Length == 1 ? names[0] : new OrCondition(names);
     }
 
-    /// <summary>What a screen reader finds under this name, or null. A label and its input share a name, so ask for the type there.</summary>
-    public Node? Find(string name, ControlType? type = null) => Client(() =>
+    /// <summary>
+    /// The first thing with this name. The button of a settings line says its line too, "Open, Licence", and "Open" finds it. UI Automation has the words on it as a text of their own, and here they stand for the button.
+    /// </summary>
+    private AutomationElement? Called(string name, ControlType? type = null)
     {
         var named = Named(name);
-        var element = root.FindFirst(TreeScope.Descendants, type is null ? named : new AndCondition(named, new PropertyCondition(AutomationElement.ControlTypeProperty, type)));
-        if (element is null) return null;
+        var first = root.FindFirst(TreeScope.Descendants, type is null ? named : new AndCondition(named, new PropertyCondition(AutomationElement.ControlTypeProperty, type)));
+        if (type is not null && type != ControlType.Button) return first;
+        if (first is null) return Longer(name).FirstOrDefault();
+        if (type is null && first.Current.ControlType == ControlType.Text && TreeWalker.ControlViewWalker.GetParent(first) is { } around && around.Current.ControlType == ControlType.Button && GoesOn(around.Current.Name, name)) return around;
+        return first;
+    }
+
+    private static bool GoesOn(string words, string name) => words.StartsWith(name + ", ", StringComparison.Ordinal);
+
+    /// <summary>The buttons whose name goes on after these words with what they belong to. All names come in one answer, because a panel can close meanwhile and take its buttons along.</summary>
+    private AutomationElement[] Longer(string name)
+    {
+        var names = new CacheRequest();
+        names.Add(AutomationElement.NameProperty);
+        using var _ = names.Activate();
+        return [.. root.FindAll(TreeScope.Descendants, new AndCondition(new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button), new PropertyCondition(AutomationElement.IsInvokePatternAvailableProperty, true)))
+            .Cast<AutomationElement>().Where(one => GoesOn(one.Cached.Name, name))];
+    }
+
+    /// <summary>
+    /// What a screen reader finds under this name, or null. A label and its input share a name, so ask for the type there.
+    /// The button of a settings line says its line too, "Open, Licence". "Open" finds the first of them when nothing is called just that.
+    /// </summary>
+    public Node? Find(string name, ControlType? type = null) => Client(() =>
+    {
+        if (Called(name, type) is not { } element) return null;
         var parts = new List<string>();
         for (var child = TreeWalker.ControlViewWalker.GetFirstChild(element); child != null; child = TreeWalker.ControlViewWalker.GetNextSibling(child))
             parts.Add(child.Current.Name);
@@ -296,7 +322,7 @@ public sealed partial class TestWindow : IDisposable
         return new Node(now.Name, now.ControlType.ProgrammaticName.Replace("ControlType.", ""), now.ItemStatus, now.IsEnabled, [.. parts]);
     });
 
-    /// <summary>Press the button with this name as a screen reader does.</summary>
+    /// <summary>Press the button with this name as a screen reader does. Where several of a kind stand on a page, a name goes on with what the button belongs to: "Open" finds "Open, Letters" when it is the only one.</summary>
     public void Invoke(string name)
     {
         Client(() => Pressed(name));
@@ -307,8 +333,13 @@ public sealed partial class TestWindow : IDisposable
     private bool Pressed(string name)
     {
         // A panel can have the same name as its button.
-        var element = root.FindFirst(TreeScope.Descendants, new AndCondition(Named(name), new PropertyCondition(AutomationElement.IsInvokePatternAvailableProperty, true)))
-            ?? throw new InvalidOperationException($"There is no button \"{name}\".");
+        var canPress = new PropertyCondition(AutomationElement.IsInvokePatternAvailableProperty, true);
+        var element = root.FindFirst(TreeScope.Descendants, new AndCondition(Named(name), canPress));
+        if (element is null)
+        {
+            var longer = Longer(name);
+            element = longer is [var only] ? only : throw new InvalidOperationException(longer.Length == 0 ? $"There is no button \"{name}\"." : $"There is more than one button \"{name}\": {string.Join("; ", longer.Select(one => one.Current.Name))}.");
+        }
         ((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
         return true;
     }
@@ -329,13 +360,13 @@ public sealed partial class TestWindow : IDisposable
         Render();
     }
 
-    /// <summary>Ask a UI Automation client about the element with this name.</summary>
+    /// <summary>Ask a UI Automation client about the element with this name. It finds the button of a settings line as <see cref="Find"/> does.</summary>
     public T Ask<T>(string name, Func<AutomationElement, T> read) => Client(() =>
     {
         // Right after a menu closed the client can still see the window without its parts.
         for (int tries = 0; ; tries++)
         {
-            if (root.FindFirst(TreeScope.Descendants, Named(name)) is { } element) return read(element);
+            if (Called(name) is { } element) return read(element);
             if (tries == 20) throw new InvalidOperationException($"Nothing has the name \"{name}\".");
             Thread.Sleep(50);
         }

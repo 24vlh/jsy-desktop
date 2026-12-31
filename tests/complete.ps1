@@ -1,8 +1,8 @@
 # The complete test of the finished files on a computer that is only there for tests. kit.py makes the folder that this script stands in.
 # Usage: complete.ps1 [PART...]. Without a part all of them run. Every part runs, also after a failure, and the number of failed ones is the exit code.
-# It needs the .NET 10 desktop runtime for x64 and a desktop where nobody touches the mouse. It changes the theme and the scale of Windows and puts both back.
+# It needs the .NET 10 desktop runtime for its processor and a desktop where nobody touches the mouse. It changes the theme and the scale of Windows and puts both back.
 # What the parts say and the pictures go into the folder out. Somebody has to look at the pictures too.
-# The part rights needs a setting of an administrator and the part question a person, so question runs only when it is named. RELEASING.md explains both.
+# The part rights needs a setting of an administrator, the part question a person and the part terminal the rights of an administrator, so the last two run only when they are named. RELEASING.md explains them.
 $kit = $PSScriptRoot
 $out = "$kit\out"
 $dotnet = if ($env:DOTNET_ROOT) { "$env:DOTNET_ROOT\dotnet.exe" } else { 'dotnet' }
@@ -27,21 +27,10 @@ $parts = [ordered]@{
     Check 'speed\Speed.dll' $gallery
     "Processor of the computer: $((Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average) percent"
   }
-  # Every screen of the Gallery at every width, in three programs side by side.
-  widths = {
-    $all = 1..3 | ForEach-Object {
-      Start-Process $dotnet -ArgumentList "`"$kit\pictures\Pictures.dll`"", "`"$out\widths-$_`"", "$_/3", 'en', 'widths' -RedirectStandardOutput "$out\widths-$_.txt" -RedirectStandardError "$out\widths-$_-errors.txt" -PassThru -NoNewWindow
-    }
-    # Without this the exit code is lost.
-    $all | ForEach-Object { $null = $_.Handle }
-    $all | Wait-Process -Timeout 285 -ErrorAction SilentlyContinue
-    foreach ($one in $all) {
-      if (-not $one.HasExited) { 'A share did not end in time.'; $one.Kill(); $script:failed++ }
-      elseif ($one.ExitCode) { $script:failed++ }
-    }
-    Get-Content "$out\widths-?.txt", "$out\widths-?-errors.txt"
-    "$((Select-String -Path "$out\widths-?.txt" -Pattern '^Rests').Count) screens rest at every width"
-  }
+  # Every screen of the Gallery at every width. One program after the other, because a screen that presses a row needs its window in front.
+  widths1 = { Check 'pictures\Pictures.dll' "$out\widths" '1/3' 'en' 'widths' }
+  widths2 = { Check 'pictures\Pictures.dll' "$out\widths" '2/3' 'en' 'widths' }
+  widths3 = { Check 'pictures\Pictures.dll' "$out\widths" '3/3' 'en' 'widths' }
   live1 = { Live '1/10' }
   live2 = { Live '2/10' }
   live3 = { Live '3/10' }
@@ -59,6 +48,46 @@ $parts = [ordered]@{
   template = {
     Check 'template\FolderGuard.Tests.dll'
     Check 'template\FolderGuard.Tests.dll' 'pictures' "$out\template"
+  }
+  # The script of the template that makes GitHub's computer ready. Nothing may open the terminal of wsl.exe there, because it takes the keyboard from a check. Needs the rights of an administrator.
+  terminal = {
+    $instead = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'
+    # What the real program says, or nothing when Windows starts another one in its place.
+    function Say {
+      $start = New-Object Diagnostics.ProcessStartInfo "$env:SystemRoot\System32\wsl.exe", '--help'
+      $start.UseShellExecute = $false; $start.CreateNoWindow = $true; $start.RedirectStandardInput = $true; $start.RedirectStandardOutput = $true
+      $wsl = [Diagnostics.Process]::Start($start)
+      $wsl.StandardInput.Close()
+      $said = $wsl.StandardOutput.ReadToEndAsync()
+      if (-not $wsl.WaitForExit(20000)) { $wsl.Kill() }
+      $said.Result.Trim().Length
+    }
+    if (Test-Path $instead) { 'Windows starts something else for wsl.exe already.'; $script:failed++; return }
+    $before = Say
+    "Before, wsl.exe says $before characters."
+    # A program that waits a minute, under the name of the terminal. The run itself can stand in one that is open before the script starts, so that one stays.
+    Copy-Item "$env:SystemRoot\System32\PING.EXE" "$out\WindowsTerminal.exe"
+    function Open { Start-Process "$out\WindowsTerminal.exe" '-n 120 127.0.0.1' -WindowStyle Hidden -PassThru }
+    $own = Open
+    try {
+      $env:GITHUB_ACTIONS = 'true'
+      & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$kit\desktop.ps1" 2>&1
+      $other = Open
+      if (-not $other.WaitForExit(20000)) { 'A terminal that opened later is still there.'; $script:failed++; $other.Kill() }
+      if ($own.HasExited) { 'The terminal that was open before is gone, and on GitHub it can carry the run.'; $script:failed++ }
+      # It ends such a program twice in a second. Without it the answer is that of Windows alone.
+      Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object CommandLine -Match 'Get-Process wsl, WindowsTerminal' | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+      $after = Say
+      "Afterwards it says $after characters."
+      if ($before -eq 0 -or $after -ne 0) { 'The script does not keep wsl.exe away.'; $script:failed++ }
+    }
+    finally {
+      if (-not $own.HasExited) { $own.Kill(); $own.WaitForExit() }
+      Remove-Item "$out\WindowsTerminal.exe"
+      Remove-Item Env:GITHUB_ACTIONS
+      if (Test-Path $instead) { Remove-Item $instead -Recurse }
+    }
+    if ((Say) -ne $before) { 'wsl.exe does not work as before.'; $script:failed++ }
   }
   # The folder of the Gallery as a person carries it along. OTHER_DRIVE names a folder on another drive.
   portable = {
@@ -104,7 +133,7 @@ $parts = [ordered]@{
   shots8 = { Check 'review-gallery\Pictures.exe' "$out\shots" '8/8' }
 }
 
-$wanted = if ($args) { $args } else { $parts.Keys -ne 'question' }
+$wanted = if ($args) { $args } else { $parts.Keys | Where-Object { $_ -notin 'question', 'terminal' } }
 foreach ($name in $wanted) {
   if (-not $parts.Contains($name)) { "There is no part $name. The parts: $($parts.Keys -join ', ')"; $script:failed++; continue }
   $time = [Diagnostics.Stopwatch]::StartNew()

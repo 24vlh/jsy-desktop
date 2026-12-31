@@ -13,7 +13,7 @@ namespace Jsy.Desktop;
 public static class Lang
 {
     private static readonly Dictionary<string, Dictionary<string, string[]>> Spoken = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly HashSet<string> Missing = [], Own = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> Missing = [], Library = [], Taken = [], Own = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Running work asks for words too, from its own thread.</summary>
     private static readonly Lock Gate = new();
     private static bool loaded;
@@ -57,6 +57,7 @@ public static class Lang
     /// <summary>
     /// Add words for a language, or replace words of the library. Several forms of one word are its plural forms,
     /// in the order of <see cref="Form"/>: "{0} file", "{0} files" in English, "{0} fișier", "{0} fișiere", "{0} de fișiere" in Romanian.
+    /// <see cref="Replaced"/> names the words of the library that gave way.
     /// </summary>
     public static void Add(string code, IEnumerable<KeyValuePair<string, string[]>> words)
     {
@@ -67,7 +68,7 @@ public static class Lang
             Load();
             Own.Add(code);
             var table = Table(code);
-            foreach (var (key, forms) in words) table[key] = forms.Length > 0 ? forms : throw new ArgumentException($"\"{key}\" has no words.", nameof(words));
+            foreach (var (key, forms) in words) table[Replacing(code, key)] = forms.Length > 0 ? forms : throw new ArgumentException($"\"{key}\" has no words.", nameof(words));
         }
     }
 
@@ -85,37 +86,57 @@ public static class Lang
     public static string Say(string key, params object[] values)
     {
         string words = Forms(key)[0];
-        return values.Length == 0 ? words : string.Format(Culture, words, values);
+        return values.Length == 0 ? words : Made(words, string.Format(Culture, words, values));
     }
 
     /// <summary>The words with the right plural form. {0} is the number, {1} and so on are the other values.</summary>
     public static string Count(string key, long number, params object[] values)
     {
         string[] forms = Forms(key);
-        return string.Format(Culture, forms[Math.Min(Form(number), forms.Length - 1)], [number, .. values]);
+        string words = forms[Math.Min(Form(number), forms.Length - 1)];
+        return Made(words, string.Format(Culture, words, [number, .. values]));
     }
 
     /// <summary>
     /// The words of the language in use from which this text was made, for example "More for {0}" for "More for projects". Null when it has none, or when they say too little: "{0} in {1}" fits half of all sentences.
+    /// With <see cref="Remember"/> it knows them. A text that was put together in another way is compared with all words, and then the number of a plural form has to be a number: "Connect a disk" is not "{0} disk".
     /// </summary>
     internal static string? SourceOf(string said)
     {
         lock (Gate)
         {
             Load();
-            string[] all = [.. Table(Current).Values.SelectMany(forms => forms)];
-            if (all.Contains(said)) return null;
-            return all.Where(words => words.Contains('{') && Fits(words, said)).MaxBy(words => Gap.Replace(words, "").Length);
+            var all = Table(Current).Values.SelectMany(forms => forms.Select(words => (Words: words, IsCount: forms.Length > 1))).ToArray();
+            if (all.Any(one => one.Words == said)) return null;
+            if (made?.GetValueOrDefault(said) is { } known) return known;
+            return all.Where(one => one.Words.Contains('{') && Fits(one.Words, said, one.IsCount)).Select(one => one.Words).MaxBy(words => Gap.Replace(words, "").Length);
         }
     }
 
-    private static readonly Regex Gap = new(@"\{\d+[^}]*\}");
+    private static Dictionary<string, string>? made;
+
+    /// <summary>From now on each text that is made with a name or a number keeps its words for <see cref="SourceOf"/>. Only for a program that takes pictures or tests, because it forgets nothing.</summary>
+    internal static void Remember()
+    {
+        lock (Gate) made ??= new(StringComparer.Ordinal);
+    }
+
+    private static string Made(string words, string said)
+    {
+        if (made is null || said == words) return said;
+        lock (Gate) made[said] = words;
+        return said;
+    }
+
+    private static readonly Regex Gap = new(@"\{(\d+)[^}]*\}");
 
     /// <summary>The words stand at the beginning or at the end, and at least one of them is a real one.</summary>
-    private static bool Fits(string words, string said)
+    private static bool Fits(string words, string said, bool isCount)
     {
         string[] parts = Gap.Split(words);
-        return (Letters(parts[0]) > 2 || Letters(parts[^1]) > 2) && Regex.IsMatch(said, "^" + string.Join("(.+)", parts.Select(Regex.Escape)) + "$", RegexOptions.Singleline);
+        // Between the parts stand the numbers of the places. The first place of a plural form is its number.
+        string pattern = string.Concat(parts.Select((part, at) => at % 2 == 0 ? Regex.Escape(part) : isCount && part == "0" ? @"[\d.,\s]+" : "(.+)"));
+        return (Letters(parts[0]) > 2 || Letters(parts[^1]) > 2) && Regex.IsMatch(said, "^" + pattern + "$", RegexOptions.Singleline);
         static int Letters(string part) => part.Count(char.IsLetter);
     }
 
@@ -196,6 +217,21 @@ public static class Lang
         return alone ? Beginning(words) : words;
     }
 
+    /// <summary>
+    /// Words of the library whose place the application took, for example "en: answer.close". That is right when it means to say them in another way, and an accident when its own key only has the same name.
+    /// A test of the application can expect none, or exactly the ones that it means.
+    /// </summary>
+    public static IReadOnlyList<string> Replaced { get { lock (Gate) return [.. Taken.Order(StringComparer.Ordinal)]; } }
+
+    private static string Replacing(string code, string key)
+    {
+        // In a language that the library does not speak nothing gives way.
+        if (Library.Contains(Of(code, key))) Taken.Add(Of(code, key));
+        return key;
+    }
+
+    private static string Of(string code, string key) => $"{code.ToLowerInvariant()}: {key}";
+
     private static string Beginning(string words) => char.ToUpper(words[0], Culture) + words[1..];
 
     private static string[] Forms(string key)
@@ -228,6 +264,7 @@ public static class Lang
             AdministratorFault.Silent => "silent", AdministratorFault.Ended => "ended", _ => "lost"
         }}", program);
         foreach (string name in typeof(Lang).Assembly.GetManifestResourceNames().Where(name => name.StartsWith("Words.", StringComparison.Ordinal))) Read(Theme.Read(name));
+        Library.UnionWith(Spoken.SelectMany(language => language.Value.Keys.Select(key => Of(language.Key, key))));
     }
 
     /// <param name="languages">Gets the languages of these words.</param>
@@ -238,7 +275,7 @@ public static class Lang
             foreach (var language in word.Value.EnumerateObject())
             {
                 languages?.Add(language.Name);
-                Table(language.Name)[word.Name] = language.Value.ValueKind == JsonValueKind.Array
+                Table(language.Name)[languages is null ? word.Name : Replacing(language.Name, word.Name)] = language.Value.ValueKind == JsonValueKind.Array
                     ? [.. language.Value.EnumerateArray().Select(form => form.GetString()!)] : [language.Value.GetString()!];
             }
     }

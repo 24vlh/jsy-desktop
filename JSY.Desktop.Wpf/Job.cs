@@ -141,6 +141,7 @@ public sealed class Job : IWorkReport
     /// <summary>
     /// How an error of a job, a <see cref="Command"/> or a <see cref="Refresher"/> becomes a sentence for the person. Give null for an error that you don't know: a few usual ones have words, the rest show their own message.
     /// The message itself is always in the log.
+    /// An error that only the code can have made, for example a control that the work read in its own thread, comes into the log of the application too, and a check with <c>JSY.Desktop.Testing</c> fails with it.
     /// </summary>
     public static Func<Exception, string?>? Explain { get; set; }
 
@@ -351,6 +352,7 @@ public sealed class Job : IWorkReport
         catch (OperationCanceledException) { }
         catch (Exception error)
         {
+            Mistake.Look(error);
             lock (gate)
                 if (!Active) Fail(error);
         }
@@ -461,7 +463,7 @@ public sealed class Job : IWorkReport
     {
         Exception? error = null;
         try { await work(this, token).ConfigureAwait(false); }
-        catch (Exception caught) { error = caught; }
+        catch (Exception caught) { Mistake.Look(error = caught); }
         lock (gate)
         {
             if (error is not null && !((token.IsCancellationRequested || endsHere) && WasStopped(error))) Fail(error);
@@ -667,6 +669,7 @@ public sealed class JobStep
         try { await work().ConfigureAwait(false); }
         catch (Exception error) when (error is not OperationCanceledException)
         {
+            Mistake.Look(error);
             job.Step(() => Finish(StepState.Failed, "", error));
             throw;
         }

@@ -86,9 +86,8 @@ public sealed class PathField : Grid
         ArgumentException.ThrowIfNullOrWhiteSpace(browseText);
         ArgumentNullException.ThrowIfNull(editor);
         Editor = editor;
-        string name = label.Replace("__", "\n").Replace("_", "").Replace('\n', '_');
-        var words = new AccessText { Text = RunningText.Hold(label), TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, LineHeight = 24, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
-        var title = new Label { Content = words, Target = editor, Padding = new Thickness(0) };
+        string name = Field.Plain(label);
+        var title = new Label { Content = new LabelText(label), Target = editor, Padding = new Thickness(0) };
         if (AutomationProperties.GetName(editor).Length == 0) AutomationProperties.SetName(editor, name);
         editor.Margin = new Thickness(0, 4, 0, 0);
         Margin = new Thickness(0, 0, 0, 14);

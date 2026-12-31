@@ -247,6 +247,7 @@ public sealed class ContentPicker : Grid
             catch (Exception error)
             {
                 if (now.IsCancellationRequested) return;
+                Mistake.Look(error);
                 wrong = error is UnauthorizedAccessException ? (Lang.Say("content.noAccess"), "") : (Job.InWords(error), error.ToString());
             }
             pause.Stop();

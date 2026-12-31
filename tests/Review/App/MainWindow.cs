@@ -97,9 +97,11 @@ public sealed class MainWindow : AppShell
     {
         var failed = guard.Folders.FirstOrDefault(folder => folder.State == CopyState.Failed);
         var stopped = round.Where(job => job.State == JobState.Stopped).ToArray();
-        if (Jobs.Active.Count > 0)
+        // Work ends in its own thread, so the list is read once. A second look can find it empty.
+        var active = Jobs.Active;
+        if (active.Count > 0)
         {
-            var now = Jobs.Active.FirstOrDefault(job => job.State == JobState.Running) ?? Jobs.Active[0];
+            var now = active.FirstOrDefault(job => job.State == JobState.Running) ?? active[0];
             bool isFirst = guard.Folders.Any(folder => folder.Last is null);
             string what = round.Length == 1 ? Lang.Say("Saving {0}", now.Title) : isFirst ? Lang.Say("Saving your folders for the first time") : Lang.Say("Saving your folders");
             // A second folder can join while the first one is copied. Then the heading is another one.

@@ -11,7 +11,7 @@ public sealed class MainWindow : AppShell
 {
     private readonly AppStarted app;
     private readonly List<Item> items;
-    private readonly RecordList<Item> list = new(Lang.Say("items"), item => item.Id, item => item.Name);
+    private readonly RecordList<Item> list = new(Lang.Say("items.title"), item => item.Id, item => item.Name);
     private readonly SearchField search = new(Lang.Say("items.search"));
     private readonly Fact note = new(Lang.Say("item.note"));
     private readonly SidePanel details = new();
@@ -44,7 +44,7 @@ public sealed class MainWindow : AppShell
         details.SetCommands(new Command(Lang.Say("item.check"), () => Check(shown!)));
 
         add = new Command(Lang.Say("item.add"), () => { Open(adding ??= NewItem()); }, "add", "Ctrl+N");
-        var page = AddPage(Lang.Say("items"), () => new ListPage(list) { Tools = new Ends(search, add.Button(Look.Main)) });
+        var page = AddPage(Lang.Say("items.title"), () => new ListPage(list) { Tools = new Ends(search, add.Button(Look.Main)) });
         page.HelpSubject = "start";
         page.Commands.Add(add);
         search.TextChanged += (_, _) => Refresh();

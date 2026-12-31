@@ -91,7 +91,9 @@ internal static partial class LiveChecks
             ("Every row has its next step", StepsInRows), ("A step stays with its record", StepsStayWithTheirRecord), ("A step without room is in the menu", StepsInANarrowList), ("A row can explain itself", RowsExplain),
             ("Settings and Help stand in the header", HeadOfEveryApplication), ("Parts come and go", PartsThatComeAndGo),
             ("A line does what its command does", LinesThatDoSomething), ("Something outside opens", OpensOutside), ("A terminal gets the line as it is", TerminalReadsItsLine), ("An application starts with Windows", StartsTogetherWithWindows), ("Enter and focus in fields", KeysInFields),
-            ("A command says what happened", CommandsSayWhatHappened), ("An explanation changes and goes", ExplanationsChange), ("No library loads from beside", NoLibraryFromBeside)
+            ("A command says what happened", CommandsSayWhatHappened), ("An explanation changes and goes", ExplanationsChange), ("No library loads from beside", NoLibraryFromBeside),
+            ("A line of a menu that is off refuses a test", OffInAMenu), ("A mistake in the work fails a check", MistakesInTheWork), ("A mistake in the work is in the log", MistakesInTheLog), ("Words of the library that gave way are named", WordsThatGaveWay),
+            ("What is pressed has the words it was made from", WordsOfWhatIsPressed), ("A button in the settings says where it belongs", ButtonsInSettings), ("A short word stays with its hyphen", ShortWordsStayTogether), ("What Windows keeps follows the folder", EntriesFollowTheFolder)
         ];
         // This one changes the Windows setting of the person who runs it, so it has to be asked for.
         if (arguments.Contains("--explorer")) checks = [.. checks, ("A file comes out of a ZIP folder", OutOfAZip), ("The sign comes before the taskbar", SignBeforeTheTaskbar), ("A press on a message opens the closed application", PressedAfterItClosed)];

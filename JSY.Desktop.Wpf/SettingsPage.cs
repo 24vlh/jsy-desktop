@@ -302,6 +302,7 @@ public sealed class SettingLine : Border
         line = new PanelLine(glyph, title, detail, control) { Padding = default };
         control.VerticalAlignment = VerticalAlignment.Center;
         control.Margin = default;
+        foreach (var button in (control is Cluster several ? several.Children : (System.Collections.IEnumerable)new[] { control }).OfType<Button>()) Accessibility.BelongsTo(button, title);
         if (AutomationProperties.GetName(control).Length == 0 && control is not Button) AutomationProperties.SetName(control, title);
         Child = new StackPanel { Children = { line, new Slot(Glyph.Length > 0 ? 30 : 0, 0, 0, 0) { Child = note } } };
         Padding = new Thickness(14, 10, 12, 10);

@@ -3,6 +3,8 @@
 # On GitHub's ARM64 computer the page "Microsoft account" of the setup of Windows lies over the whole screen, always in front. Windows leaves
 # such a page out of the list of windows and it can't be put down, so the program that shows it is ended. Then Windows opens Start, which Escape closes.
 # Its screen has 1024 by 768 pixels. The checks need 1920 by 1080, which it can show too.
+# That computer also asks every 90 seconds, in a terminal, whether it may update WSL. The terminal has the keyboard until somebody closes it, and a check that
+# asks where the keyboard is fails then. So on GitHub nothing that starts wsl.exe gets it. Windows starts a program there that has no window and ends at once.
 # Only for a computer that is there for tests.
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
@@ -87,6 +89,13 @@ public static class Desktop
     }
 }
 '@
+if ($env:GITHUB_ACTIONS) {
+  # On the Windows Server of GitHub the program that carries this run stands in a terminal of its own. Whoever ends that ends the computer.
+  $open = @(Get-Process WindowsTerminal -ErrorAction Ignore).Id
+  $instead = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'
+  $null = New-Item $instead -Force
+  Set-ItemProperty $instead Debugger "$env:SystemRoot\System32\systray.exe"
+}
 "The screen has $([Desktop]::Screen()) pixels."
 if ($env:GITHUB_ACTIONS -and [Desktop]::Resize(1920, 1080)) { Start-Sleep -Seconds 2; "Now it has $([Desktop]::Screen())." }
 $before = [Desktop]::Windows($true)
@@ -104,9 +113,9 @@ for ($i = 0; $i -lt 30 -and $free -lt 3; $i++) {
   }
   Start-Sleep -Seconds 1
 }
-# That computer also asks again and again, in a terminal, whether it may update WSL. No check uses either.
+# What asked already ends too, and so does a terminal that something else opens from now on. One that was open before is only put down.
 if ($env:GITHUB_ACTIONS) {
-  $watch = 'while ($true) { Get-Process wsl, WindowsTerminal -ErrorAction Ignore | Stop-Process -Force -ErrorAction Ignore; Start-Sleep -Milliseconds 500 }'
-  Start-Process pwsh -ArgumentList '-NoProfile', '-Command', "`"$watch`"" -WindowStyle Hidden
+  $watch = "while (`$true) { Get-Process wsl, WindowsTerminal -ErrorAction Ignore | Where-Object Id -NotIn @($($open -join ', ')) | Stop-Process -Force -ErrorAction Ignore; Start-Sleep -Milliseconds 500 }"
+  Start-Process (Get-Process -Id $PID).Path -ArgumentList '-NoProfile', '-Command', "`"$watch`"" -WindowStyle Hidden
 }
-$free -ge 3 ? 'The desktop is free.' : "The desktop is not free. In front: $([Desktop]::InTheMiddle().ProcessName)"
+if ($free -ge 3) { 'The desktop is free.' } else { "The desktop is not free. In front: $([Desktop]::InTheMiddle().ProcessName)" }

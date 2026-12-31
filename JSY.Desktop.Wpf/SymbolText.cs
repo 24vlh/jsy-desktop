@@ -114,6 +114,7 @@ public sealed class SymbolText : DockPanel
     {
         if (Parent is not ButtonBase button) return;
         Accessibility.Name(button, ref name, Text);
+        Accessibility.NameAgain(button);
         object now = button.ReadLocalValue(ToolTipProperty);
         // WPF cannot put a bound hint back, so that one stays.
         if (now is Expression) return;
