@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-rc.4
+
+Not published yet.
+
+**What is corrected**
+
+- What was just shown, such as the result of a job, stays in view when something above it grows, for example because a second warning comes. Before, its lower edge could be cut. It ends when the person scrolls.
+
 ## 1.0.0-rc.3
 
 30 December 2026. The third release candidate. It corrects what two applications met on the second one. Everything in 1.0.0-rc.2 is still there under the same name.

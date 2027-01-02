@@ -212,7 +212,7 @@ internal static class Accessibility
 
     private static readonly DependencyProperty KeptProperty = DependencyProperty.RegisterAttached("Kept", typeof(FrameworkElement), typeof(Accessibility));
 
-    /// <summary>What was just shown stays in view when the room gets smaller, for example because the buttons of a panel come after its result. It ends when the person scrolls.</summary>
+    /// <summary>What was just shown stays in view when the room gets smaller, for example because the buttons of a panel come after its result, and when something above it grows, for example because a second warning comes. It ends when the person scrolls.</summary>
     public static void Keep(FrameworkElement part)
     {
         foreach (var (view, _) in Around(part))
@@ -227,9 +227,11 @@ internal static class Accessibility
     {
         var view = (ScrollViewer)sender;
         if (e.OriginalSource != view) return;
-        if (e.ViewportHeightChange < 0 && view.GetValue(KeptProperty) is FrameworkElement { IsVisible: true } part)
+        // What grows while the view also moved can be a list that measures its rows as the person scrolls. That is theirs.
+        bool grows = e.ExtentHeightChange > 0 && e.VerticalChange == 0;
+        if ((e.ViewportHeightChange < 0 || grows) && view.GetValue(KeptProperty) is FrameworkElement { IsVisible: true } part)
         {
-            // Not in the middle of the layout that made it smaller.
+            // Not in the middle of the layout that changed it.
             view.Dispatcher.BeginInvoke(() => Show(part), DispatcherPriority.Loaded);
             return;
         }

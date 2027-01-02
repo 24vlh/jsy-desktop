@@ -225,13 +225,26 @@ internal static partial class LiveChecks
             Check(few[0].ActualHeight > 0 && few[1].ActualHeight > few[0].ActualHeight + 8, $"A field for one line is {few[0].ActualHeight:0} high and one for two lines {few[1].ActualHeight:0}.");
 
         var answer = new TextBlock { Text = "The answer", Height = 300 };
-        var page = new ScrollViewer { Content = new Stack(new Border { Height = 900 }, answer) };
+        var above = new Border { Height = 900 };
+        var page = new ScrollViewer { Content = new Stack(above, answer, new Border { Height = 900 }) };
         using var third = new Fixture(page);
         third.Before.Focus();
         Jsy.Desktop.Fields.BringIntoView(answer);
         third.Until(() => page.VerticalOffset > 0, "The answer stays out of view.");
         third.Wait(TimeSpan.FromMilliseconds(400));
         Check(Top(answer, page) >= 0 && Bottom(answer, page) <= page.ViewportHeight + 1 && third.Before.IsKeyboardFocused, "The whole answer should show, and the keyboard should stay.");
+
+        // A second warning comes above it.
+        above.Height += 96;
+        third.Wait(TimeSpan.FromMilliseconds(400));
+        Check(Top(answer, page) >= 0 && Bottom(answer, page) <= page.ViewportHeight + 1, $"Something above the answer grew, and it stands from {Top(answer, page):0} to {Bottom(answer, page):0} of {page.ViewportHeight:0}.");
+
+        // The person went elsewhere. Nothing brings them back.
+        page.ScrollToTop();
+        third.Render();
+        above.Height += 96;
+        third.Wait(TimeSpan.FromMilliseconds(400));
+        Equal(0d, page.VerticalOffset, "The person scrolled away, so what grows should not move the page.");
     }
 
     private static void CommandsSayWhatHappened()
