@@ -2,7 +2,7 @@
 
 ## 1.0.0-rc.4
 
-Not published yet.
+2 January 2027. The fourth release candidate. It holds one correction that an application needs. Everything in 1.0.0-rc.3 is still there under the same name.
 
 **What is corrected**
 
