@@ -13,7 +13,7 @@
   "No answer": { "en": "No answer", "ro": "Fără răspuns" },
   "Computer": { "en": "Computer", "ro": "Calculator" },
   "Ask now": { "en": "Ask now", "ro": "Întreabă acum" },
-  "Open the shared folder": { "en": "Open the shared folder", "ro": "Deschide folderul partajat" },
+  "Open the shared folder": { "en": "Open the shared folder", "ro": "Deschide dosarul partajat" },
   "The computer does not answer.": { "en": "The computer does not answer.", "ro": "Calculatorul nu răspunde." },
   "Restart": { "en": "Restart", "ro": "Repornește" },
   "No computer fits": { "en": "No computer fits", "ro": "Niciun calculator nu se potrivește" },
@@ -32,9 +32,9 @@
   "Open a disk…": { "en": "Open a disk…", "ro": "Deschide un disc…" },
   "One or several files that exist.": { "en": "One or several files that exist.", "ro": "Unul sau mai multe fișiere existente." },
   "Create a disk…": { "en": "Create a disk…", "ro": "Creează un disc…" },
-  "An empty one, in a folder of your choice.": { "en": "An empty one, in a folder of your choice.", "ro": "Unul gol, într-un folder ales de tine." },
+  "An empty one, in a folder of your choice.": { "en": "An empty one, in a folder of your choice.", "ro": "Unul gol, într-un dosar ales de tine." },
   "Find disks…": { "en": "Find disks…", "ro": "Caută discuri…" },
-  "In a folder and everything below it.": { "en": "In a folder and everything below it.", "ro": "Într-un folder și în tot ce conține." },
+  "In a folder and everything below it.": { "en": "In a folder and everything below it.", "ro": "Într-un dosar și în tot ce conține." },
   "Restore a backup…": { "en": "Restore a backup…", "ro": "Restaurează o copie de siguranță…" },
   "As a new disk. The old one stays.": { "en": "As a new disk. The old one stays.", "ro": "Ca disc nou. Cel vechi rămâne." },
   "At a glance": { "en": "At a glance", "ro": "Pe scurt" },
@@ -47,5 +47,5 @@
   "Save a copy…": { "en": "Save a copy…", "ro": "Salvează o copie…" },
   "Save as a ZIP file…": { "en": "Save as a ZIP file…", "ro": "Salvează ca fișier ZIP…" },
   "Send it…": { "en": "Send it…", "ro": "Trimite…" },
-  "Open the folder": { "en": "Open the folder", "ro": "Deschide folderul" }
+  "Open the folder": { "en": "Open the folder", "ro": "Deschide dosarul" }
 }

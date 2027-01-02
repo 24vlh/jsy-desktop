@@ -123,14 +123,18 @@ $parts = [ordered]@{
   example1 = { Check 'review-app\FolderGuard.Tests.exe' "$out\example" '1/3' }
   example2 = { Check 'review-app\FolderGuard.Tests.exe' "$out\example" '2/3' }
   example3 = { Check 'review-app\FolderGuard.Tests.exe' "$out\example" '3/3' }
-  shots1 = { Check 'review-gallery\Pictures.exe' "$out\shots" '1/8' }
-  shots2 = { Check 'review-gallery\Pictures.exe' "$out\shots" '2/8' }
-  shots3 = { Check 'review-gallery\Pictures.exe' "$out\shots" '3/8' }
-  shots4 = { Check 'review-gallery\Pictures.exe' "$out\shots" '4/8' }
-  shots5 = { Check 'review-gallery\Pictures.exe' "$out\shots" '5/8' }
-  shots6 = { Check 'review-gallery\Pictures.exe' "$out\shots" '6/8' }
-  shots7 = { Check 'review-gallery\Pictures.exe' "$out\shots" '7/8' }
-  shots8 = { Check 'review-gallery\Pictures.exe' "$out\shots" '8/8' }
+  shots1 = { Check 'review-gallery\Pictures.exe' "$out\shots" '1/12' }
+  shots2 = { Check 'review-gallery\Pictures.exe' "$out\shots" '2/12' }
+  shots3 = { Check 'review-gallery\Pictures.exe' "$out\shots" '3/12' }
+  shots4 = { Check 'review-gallery\Pictures.exe' "$out\shots" '4/12' }
+  shots5 = { Check 'review-gallery\Pictures.exe' "$out\shots" '5/12' }
+  shots6 = { Check 'review-gallery\Pictures.exe' "$out\shots" '6/12' }
+  shots7 = { Check 'review-gallery\Pictures.exe' "$out\shots" '7/12' }
+  shots8 = { Check 'review-gallery\Pictures.exe' "$out\shots" '8/12' }
+  shots9 = { Check 'review-gallery\Pictures.exe' "$out\shots" '9/12' }
+  shots10 = { Check 'review-gallery\Pictures.exe' "$out\shots" '10/12' }
+  shots11 = { Check 'review-gallery\Pictures.exe' "$out\shots" '11/12' }
+  shots12 = { Check 'review-gallery\Pictures.exe' "$out\shots" '12/12' }
 }
 
 $wanted = if ($args) { $args } else { $parts.Keys | Where-Object { $_ -notin 'question', 'terminal' } }

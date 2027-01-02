@@ -13,9 +13,11 @@ namespace Jsy.Desktop;
 public static class Lang
 {
     private static readonly Dictionary<string, Dictionary<string, string[]>> Spoken = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly HashSet<string> Missing = [], Library = [], Taken = [], Own = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> Missing = [], Taken = [], Own = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Running work asks for words too, from its own thread.</summary>
     private static readonly Lock Gate = new();
+    /// <summary>The keys that the library brings, for each of its languages.</summary>
+    private static readonly Dictionary<string, HashSet<string>> Library = new(StringComparer.OrdinalIgnoreCase);
     private static bool loaded;
 
     /// <summary>The languages that the library itself speaks.</summary>
@@ -180,16 +182,25 @@ public static class Lang
     /// <summary>The one way to write a day of this year.</summary>
     private static readonly string DayAndMonth = $"d'{Together}'MMM";
 
+    /// <summary>
+    /// The time that <see cref="When"/>, <see cref="FromNow"/>, the date fields and the lines of a log take for now, in local time. Null, the usual, is the clock of the PC.
+    /// Set it for sample data and pictures, so that they are the same from day to day. Time then stands still for them. Leave it alone in an application that people use. <see cref="Validity.Today"/> does the same for what ends.
+    /// </summary>
+    public static DateTime? Clock { get; set; }
+
+    /// <summary>Now, as <see cref="Clock"/> says it. Sample data takes its times from here.</summary>
+    public static DateTime Now => Clock ?? DateTime.Now;
+
     /// <summary>"today at 21:04", "yesterday at 09:30", "22 Dec, 09:30" in this year and "22 Dec 2025, 09:30" in another one.</summary>
     /// <param name="alone">It stands by itself or begins a line, so it is "Today at 21:04".</param>
     public static string When(DateTime time, bool alone = false)
     {
         string clock = time.ToString("HH:mm", CultureInfo.InvariantCulture);
-        string words = (DateTime.Today - time.Date).Days switch
+        string words = (Now.Date - time.Date).Days switch
         {
             0 => Say("time.today", clock),
             1 => Say("time.yesterday", clock),
-            _ => $"{(time.Year == DateTime.Today.Year ? time.ToString(DayAndMonth, Culture) : Date(time))}, {clock}"
+            _ => $"{(time.Year == Now.Year ? time.ToString(DayAndMonth, Culture) : Date(time))}, {clock}"
         };
         return alone ? Beginning(words) : words;
     }
@@ -212,7 +223,7 @@ public static class Lang
     /// <param name="alone">It stands by itself or begins a line, so it is "In 12 days".</param>
     public static string FromNow(DateTime time, bool alone = false)
     {
-        var left = time - DateTime.Now;
+        var left = time - Now;
         string words = Say(left >= TimeSpan.Zero ? "time.in" : "time.ago", Duration(left));
         return alone ? Beginning(words) : words;
     }
@@ -226,7 +237,7 @@ public static class Lang
     private static string Replacing(string code, string key)
     {
         // In a language that the library does not speak nothing gives way.
-        if (Library.Contains(Of(code, key))) Taken.Add(Of(code, key));
+        if (Library.TryGetValue(code, out var keys) && keys.Contains(key)) Taken.Add(Of(code, key));
         return key;
     }
 
@@ -264,7 +275,7 @@ public static class Lang
             AdministratorFault.Silent => "silent", AdministratorFault.Ended => "ended", _ => "lost"
         }}", program);
         foreach (string name in typeof(Lang).Assembly.GetManifestResourceNames().Where(name => name.StartsWith("Words.", StringComparison.Ordinal))) Read(Theme.Read(name));
-        Library.UnionWith(Spoken.SelectMany(language => language.Value.Keys.Select(key => Of(language.Key, key))));
+        foreach (var language in Spoken) Library.Add(language.Key, [.. language.Value.Keys]);
     }
 
     /// <param name="languages">Gets the languages of these words.</param>

@@ -56,8 +56,8 @@ public sealed class PlansPage
                 Words.Section(Lang.Say("History")),
                 new Timeline(
                     new TimelinePoint(State.Normal, Lang.Say("Next backup"), Lang.Say("Tomorrow at 09:00"), Lang.Say("Into the folder Backups")) { IsAhead = true },
-                    new TimelinePoint(State.Active, Lang.Say("Backup saved"), Lang.When(DateTime.Today.Add(new(9, 2, 0)), alone: true), Lang.Say("{0}, compared", Lang.Size(41.8 * (1 << 30))), ShowLink(Lang.Say("Open"))),
-                    new TimelinePoint(State.Caution, Lang.Say("Backup skipped"), Lang.When(DateTime.Today.AddHours(-15), alone: true), Lang.Say("The drive was not connected")),
+                    new TimelinePoint(State.Active, Lang.Say("Backup saved"), Lang.When(Lang.Now.Date.Add(new(9, 2, 0)), alone: true), Lang.Say("{0}, compared", Lang.Size(41.8 * (1 << 30))), ShowLink(Lang.Say("Open"))),
+                    new TimelinePoint(State.Caution, Lang.Say("Backup skipped"), Lang.When(Lang.Now.Date.AddHours(-15), alone: true), Lang.Say("The drive was not connected")),
                     new TimelinePoint(State.Active, Lang.Say("Disk connected"), Lang.Say("2 Dec"), Lang.Say("By Ubuntu 24.04")) { Glyph = "connection" },
                     new TimelinePoint(State.Normal, Lang.Say("Plan created"), Lang.Say("1 Dec"))),
                 Words.Section(Lang.Say("In use by")),

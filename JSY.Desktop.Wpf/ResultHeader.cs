@@ -93,7 +93,7 @@ public sealed class ResultHeader : Border
     }
 
     /// <summary>A check began. The answer before it stays, muted.</summary>
-    /// <param name="doing">What is happening, for example "Reading 3 files". Empty says "Checking".</param>
+    /// <param name="doing">What is happening, for example "Reading 3 files". Empty says "Checking", or that it checks again when there was an answer.</param>
     public void Run(string doing = "")
     {
         this.doing = doing ?? "";
@@ -194,13 +194,15 @@ public sealed class ResultHeader : Border
             _ => ("info", "help")
         };
         string state = Lang.Say("answer." + answer.ToString().ToLowerInvariant());
-        string work = !running ? "" : doing.Length > 0 ? doing : written.Length > 0 ? Lang.Say("answer.again") : state;
+        string work = !running ? "" : doing.Length > 0 ? doing : old ? Lang.Say("answer.again") : state;
         sign.Glyph = glyph;
         sign.SetResourceReference(Control.ForegroundProperty, key);
         (sign.Visibility, ring.Visibility) = running ? (Visibility.Hidden, Visibility.Visible) : (Visibility.Visible, Visibility.Collapsed);
         // Without an earlier answer the sentence says what happens. With one, the small line does.
-        sentence.Text = running && (written.Length == 0 || small) ? work : written;
-        string line = running && written.Length > 0 && !small ? work : noted;
+        // The words of work that has no answer before it stand in the sentence already.
+        bool says = running && (doing.Length > 0 || old);
+        sentence.Text = running && (written.Length == 0 || small && says) ? work : written;
+        string line = says && written.Length > 0 && !small ? work : noted;
         // Muted is only an answer from before the check. What the application says about its work now is as clear as everything else.
         foreach (var part in (TextBlock[])[sentence, why]) part.SetResourceReference(TextBlock.ForegroundProperty, running && old ? "text-muted" : "text");
         foreach (var fact in facts) fact.IsMuted = running && old;

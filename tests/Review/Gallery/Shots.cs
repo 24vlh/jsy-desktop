@@ -11,12 +11,16 @@ internal static class Shots
     /// <summary>The menu of the third row.</summary>
     private const string Menu = "More for {0}";
 
+    /// <summary>The screens that a reviewer also sees with large text, in English and in light: enough to judge the room.</summary>
+    private static readonly HashSet<string> WithLargeText = ["Lists", "Question", "QuestionPassword", "Settings", "Help", "HelpSubject", "Locked", "OneTask", "Folder", "AddFolder", "ListMenu", "ListHidden", "ListAsk", "Ask", "Details", "Disks", "Plans", "PlansEnd", "Open", "Guide", "Facts", "FactsEnd", "Devices", "DevicesEnd", "PlanBackup", "Certificate", "PaperCode", "PaperEntry", "Choosing", "Paths", "Backup", "Buttons", "Fields", "LongTask", "TwoStops", "TwoStopsEnded", "MustFinish", "EqualNames", "Question", "QuestionPassword", "Commands"];
+
     [STAThread]
-    private static int Main(string[] arguments)
+    private static int Main(string[] arguments) => Steady.Run(() => Take(arguments));
+
+    private static int Take(string[] arguments)
     {
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var started = AppStart.Begin(app, new AppOptions("JSY Desktop") { LanguageCode = "en", From = typeof(Shots).Assembly, DataFolder = @"C:\Apps\JSY Desktop\Data", ShowError = Checks.Unexpected }, [])!;
-        Validity.Today = new DateTime(2026, 12, 24, 10, 0, 0);
         string part = arguments.Length > 1 ? arguments[1] : "";
         int wrong = 0, number = 0;
         static string Say(string words) => words == Menu ? Lang.Say(words, Lang.Say("Invoices")) : Lang.Say(words);
@@ -25,7 +29,13 @@ internal static class Shots
         void Shoot(string id, Action<Screen> open, bool withTabs = true, double height = 800, Func<Window>? make = null, params (string, string)[] links)
         {
             if (!Record.IsWanted(id, number++, part)) return;
-            wrong += new Record(make ?? (() => new GalleryWindow(started)), Say).Add(id, open, Sizes.Wide | Sizes.Narrow, withTabs ? [.. links, .. tabs.Where(tab => tab.Item2 != id)] : links, height: height, inEveryColour: id is "Lists" or "Buttons" or "Settings").Run(arguments[0], id, arguments.Length > 2 ? arguments[2..] : []);
+            (string, string)[] leads = withTabs ? [.. links, .. tabs.Where(tab => tab.Item2 != id)] : links;
+            Record New(Sizes sizes) => new Record(make ?? (() => new GalleryWindow(started)), Say).Add(id, open, sizes, leads, height: height, inEveryColour: sizes != Sizes.LargeText && id is "Lists" or "Buttons" or "Settings");
+            string[] only = arguments.Length > 2 ? arguments[2..] : [];
+            // A question is a window of its own in the middle of the screen. A narrow main window beside it shows nothing of it.
+            wrong += New(id.StartsWith("Question", StringComparison.Ordinal) ? Sizes.Wide : Sizes.Wide | Sizes.Narrow).Run(arguments[0], id, only);
+            bool asked = only.Length == 0 || Enum.Parse<Looks>(only[0]).HasFlag(Looks.Light) && (only.Length < 2 || Enum.Parse<Sizes>(only[1]).HasFlag(Sizes.LargeText)) && (only.Length < 3 || only[2].Split(',').Contains("en"));
+            if (asked && WithLargeText.Contains(id)) wrong += New(Sizes.LargeText).Run(arguments[0], id, "Light", "LargeText", "en");
         }
 
         // The look

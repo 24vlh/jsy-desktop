@@ -8,7 +8,9 @@ using Jsy.Desktop.Testing;
 internal static class Tests
 {
     [STAThread]
-    private static int Main(string[] arguments)
+    private static int Main(string[] arguments) => Steady.Run(() => Take(arguments));
+
+    private static int Take(string[] arguments)
     {
         // The settings show this place, so it is one that a person would choose.
         var place = Directory.CreateDirectory(@"C:\Apps\Folder Guard");
@@ -40,7 +42,7 @@ internal static class Tests
             // The words as the window says them now. The English ones are the key.
             static string Say(string words) => words switch
             {
-                yesterday => Lang.Say(words, Lang.When(DateTime.Today.AddDays(-1).AddHours(7.5))), deleteFour => Lang.Count(words, 4), getOne => Lang.Count(words, 1), _ => Lang.Say(words)
+                yesterday => Lang.Say(words, Lang.When(Lang.Now.Date.AddDays(-1).AddHours(7.5))), deleteFour => Lang.Count(words, 4), getOne => Lang.Count(words, 1), _ => Lang.Say(words)
             };
             void Yesterday(Screen screen) => screen.Row(2).Wait(400).Press(Say(yesterday)).Wait(700);
 

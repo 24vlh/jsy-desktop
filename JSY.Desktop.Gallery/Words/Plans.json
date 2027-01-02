@@ -31,7 +31,7 @@
   "History": { "en": "History", "ro": "Istoric" },
   "Next backup": { "en": "Next backup", "ro": "Următoarea copie de siguranță" },
   "Tomorrow at 09:00": { "en": "Tomorrow at 09:00", "ro": "Mâine la 09:00" },
-  "Into the folder Backups": { "en": "Into the folder Backups", "ro": "În folderul Copii de siguranță" },
+  "Into the folder Backups": { "en": "Into the folder Backups", "ro": "În dosarul Copii de siguranță" },
   "{0}, compared": { "en": "{0}, compared", "ro": "{0}, comparată cu originalul" },
   "Backup skipped": { "en": "Backup skipped", "ro": "Copie de siguranță omisă" },
   "The drive was not connected": { "en": "The drive was not connected", "ro": "Discul nu era conectat" },

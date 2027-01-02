@@ -35,7 +35,7 @@ public sealed class LivePage
     {
         this.shell = shell;
         foreach (string name in (string[])["archive", "build", "camera", "mail", "media", "office", "print", "scanner", "studio", "workshop"])
-            all.Add(new Computer(name, name + ".example", Lang.Say(all.Count % 3 == 0 ? "Studio" : "Office"), all.Count == 7 ? Health.Silent : Health.Ready, 6 + all.Count * 5, all.Count * 38 * Megabyte, DateTime.Now, false));
+            all.Add(new Computer(name, name + ".example", Lang.Say(all.Count % 3 == 0 ? "Studio" : "Office"), all.Count == 7 ? Health.Silent : Health.Ready, 6 + all.Count * 5, all.Count * 38 * Megabyte, Lang.Now, false));
 
         busy = new Filter(Lang.Say("Busy"), () => Found.Count(each => each.State == Health.Busy), State.Caution);
         silent = new Filter(Lang.Say("No answer"), () => Found.Count(each => each.State == Health.Silent), State.Error);
@@ -54,7 +54,7 @@ public sealed class LivePage
         // Without room for the columns the values stand below the row. What a person watches must not go away.
         (loads.StackBelow, amounts.StackBelow, times.StackBelow) = (680, 680, 680);
         list.AddActions(
-            new RowAction<Computer>("retry", Lang.Say("Ask now"), async each => { await Task.Delay(1200); Change(each.Id, one => one with { State = Health.Ready, Load = 12, Seen = DateTime.Now }); }),
+            new RowAction<Computer>("retry", Lang.Say("Ask now"), async each => { await Task.Delay(1200); Change(each.Id, one => one with { State = Health.Ready, Load = 12, Seen = Lang.Now }); }),
             new RowAction<Computer>("openFolder", Lang.Say("Open the shared folder"), each => Example(Lang.Say("Open the shared folder"), [each])) { Off = each => each.State == Health.Silent ? Lang.Say("The computer does not answer.") : null }).HideBelow = 460;
         list.AddMenu(each => Lang.Say("More for {0}", each.Name), each => (IEnumerable<Command?>)
         [
@@ -116,9 +116,9 @@ public sealed class LivePage
         {
             int at = chance.Next(all.Count), now = chance.Next(1, 100);
             var next = now > 94 ? Health.Silent : now > 70 ? Health.Busy : Health.Ready;
-            all[at] = all[at] with { State = next, Load = next == Health.Silent ? 0 : now, Sent = all[at].Sent + now * Megabyte / 4, Seen = next == Health.Silent ? all[at].Seen : DateTime.Now };
+            all[at] = all[at] with { State = next, Load = next == Health.Silent ? 0 : now, Sent = all[at].Sent + now * Megabyte / 4, Seen = next == Health.Silent ? all[at].Seen : Lang.Now };
         }
-        if (updates % 4 == 0) all.Add(new Computer("guest" + ++guests, $"guest-{guests:00}.example", Lang.Say("Guests"), Health.Ready, chance.Next(5, 60), 0, DateTime.Now, true));
+        if (updates % 4 == 0) all.Add(new Computer("guest" + ++guests, $"guest-{guests:00}.example", Lang.Say("Guests"), Health.Ready, chance.Next(5, 60), 0, Lang.Now, true));
         if (updates % 6 == 0 && all.Find(each => each.IsGuest) is { } oldest) all.Remove(oldest);
         Refresh();
     }

@@ -912,6 +912,9 @@ public sealed class RecordTitle : Grid
         Children.Add(lines);
     }
 
+    /// <summary>The width that keeps every word of the name in one piece, with the sign before it.</summary>
+    internal double Least => Indent + title.Longest;
+
     /// <summary>Where its words begin.</summary>
     internal double Indent => symbol.Visibility == Visibility.Visible ? symbol.Width + symbol.Margin.Right : 0;
 
@@ -1198,8 +1201,34 @@ internal sealed class ListLine(ListBody body, bool ticks, bool isRow = false) : 
             InternalChildren[i].Arrange(new Rect(left, over, widths[i], tall));
             left += widths[i];
         }
-        foreach (var (part, place) in under) part.Arrange(new Rect(place.X, over + Air + high + Under + place.Y, place.Width, place.Height));
+        double down = over + Air + high + Under;
+        for (int i = 0; i < under.Count; i += 2)
+        {
+            var ((name, named), (cell, valued)) = (under[i], under[i + 1]);
+            cell.Arrange(new Rect(valued.X, down + valued.Y, valued.Width, valued.Height));
+            name.Arrange(new Rect(named.X, down + named.Y + Beginning((TextBlock)name, cell, named.Height), named.Width, name.DesiredSize.Height));
+        }
         return size;
+    }
+
+    /// <summary>How far below the upper edge the name of a value begins. Beside one line it stands in the middle. Beside several it stands on the first of them, because there the value begins.</summary>
+    private double Beginning(TextBlock name, UIElement cell, double tall)
+    {
+        double middle = Math.Max(0, (tall - name.DesiredSize.Height) / 2);
+        if (tall < 1.6 * name.DesiredSize.Height || First(cell) is not { } words) return middle;
+        // WPF counts to the last line of a text, so the lines before it are taken off. Their places are not known yet when a row is laid out for the first time, but their height is.
+        double line = double.IsNaN(words.LineHeight) ? words.FontSize * words.FontFamily.LineSpacing : words.LineHeight;
+        double lines = Math.Max(0, words.ActualHeight - words.Padding.Top - words.Padding.Bottom - line);
+        return Math.Clamp(words.TranslatePoint(new Point(0, words.BaselineOffset - lines), this).Y - cell.TranslatePoint(default, this).Y - name.BaselineOffset, 0, middle);
+
+        static TextBlock? First(DependencyObject part)
+        {
+            if (part is UIElement { Visibility: not Visibility.Visible }) return null;
+            if (part is TextBlock { ActualHeight: > 0 } text) return text;
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(part); i++)
+                if (First(VisualTreeHelper.GetChild(part, i)) is { } found) return found;
+            return null;
+        }
     }
 
     /// <summary>A hidden column has the width -1.</summary>
@@ -1213,8 +1242,19 @@ internal sealed class ListLine(ListBody body, bool ticks, bool isRow = false) : 
         RecordColumn[] shown = [.. columns.Where(column => !column.IsHidden)];
         double left = all - (ticks ? result[0] : body.Edge) - (body.IsSmall ? body.Edge : 0) - shown.Skip(1).Sum(column => column.Before) - shown.SkipLast(1).Sum(column => column.After) - shown.Sum(column => column.Pixels ?? 0);
         double shares = shown.Where(column => column.Pixels is null).Sum(column => column.Width);
+        // The names of the records keep their words whole. What that takes, the other columns with a share give, and never more than half of theirs.
+        double more = 0;
+        if (columns.Count > 0 && columns[0] is { IsHidden: false, Pixels: null } names)
+        {
+            double own = left * names.Width / shares;
+            if (own > 0 && left > own && body.Least(own) is var least && least > own) more = Math.Min(least - own, (left - own) / 2);
+            if (more > 0) (result[first], left, shares) = (own + more, left - own - more, shares - names.Width);
+        }
         for (int i = 0; i < columns.Count; i++)
+        {
+            if (i == 0 && more > 0) continue;
             result[i + first] = columns[i].IsHidden ? -1 : columns[i].Pixels ?? Math.Max(0, left * columns[i].Width / shares);
+        }
         return result;
     }
 }
@@ -1511,6 +1551,55 @@ internal sealed partial class ListBody : ListBox
         scroll = GetTemplateChild("PART_Scroll") as ScrollViewer;
     }
 
+    /// <summary>The records whose names have the longest words, and what the widest of these words needs.</summary>
+    private (ListEntry[] Of, double Letters)? longest;
+    private (string Titles, double Width)? least;
+
+    /// <summary>The names changed, so another word can be the longest.</summary>
+    private void Renamed() => longest = null;
+
+    /// <summary>
+    /// The width that the first column needs to keep the longest word of all names in one piece. It counts every record, also those out of view, so nothing moves while the person scrolls.
+    /// </summary>
+    /// <param name="has">What the column has anyway. Where that is plenty nothing is measured, so a wide list costs nothing.</param>
+    public double Least(double has)
+    {
+        if (longest is null)
+        {
+            static int Letters(string title)
+            {
+                int most = 0, now = 0;
+                foreach (char letter in title)
+                {
+                    now = char.IsWhiteSpace(letter) ? 0 : now + 1;
+                    most = Math.Max(most, now);
+                }
+                return most;
+            }
+            var found = Entries.Where(entry => !entry.IsHeading).Select(entry => (Entry: entry, Letters: Letters(entry.Title))).OrderByDescending(each => each.Letters).Take(4).ToArray();
+            longest = ([.. found.Select(each => each.Entry)], found.Length == 0 ? 0 : found[0].Letters);
+        }
+        var (of, letters) = longest.Value;
+        // No letter is wider than the size of its text, and a sign can stand before the name.
+        if (of.Length == 0 || letters * 16 + 40 <= has) return 0;
+        string titles = string.Join('\n', of.Select(entry => entry.Title));
+        if (least is { } known && known.Titles == titles) return known.Width;
+        double width = 0;
+        foreach (var entry in of)
+        {
+            if (entry.Row?.Cell(0) is not { } cell)
+            {
+                var made = Columns[0].Create(entry.Record);
+                Columns[0].Update?.Invoke(made, entry.Record);
+                cell = made;
+            }
+            if (cell is not RecordTitle title) continue;
+            width = Math.Max(width, title.Least);
+        }
+        least = (titles, width);
+        return width;
+    }
+
     private void MeasureBar()
     {
         double now = scroll is { ComputedVerticalScrollBarVisibility: Visibility.Visible } ? Math.Max(0, scroll.ActualWidth - scroll.ViewportWidth) : 0;
@@ -1608,6 +1697,7 @@ internal sealed partial class ListBody : ListBox
             SelectedItem = Find(wasChosen);
             hidden = SelectedItem is null ? FindAway(wasChosen)?.Id : null;
         }
+        Renamed();
         Taken?.Invoke();
         if (lostTick) TicksChanged?.Invoke();
     }
@@ -1620,6 +1710,7 @@ internal sealed partial class ListBody : ListBox
     {
         whole |= !Equals(entry.Record, record);
         entry.Record = record;
+        if (entry.Title != title) Renamed();
         entry.Title = title;
         entry.Row?.Refresh(this, whole);
     }

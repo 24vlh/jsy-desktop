@@ -18,12 +18,12 @@ public sealed class FoldersPage
 
     private readonly List<Folder> folders =
     [
-        new("projects", Lang.Say("Projects"), Lang.Say(@"D:\Work\Projects"), 1284, Backup.Done, Lang.When(DateTime.Today.Add(new(8, 10, 0)), alone: true), Lang.Say("Default")),
-        new("photos", Lang.Say("Photos"), Lang.Say(@"D:\Pictures"), 9310, Backup.Done, Lang.FromNow(DateTime.Now.AddDays(-3), alone: true)),
+        new("projects", Lang.Say("Projects"), Lang.Say(@"D:\Work\Projects"), 1284, Backup.Done, Lang.When(Lang.Now.Date.Add(new(8, 10, 0)), alone: true), Lang.Say("Default")),
+        new("photos", Lang.Say("Photos"), Lang.Say(@"D:\Pictures"), 9310, Backup.Done, Lang.FromNow(Lang.Now.AddDays(-3), alone: true)),
         new("invoices", Lang.Say("Invoices"), Lang.Say(@"D:\Work\Invoices"), 212, Backup.Old, Lang.Count("{0} weeks ago", 9)),
         new("music", Lang.Say("Music"), Lang.Say(@"E:\Music"), 4021, Backup.Never),
         new("sketches", Lang.Say("Sketches and drafts for the new studio building"), Lang.Say(@"D:\Work\Studio\Building\Sketches and drafts"), 96, Backup.Failed, Lang.Say("The drive was full"), More: Lang.Say("The backup needs {0}, and {1} was free.", Lang.Size(3.2 * (1 << 30)), Lang.Size(1.1 * (1 << 30)))),
-        new("letters", Lang.Say("Letters"), Lang.Say(@"D:\Letters"), 58, Backup.Done, Lang.When(DateTime.Today.AddHours(-6), alone: true))
+        new("letters", Lang.Say("Letters"), Lang.Say(@"D:\Letters"), 58, Backup.Done, Lang.When(Lang.Now.Date.AddHours(-6), alone: true))
     ];
     private readonly AppShell shell;
     private readonly RecordList<Folder> list = new(Lang.Say("Folders"), folder => folder.Id, folder => folder.Name) { CanTick = true, TickAllText = Lang.Say("Select all folders") };
@@ -79,7 +79,7 @@ public sealed class FoldersPage
         many = new Command(Lang.Say("Try 1,000 folders"), () =>
         {
             if (folders.RemoveAll(folder => folder.Id.StartsWith('#')) == 0)
-                folders.AddRange(Enumerable.Range(1, 1000 - folders.Count).Select(n => new Folder("#" + n, Lang.Say("Sample folder {0:000}", n), Lang.Say(@"E:\Samples\{0:000}", n), n * 7 % 990, (Backup)(n % 4), n % 4 == 0 ? "" : Lang.FromNow(DateTime.Now.AddDays(-(n % 27 + 2))))));
+                folders.AddRange(Enumerable.Range(1, 1000 - folders.Count).Select(n => new Folder("#" + n, Lang.Say("Sample folder {0:000}", n), Lang.Say(@"E:\Samples\{0:000}", n), n * 7 % 990, (Backup)(n % 4), n % 4 == 0 ? "" : Lang.FromNow(Lang.Now.AddDays(-(n % 27 + 2))))));
             many.Words = Lang.Say(folders.Count == 1000 ? "Show only a few" : "Try 1,000 folders");
             Refresh();
         });

@@ -1,12 +1,30 @@
 # Changelog
 
-## 1.0.0-rc.4
+## 1.0.0-rc.5
 
-2 January 2027. The fourth release candidate. It holds one correction that an application needs. Everything in 1.0.0-rc.3 is still there under the same name.
+2 January 2027. The fifth release candidate. It takes the place of 1.0.0-rc.4, which was never published, and holds its correction too. Everything in 1.0.0-rc.3 is still there under the same name.
+
+**What is new**
+
+- `Lang.Clock` holds the time still for sample data and pictures: `Lang.When`, `Lang.FromNow`, the date fields and the lines of a log then take it for now. `Lang.Now` reads it.
+- With large text a question and the window for an error draw their own title bar, so its name and its button to close grow too. In the usual text size Windows still draws it.
+- The check of all widths in `JSY.Desktop.Testing` also finds a name that breaks inside a word although its row has room. It needs neither keyboard nor pointer any more, so several can run side by side.
 
 **What is corrected**
 
 - What was just shown, such as the result of a job, stays in view when something above it grows, for example because a second warning comes. Before, its lower edge could be cut. It ends when the person scrolls.
+- A name in a narrow list keeps its words whole. The other columns that share the room give up to half of theirs.
+- The name of a column that moved under the name of the row stands on the first line of its value.
+- When the reason below a field comes while the person is in the field, the page moves once, so far that it can be read.
+- An ordinary point of a `Timeline` shows only its ring, without an information sign. A symbol with an empty name draws nothing.
+- A `ResultHeader` that runs for the first time no longer says "Checking again. This was the last answer."
+- In Romanian a folder is always "dosar".
+- A window with common parts prepares less at its start.
+- A test no longer presses or photographs while another window still lies over its own.
+
+**What the guide says better**
+
+- Read `Jobs.Active` once and keep it. The example of `AddStep` shows a row with a button that is not urgent. The template says what live checks need on the computers of GitHub.
 
 ## 1.0.0-rc.3
 

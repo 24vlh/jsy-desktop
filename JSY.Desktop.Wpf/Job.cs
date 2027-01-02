@@ -308,7 +308,7 @@ public sealed class Job : IWorkReport
         {
             foreach (string part in line.TrimEnd('\r', '\n').Split('\n'))
             {
-                log.Enqueue(new JobLine(DateTime.Now, part.TrimEnd('\r'), isError));
+                log.Enqueue(new JobLine(Lang.Now, part.TrimEnd('\r'), isError));
                 written++;
             }
             while (log.Count > LinesKept) log.Dequeue();
@@ -449,7 +449,7 @@ public sealed class Job : IWorkReport
             if (Active && !queued) return;
             Renew();
             (queued, WaitsFor, later, endsHere) = (false, null, false, false);
-            if (started) Write(Lang.Say("job.again", Lang.When(DateTime.Now)));
+            if (started) Write(Lang.Say("job.again", Lang.When(Lang.Now)));
             started = true;
             began = alive = Environment.TickCount64;
             stop = new CancellationTokenSource();
@@ -717,7 +717,10 @@ public sealed class JobList
     /// <summary>All jobs, the one that was started last at the end.</summary>
     public IReadOnlyList<Job> All => [.. jobs];
 
-    /// <summary>The jobs that run or wait for another one.</summary>
+    /// <summary>
+    /// The jobs that run or wait for another one. Each read makes a new list, and work ends in its own thread. So read it once and keep it:
+    /// whoever asks for the number and then reads the first one again can meet an empty list.
+    /// </summary>
     public IReadOnlyList<Job> Active => [.. jobs.Where(job => job.IsActive)];
 
     /// <summary>The job that ended last.</summary>

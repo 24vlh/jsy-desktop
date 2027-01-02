@@ -57,9 +57,43 @@ internal static class Widths
         {
             resize(width);
             window.UpdateLayout();
-            if (Restless(window) is not { } part) return Places(window);
+            if (Restless(window) is not { } part)
+            {
+                if (Broken(window) is { } word && !faults.Exists(fault => fault.EndsWith(word, StringComparison.Ordinal))) faults.Add($"at {width} {word}");
+                return Places(window);
+            }
             string words = $"at {width} the layout never comes to rest, first in {part}";
             if (!faults.Contains(words)) faults.Add(words);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// A word in the name of a record that goes on in the next line, although the row has more than twice its room. Then a column beside it takes too much.
+    /// A longer word, a path and a word with a hyphen have to end a line somewhere.
+    /// </summary>
+    private static string? Broken(DependencyObject part)
+    {
+        if (part is UIElement { Visibility: not Visibility.Visible }) return null;
+        if (part is RecordTitle) return Checks.Parts<TextBlock>(part).FirstOrDefault(text => text.IsVisible && text.Text.Length > 0) is { } name ? Cut(name) : null;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(part); i++)
+            if (Broken(VisualTreeHelper.GetChild(part, i)) is { } inside) return inside;
+        return null;
+
+        static string? Cut(TextBlock name)
+        {
+            if (name.Text.AsSpan().IndexOfAny('/', '\\') >= 0) return null;
+            DependencyObject row = name;
+            while (row is not (null or ListBoxItem)) row = VisualTreeHelper.GetParent(row);
+            if (row is not ListBoxItem { ActualWidth: > 0 } item) return null;
+            foreach (System.Text.RegularExpressions.Match word in System.Text.RegularExpressions.Regex.Matches(name.Text, @"[^\s\-\u00AD\u200B]+"))
+            {
+                Rect At(int letter) => name.ContentStart.GetPositionAtOffset(letter + 1, System.Windows.Documents.LogicalDirection.Forward)?.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward) ?? Rect.Empty;
+                var (first, last) = (At(word.Index), At(word.Index + word.Length - 1));
+                if (first.IsEmpty || last.IsEmpty || last.Top - first.Top < 1) continue;
+                double needs = new FormattedText(word.Value, Lang.Culture, name.FlowDirection, new Typeface(name.FontFamily, name.FontStyle, name.FontWeight, name.FontStretch), name.FontSize, Brushes.Black, 1).Width;
+                if (2 * needs < item.ActualWidth) return $"the name \"{name.Text}\" breaks in the middle of \"{word.Value}\"";
+            }
             return null;
         }
     }

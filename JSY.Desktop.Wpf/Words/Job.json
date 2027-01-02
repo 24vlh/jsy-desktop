@@ -32,11 +32,11 @@
   "job.hide": { "en": "Hide details", "ro": "Ascunde detaliile" },
   "job.log": { "en": "Details of the work", "ro": "Detaliile lucrului" },
   "job.toolong": { "en": "There was no answer in time.", "ro": "Nu a venit niciun răspuns la timp." },
-  "job.noaccess": { "en": "Windows does not allow access to a file or folder.", "ro": "Windows nu permite accesul la un fișier sau la un folder." },
+  "job.noaccess": { "en": "Windows does not allow access to a file or folder.", "ro": "Windows nu permite accesul la un fișier sau la un dosar." },
   "job.full": { "en": "There is not enough free space.", "ro": "Nu este destul spațiu liber." },
   "job.inuse": { "en": "Another program is using the file.", "ro": "Alt program folosește fișierul." },
   "job.offline": { "en": "The connection failed. Check the network.", "ro": "Conexiunea nu a reușit. Verifică rețeaua." },
   "files": { "en": ["{0:N0} file", "{0:N0} files"], "ro": ["{0:N0} fișier", "{0:N0} fișiere", "{0:N0} de fișiere"] },
-  "folders": { "en": ["{0:N0} folder", "{0:N0} folders"], "ro": ["{0:N0} folder", "{0:N0} foldere", "{0:N0} de foldere"] },
+  "folders": { "en": ["{0:N0} folder", "{0:N0} folders"], "ro": ["{0:N0} dosar", "{0:N0} dosare", "{0:N0} de dosare"] },
   "items": { "en": ["{0:N0} item", "{0:N0} items"], "ro": ["{0:N0} element", "{0:N0} elemente", "{0:N0} de elemente"] }
 }

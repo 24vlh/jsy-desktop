@@ -137,6 +137,7 @@ public sealed class Pictures(Func<Window> make, Action<Appearance, double>? look
         string before = AppStart.Current?.LanguageCode ?? Lang.Current;
         var colour = AppStart.Current?.Accent;
         int wrong = 0;
+        var taken = new Dictionary<string, string>();
         // A share has whole screens, so what a screen says in two languages can be compared.
         foreach (var screen in Share(screens, screen => screen.Name, part))
         {
@@ -150,7 +151,11 @@ public sealed class Pictures(Func<Window> make, Action<Appearance, double>? look
                     string[] lacking = [.. Lang.Unknown];
                     In(screen.Do, screen.Size, shot, shown =>
                     {
-                        Save(shown.Window, Path.Combine(folder, shot + ".png"));
+                        string file = Path.Combine(folder, shot + ".png");
+                        Save(shown.Window, file);
+                        // Two screens can be alike on purpose. More often one of them was taken before it was there, or shows nothing of what it is named after.
+                        string print = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
+                        if (!taken.TryAdd(print, shot.ToString())) Console.WriteLine($"ALIKE   {shot} is the same picture as {taken[print]}");
                         var covered = new HashSet<string>();
                         File.WriteAllText(Path.Combine(folder, shot + Pressable.Ending), Pressable.Write(Pressable.In(shown.Window, covered)));
                         if (covered.Count > 0) faults.Add($"COVERED {shot}: {string.Join(" | ", covered)}");
@@ -217,7 +222,7 @@ public sealed class Pictures(Func<Window> make, Action<Appearance, double>? look
 
     /// <summary>
     /// Give every screen every width, growing and shrinking, and print where the layout never comes to rest, so that the window would hang, and where it depends on the width from before.
-    /// It needs no keyboard. Several can run side by side, unless a screen presses a row with <see cref="Screen.Row"/>, because then its window has to be in front.
+    /// It needs neither the keyboard nor the pointer, so several can run side by side. <see cref="Screen.Row"/> presses its row here without them.
     /// </summary>
     /// <param name="part">The same as in <see cref="Run"/>.</param>
     public int Widths(string part = "1/1", int from = 320, int to = 1440, int step = 8)
@@ -240,7 +245,7 @@ public sealed class Pictures(Func<Window> make, Action<Appearance, double>? look
                     var content = (FrameworkElement)shown.Window.Content;
                     (shown.Window.WindowState, shown.Window.Left, shown.Window.Width, content.HorizontalAlignment) = (WindowState.Normal, 0, to + 40, HorizontalAlignment.Left);
                     (faults, moves) = Testing.Widths.Look(shown.Window, width => content.Width = width, from, to, step);
-                });
+                }, true);
             }
             catch (Exception error) { faults = [.. faults, error.Message]; }
             if (faults.Length > 0) wrong++;
@@ -386,7 +391,8 @@ public sealed class Pictures(Func<Window> make, Action<Appearance, double>? look
     /// <summary>The window as it opens, in the language in use, for what is no picture.</summary>
     private static Shot Usual(string name) => new(name, Sizes.Wide, Looks.Light, Lang.Current);
 
-    private void In(Action<Screen> open, Size size, Shot shot, Action<Screen> use)
+    /// <param name="quietly">Another window may lie over this one, so a row is pressed without the pointer.</param>
+    private void In(Action<Screen> open, Size size, Shot shot, Action<Screen> use, bool quietly = false)
     {
         var appearance = shot.Look switch { Looks.Dark => Appearance.Dark, Looks.Contrast => Appearance.Contrast, _ => Appearance.Light };
         double text = shot.Size switch { Sizes.LargeText => 1.5, Sizes.LargestText => 2.25, _ => 1 };
@@ -414,7 +420,7 @@ public sealed class Pictures(Func<Window> make, Action<Appearance, double>? look
         window.Show();
         window.Activate();
         if (shot.Size == Sizes.Full) window.WindowState = WindowState.Maximized;
-        var screen = new Screen(window) { Shot = shot };
+        var screen = new Screen(window) { Shot = shot, Quietly = quietly };
         screen.Wait(250);
         try
         {
@@ -500,15 +506,39 @@ public sealed class Pictures(Func<Window> make, Action<Appearance, double>? look
         using var ground = whole ? null : new Ground(new WindowInteropHelper(window).Handle, left, top, width, height);
         // Windows needs a new picture of the desktop before all of that is in it.
         for (int i = 0; i < 6; i++) _ = DwmFlush();
-        nint screen = GetDC(0), memory = CreateCompatibleDC(screen), bitmap = CreateCompatibleBitmap(screen, width, height), before = SelectObject(memory, bitmap);
-        BitBlt(memory, 0, 0, width, height, screen, left, top, copy);
-        SelectObject(memory, before);
-        var picture = Imaging.CreateBitmapSourceFromHBitmap(bitmap, 0, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-        DeleteObject(bitmap);
-        DeleteDC(memory);
-        ReleaseDC(0, screen);
+        FormatConvertedBitmap Copy()
+        {
+            nint screen = GetDC(0), memory = CreateCompatibleDC(screen), bitmap = CreateCompatibleBitmap(screen, width, height), before = SelectObject(memory, bitmap);
+            BitBlt(memory, 0, 0, width, height, screen, left, top, copy);
+            SelectObject(memory, before);
+            var found = new FormatConvertedBitmap(Imaging.CreateBitmapSourceFromHBitmap(bitmap, 0, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions()), PixelFormats.Bgr24, null, 0);
+            DeleteObject(bitmap);
+            DeleteDC(memory);
+            ReleaseDC(0, screen);
+            return found;
+        }
+        static byte[] Points(BitmapSource picture)
+        {
+            int line = (picture.PixelWidth * 3 + 3) / 4 * 4;
+            byte[] points = new byte[line * picture.PixelHeight];
+            picture.CopyPixels(points, line, 0);
+            return points;
+        }
+        // A busy computer shows a new screen late and in parts. So a copy counts only when the next one is equal. Where something turns or runs, no two are, and the last one counts.
+        var picture = Copy();
+        byte[] points = Points(picture);
+        for (int tries = 0; tries < 12; tries++)
+        {
+            Checks.Wait(TimeSpan.FromMilliseconds(40));
+            _ = DwmFlush();
+            var next = Copy();
+            byte[] now = Points(next);
+            bool rests = points.AsSpan().SequenceEqual(now);
+            (picture, points) = (next, now);
+            if (rests) break;
+        }
         foreach (nint each in closed) SetWindowDisplayAffinity(each, 1);
-        var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(new FormatConvertedBitmap(picture, PixelFormats.Bgr24, null, 0)) } };
+        var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(picture) } };
         using var target = File.Create(file);
         encoder.Save(target);
     }
@@ -529,6 +559,9 @@ public sealed class Screen
     private readonly record struct Spot(int X, int Y);
 
     internal Screen(Window window) => Window = window;
+
+    /// <summary>Press without the pointer, because another window may lie over this one.</summary>
+    internal bool Quietly { get; init; }
 
     /// <summary>The window, to set anything that has no step here.</summary>
     public Window Window { get; }
@@ -586,26 +619,35 @@ public sealed class Screen
         Window.AddHandler(UIElement.PreviewMouseLeftButtonDownEvent, (MouseButtonEventHandler)Meet, true);
         try
         {
-            var source = (HwndSource)PresentationSource.FromVisual(row)!;
-            var free = Free(row, source.RootVisual);
-            var at = source.CompositionTarget.TransformToDevice.Transform(row.TransformToAncestor(source.RootVisual).Transform(free));
-            var real = row.PointToScreen(free);
-            bool IsThere() => TestWindow.IsInFront(source.Handle, (int)real.X, (int)real.Y);
-            // A menu or a hint that closes just now is gone in a moment.
-            for (int tries = 0; tries < 10 && !IsThere(); tries++) Wait();
-            if (!IsThere()) throw new InvalidOperationException($"Another window covers row {place}: {TestWindow.InFrontAt((int)real.X, (int)real.Y)}.");
-            nint spot = (int)at.Y << 16 | (int)at.X & 0xFFFF;
-            const int move = 0x200, down = 0x201, up = 0x202;
-            // WPF ignores a press while the real pointer is not over the window. So the pointer goes to the row, as with a person, and then back to where it was.
-            GetCursorPos(out var before);
-            SetCursorPos((int)real.X, (int)real.Y);
-            foreach (var (message, keys) in ((int, nint)[])[(move, 0), (down, 1), (up, 0)]) PostMessageW(source.Handle, message, keys, spot);
-            pressed = Environment.TickCount64;
-            Wait();
-            // The list holds the pointer until it moves.
-            if (Mouse.Captured is not null) Mouse.Capture(null);
-            SetCursorPos(before.X, before.Y);
-            Wait(60);
+            if (Quietly)
+            {
+                foreach (var what in (RoutedEvent[])[Mouse.MouseDownEvent, Mouse.MouseUpEvent]) row.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = what });
+                if (Mouse.Captured is not null) Mouse.Capture(null);
+                Wait();
+            }
+            else
+            {
+                var source = (HwndSource)PresentationSource.FromVisual(row)!;
+                var free = Free(row, source.RootVisual);
+                var at = source.CompositionTarget.TransformToDevice.Transform(row.TransformToAncestor(source.RootVisual).Transform(free));
+                var real = row.PointToScreen(free);
+                bool IsThere() => TestWindow.IsInFront(source.Handle, (int)real.X, (int)real.Y);
+                // A menu or a hint that closes just now is gone in a moment.
+                for (int tries = 0; tries < 10 && !IsThere(); tries++) Wait();
+                if (!IsThere()) throw new InvalidOperationException($"Another window covers row {place}: {TestWindow.InFrontAt((int)real.X, (int)real.Y)}.");
+                nint spot = (int)at.Y << 16 | (int)at.X & 0xFFFF;
+                const int move = 0x200, down = 0x201, up = 0x202;
+                // WPF ignores a press while the real pointer is not over the window. So the pointer goes to the row, as with a person, and then back to where it was.
+                GetCursorPos(out var before);
+                SetCursorPos((int)real.X, (int)real.Y);
+                foreach (var (message, keys) in ((int, nint)[])[(move, 0), (down, 1), (up, 0)]) PostMessageW(source.Handle, message, keys, spot);
+                pressed = Environment.TickCount64;
+                Wait();
+                // The list holds the pointer until it moves.
+                if (Mouse.Captured is not null) Mouse.Capture(null);
+                SetCursorPos(before.X, before.Y);
+                Wait(60);
+            }
         }
         finally
         {

@@ -26,3 +26,5 @@ dotnet run --project JsyApp.Tests -- pictures artifacts/pictures
 ```
 
 The tests use the keyboard and the pointer. Run them in a virtual machine or on a computer that nobody needs meanwhile.
+
+On the Windows 11 of GitHub, OneDrive and the setup page of Windows open by themselves and take the keyboard. A check that asks where the keyboard is fails then. An application with such checks keeps them away with a script before its tests, such as [quiet.ps1 of JSY Desktop](https://github.com/24vlh/jsy-desktop/blob/master/.github/quiet.ps1). It changes settings of Windows, so let it run only there.

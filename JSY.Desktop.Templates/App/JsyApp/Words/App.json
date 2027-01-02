@@ -2,7 +2,7 @@
   "items.title": { "en": "Items", "ro": "Elemente" },
   "items.search": { "en": "Search items", "ro": "Caută elemente" },
   "items.none": { "en": "No items yet", "ro": "Încă nu există elemente" },
-  "items.first": { "en": "Add the first one. It is kept in the folder of this application.", "ro": "Adaugă primul element. Rămâne în folderul acestei aplicații." },
+  "items.first": { "en": "Add the first one. It is kept in the folder of this application.", "ro": "Adaugă primul element. Rămâne în dosarul acestei aplicații." },
   "items.notFound": { "en": "No item has this name", "ro": "Niciun element nu are acest nume" },
   "item.name": { "en": "Name", "ro": "Nume" },
   "item.name.key": { "en": "_Name", "ro": "_Nume" },

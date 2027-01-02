@@ -1,5 +1,5 @@
 {
-  "outside.noFolder": { "en": "The folder {0} isn't there.", "ro": "Folderul {0} nu există." },
+  "outside.noFolder": { "en": "The folder {0} isn't there.", "ro": "Dosarul {0} nu există." },
   "outside.noFile": { "en": "The file {0} isn't there.", "ro": "Fișierul {0} nu există." },
   "outside.noDocument": { "en": "{0} could run as a program, so it isn't opened from here.", "ro": "{0} ar putea rula ca program, așa că nu se deschide de aici." },
   "outside.noWeb": { "en": "This address doesn't begin with https, so it isn't opened: {0}", "ro": "Adresa nu începe cu https, așa că nu se deschide: {0}" },

@@ -89,7 +89,7 @@ public sealed class FactsPage
 
     private static Stack Dates()
     {
-        DateTime now = Validity.Today ?? DateTime.Now;
+        DateTime now = Validity.Today ?? Lang.Now;
         Validity Small(double from, double until) => new(now.AddDays(from), now.AddDays(until)) { IsSmall = true };
         return new Stack(
             new Validity(now.AddDays(-353), now.AddDays(12)),
@@ -103,7 +103,7 @@ public sealed class FactsPage
 
     private Stack Chains()
     {
-        DateTime now = DateTime.Now;
+        DateTime now = Lang.Now;
         TrustLink Link(string title, double from, double until) => new(title, now.AddDays(from), now.AddDays(until)) { Open = () => shell.Tell(Outcome.Information, Lang.Say("The details of {0} would open here.", title)) };
         return new Stack(
             new TrustChain(Link(Lang.Say("Example Root"), -900, 2700), Link(Lang.Say("Example Issuer 2"), -300, 700), Link("files.example.org", -30, 60)) { TrustedBy = "Windows" },

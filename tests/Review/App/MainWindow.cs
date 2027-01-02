@@ -113,7 +113,7 @@ public sealed class MainWindow : AppShell
         {
             int done = round.Length - stopped.Length;
             string left = Join(stopped.Select(job => job.Title)), next = Lang.When(guard.Next);
-            answer.Show(Answer.Partly, done == 0 ? Lang.Say("Stopped before a folder was done") : Lang.Count("Stopped. {1} of {0} folders with a new copy", round.Length, done), guard.Folders.Any(folder => folder.Last is null) ? Lang.Say("The next copy, {0}, saves what is missing.", next) : Lang.Count("{1} keep their copies from before. The next copy, {2}, saves what is missing.", stopped.Length, left, next), rest, null, Lang.Say("Stopped {0}", Lang.When(DateTime.Now)));
+            answer.Show(Answer.Partly, done == 0 ? Lang.Say("Stopped before a folder was done") : Lang.Count("Stopped. {1} of {0} folders with a new copy", round.Length, done), guard.Folders.Any(folder => folder.Last is null) ? Lang.Say("The next copy, {0}, saves what is missing.", next) : Lang.Count("{1} keep their copies from before. The next copy, {2}, saves what is missing.", stopped.Length, left, next), rest, null, Lang.Say("Stopped {0}", Lang.When(Lang.Now)));
         }
         else if (failed is not null)
             answer.Show(Answer.NeedsYou, Lang.Say("{0} wasn't saved today", failed.Name), Lang.Count("The backup drive is too full. It needs {1} more room. The copy from yesterday is complete, and your other {0} folders are saved.", guard.Folders.Count - 1, Lang.Size(guard.Missing)), room1, new Command(Lang.Say("Use another drive…"), () => { }), Lang.Say("Tried {0}", Lang.When(guard.History[0].Time)));
@@ -287,7 +287,7 @@ public sealed class MainWindow : AppShell
             past.Children.Clear();
             foreach (var day in guard.History.GroupBy(each => each.Time.Date))
             {
-                past.Children.Add(Words.Heading(day.Key == DateTime.Today ? Lang.Say("Today") : day.Key == DateTime.Today.AddDays(-1) ? Lang.Say("Yesterday") : Lang.Date(day.Key)));
+                past.Children.Add(Words.Heading(day.Key == Lang.Now.Date ? Lang.Say("Today") : day.Key == Lang.Now.Date.AddDays(-1) ? Lang.Say("Yesterday") : Lang.Date(day.Key)));
                 past.Children.Add(new Timeline([.. day.Select(each => new TimelinePoint(each.State, each.What, each.Time.ToString("HH:mm"), each.Detail))]));
             }
         }

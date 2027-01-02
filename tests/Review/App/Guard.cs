@@ -62,7 +62,7 @@ public enum Story { Well, Full, First }
 public sealed class SampleGuard : IGuard
 {
     private const long GB = 1L << 30, Needed = (long)(23.2 * GB);
-    private static readonly DateTime Morning = DateTime.Today.AddHours(7.5);
+    private static readonly DateTime Morning = Lang.Now.Date.AddHours(7.5);
     private readonly List<Kept> folders;
     private readonly List<Happened> history = [];
     private readonly List<OldCopies> old = [];
@@ -98,7 +98,7 @@ public sealed class SampleGuard : IGuard
             new("music", Lang.Say("Music"), "audio", Lang.Say(@"E:\Music"), 4_021, 28_700_000_000, CopyState.Saved, Morning)
         ];
         // Every day for a month, then the first day of each month. Two days ago the drive was not there. The second number gives every folder other amounts.
-        int year = DateTime.Today.Year;
+        int year = Lang.Now.Date.Year;
         copies = folders.Zip((int[])[9, 8, 6, 27, 5]).ToDictionary(each => each.First.Id, each => new List<Copy>(Enumerable.Range(0, 30).Where(day => day != 2 && !(day == 0 && each.First.State == CopyState.Failed)).Select(day => new Copy(Morning.AddDays(-day), (day * 7 + each.Second * 5) % 31, (day * 3 + each.Second) % 5))));
         foreach (int month in Enumerable.Range(1, 11).Reverse()) foreach (string id in (string[])["documents", "photos"]) copies[id].Add(new(new DateTime(year, month, 1).AddHours(7.5), 40 + month, month));
         foreach (int month in Enumerable.Range(2, 11).Reverse()) copies["documents"].Add(new(new DateTime(year - 1, month, 1).AddHours(7.5), 30 + month, month));
@@ -136,13 +136,13 @@ public sealed class SampleGuard : IGuard
     public DateTime Next => Morning.AddDays(1);
     public event Action? Changed;
 
-    public void Begin() => (round, saved) = (DateTime.Now, 0);
+    public void Begin() => (round, saved) = (Lang.Now, 0);
 
     public void Stopped(IReadOnlyList<Kept> waiting)
     {
         if (waiting.Count == 0) return;
         string who = waiting.Count == 1 ? Lang.Say("{0} wasn't copied.", waiting[0].Name) : Lang.Count("{1} and {0} more folders weren't copied.", waiting.Count - 1, waiting[0].Name);
-        history.Insert(0, new(DateTime.Now, State.Caution, Lang.Say("Stopped by you"), who));
+        history.Insert(0, new(Lang.Now, State.Caution, Lang.Say("Stopped by you"), who));
         saved = 0;
         Changed?.Invoke();
     }
@@ -189,7 +189,7 @@ public sealed class SampleGuard : IGuard
             Drive = Drive with { Used = Drive.Used - each.Bytes };
         }
         Full = false;
-        history.Insert(0, new(DateTime.Now, State.Active, Lang.Count("{0} old copies deleted", all.Sum(each => each.Count)), Lang.Say("{0} are free again.", Lang.Size(all.Sum(each => each.Bytes)))));
+        history.Insert(0, new(Lang.Now, State.Active, Lang.Count("{0} old copies deleted", all.Sum(each => each.Count)), Lang.Say("{0} are free again.", Lang.Size(all.Sum(each => each.Bytes)))));
         Changed?.Invoke();
         return Task.CompletedTask;
     }
@@ -197,7 +197,7 @@ public sealed class SampleGuard : IGuard
     public Task<long> BringBack(IReadOnlyList<ContentEntry> files, DateTime copy)
     {
         long all = files.Sum(each => each.IsFolder ? each.Files ?? 0 : 1);
-        history.Insert(0, new(DateTime.Now, State.Active, Lang.Count("{0} files brought back", all), Lang.Say("From the copy of {0}, into {1}", Lang.When(copy), Lang.Say(@"Desktop\Brought back"))));
+        history.Insert(0, new(Lang.Now, State.Active, Lang.Count("{0} files brought back", all), Lang.Say("From the copy of {0}, into {1}", Lang.When(copy), Lang.Say(@"Desktop\Brought back"))));
         Changed?.Invoke();
         return Task.FromResult(all);
     }

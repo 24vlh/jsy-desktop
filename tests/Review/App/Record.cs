@@ -35,11 +35,20 @@ internal sealed class Record
             var before = Tiles.Drawn(screen.Window);
             if (TooEarly) Pictures.Save(screen.Window, Early(screen.Shot!));
             open(screen);
+            // The text cursor blinks, so it would be in one picture and not in the next.
+            foreach (Window window in Application.Current.Windows) Still(window);
             screen.Wait(150);
             Arrive(screen, before);
             Note(screen, links);
         }, sizes, width, height, inEveryColour);
         return this;
+    }
+
+    private static void Still(DependencyObject part)
+    {
+        if (part is TextBoxBase text) text.CaretBrush = Brushes.Transparent;
+        else if (part is PasswordBox secret) secret.CaretBrush = Brushes.Transparent;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(part); i++) Still(VisualTreeHelper.GetChild(part, i));
     }
 
     private static string Early(Shot shot) => Path.Combine(Path.GetTempPath(), $"early-{Environment.ProcessId}-{shot}.png");
@@ -157,8 +166,10 @@ internal sealed class Record
             using var target = File.Create(file);
             encoder.Save(target);
         }
-        File.WriteAllText(Path.Combine(folder, $"frames-{part.Replace('/', '-').Replace(',', '-')}.json"), JsonSerializer.Serialize(frames));
-        File.WriteAllLines(Path.Combine(folder, $"tiles-{part.Replace('/', '-').Replace(',', '-')}.txt"), measures);
+        // A screen with large text comes in a turn of its own, and its list stays beside the first one.
+        string mark = part.Replace('/', '-').Replace(',', '-') + (only is [_, "LargeText", ..] ? "-large" : "");
+        File.WriteAllText(Path.Combine(folder, $"frames-{mark}.json"), JsonSerializer.Serialize(frames));
+        File.WriteAllLines(Path.Combine(folder, $"tiles-{mark}.txt"), measures);
         return wrong;
     }
 }
@@ -225,4 +236,23 @@ internal sealed class Tiles
         measured = FormattableString.Invariant($"{other:0.00} % of {open.Length} tiles are not as drawn, {old} of {changed.Length} changed tiles are as before");
         return other > Most || changed.Length >= 10 && old * 2 > changed.Length ? $"the screen did not show what the program drew. {measured}" : "";
     }
+}
+
+/// <summary>Two turns of one program should give the same pictures. So the time stands still and nothing moves while they are taken.</summary>
+internal static class Steady
+{
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SystemParametersInfo(int what, int number, nint value, int how);
+
+    public static int Run(Func<int> take)
+    {
+        // The invented data of the example fits a day in December. In January most of its copies of this year would still lie ahead.
+        Validity.Today = Lang.Clock = new DateTime(2026, 12, 24, 10, 0, 0);
+        bool moved = SystemParameters.ClientAreaAnimation;
+        if (moved) Move(false);
+        try { return take(); }
+        finally { if (moved) Move(true); }
+    }
+
+    /// <summary>It is not written into the settings of Windows, so a program that ends too early leaves it only until the person signs out.</summary>
+    private static void Move(bool value) => SystemParametersInfo(0x1043, 0, value ? 1 : 0, 2);
 }

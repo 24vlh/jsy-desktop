@@ -62,7 +62,7 @@ public sealed class PagesPage
 
     private void Show(Answer state)
     {
-        var time = DateTime.Today.Add(new(14, 2, 0));
+        var time = Lang.Now.Date.Add(new(14, 2, 0));
         string seen = Lang.Say("Checked {0}", Lang.When(time));
         var renew = new Command(Lang.Say("Renew 2 certificates"), () => { shell.Tell(Outcome.Verified, Lang.Say("Two certificates were renewed. This is an example.")); }, "renew");
         switch (state)

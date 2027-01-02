@@ -10,7 +10,7 @@ public sealed class Symbol : Control
 {
     public static IEnumerable<string> Names => field ??= Array.AsReadOnly(SymbolShape.All.Keys.Order(StringComparer.Ordinal).ToArray());
 
-    /// <summary>An unknown name draws the information symbol. Use this to catch a wrong name in a test.</summary>
+    /// <summary>An unknown name draws the information symbol, an empty one nothing. Use this to catch a wrong name in a test.</summary>
     public static bool Exists(string name) => SymbolShape.All.ContainsKey(name);
 
     public static readonly DependencyProperty GlyphProperty = DependencyProperty.Register(
@@ -38,6 +38,8 @@ public sealed class Symbol : Control
 
     protected override void OnRender(DrawingContext dc)
     {
+        // An empty name asks for no sign. Only a wrong one draws the information symbol.
+        if (string.IsNullOrEmpty(Glyph)) return;
         if (!SymbolShape.All.TryGetValue(Glyph,out var shape)) shape=SymbolShape.All["information"];
         double scale=Math.Min(ActualWidth, ActualHeight)/24;
         dc.PushTransform(new ScaleTransform(scale,scale));

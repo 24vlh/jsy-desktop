@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Jsy.Desktop;
@@ -347,8 +348,12 @@ internal sealed class FieldNote : DockPanel
     private void Set(ref string line, string? words, bool aloud)
     {
         if (line == (words ?? "")) return;
+        bool warned = error.Length > 0 || warning.Length > 0;
         line = words ?? "";
         Draw();
+        // The reason comes into view once, when it first stands there, and not again with each letter.
+        if (!warned && (error.Length > 0 || warning.Length > 0) && input is { IsKeyboardFocusWithin: true })
+            Dispatcher.BeginInvoke(() => { if (IsVisible) Accessibility.ShowEnd(VisualTreeHelper.GetParent(this) as FrameworkElement ?? this); }, DispatcherPriority.Loaded);
         if (aloud && line.Length > 0) Accessibility.Announce(text);
     }
 

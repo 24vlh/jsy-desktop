@@ -15,6 +15,8 @@ using Jsy.Desktop;
 /// </summary>
 internal static class Speed
 {
+    /// <summary>So much longer than an empty window the library may need, on a computer where that one alone is slow.</summary>
+    private const double Share = 500;
     private const int Records = 1000, Turns = 200, Lines = 10000, Runs = 5;
     private static readonly string[] Cases = ["empty", "window", "list", "output", "idle"];
 
@@ -65,10 +67,15 @@ internal static class Speed
     private static int Report(IEnumerable<Dictionary<string, double>> runs)
     {
         int broken = 0;
-        foreach (var values in runs.SelectMany(run => run).GroupBy(value => value.Key, value => value.Value).ToArray())
+        var all = runs.SelectMany(run => run).ToLookup(value => value.Key, value => value.Value);
+        static double Middle(IEnumerable<double> values) => values.Order().ElementAt(values.Count() / 2);
+        double empty = all.Contains("empty") ? Middle(all["empty"]) : 0;
+        foreach (var values in all)
         {
             var (name, limit, unit) = Limits[values.Key];
-            double middle = values.Order().ElementAt(values.Count() / 2);
+            double middle = Middle(values);
+            // One second holds on a quiet computer. On a slow or busy one an empty window takes that long alone, and then only the difference says something about the library.
+            if (values.Key is "open" or "start" or "shown") limit = Math.Max(limit, Math.Round(empty + Share));
             if (middle > limit) broken++;
             Console.WriteLine(FormattableString.Invariant($"| {name} | {middle:0.#} {unit} | {values.Min():0.#} {unit} | {values.Max():0.#} {unit} | {(double.IsInfinity(limit) ? "" : $"{limit} {unit}")} | {(middle > limit ? "TOO MUCH" : "")} |"));
         }

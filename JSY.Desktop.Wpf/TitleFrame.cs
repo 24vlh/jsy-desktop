@@ -17,9 +17,15 @@ internal sealed class TitleFrame
     private static readonly int[,] Edges = { { 13, 12, 14 }, { 10, Client, 11 }, { 16, 15, 17 } };
     private readonly Window window;
 
-    public TitleFrame(Window window)
+    /// <param name="fitsContent">The window is as high as its content. WPF would take the change of the frame for a size that somebody gave it, so this waits until the window has its own.</param>
+    public TitleFrame(Window window, bool fitsContent = false)
     {
         this.window = window;
+        if (fitsContent)
+        {
+            window.SourceInitialized += (_, _) => Take((HwndSource)PresentationSource.FromVisual(window));
+            return;
+        }
         // This comes before the first layout, so the page finds the whole window at once.
         PresentationSource.AddSourceChangedHandler(window, (_, e) =>
         {

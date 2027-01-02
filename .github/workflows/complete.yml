@@ -112,6 +112,7 @@ jobs:
           - example1 example2 example3
           - shots1 shots2 shots3 shots4
           - shots5 shots6 shots7 shots8
+          - shots9 shots10 shots11 shots12
         # Pictures and scales of a Windows Server answer nothing that the Windows 11 beside it does not answer better.
         exclude:
           - { runtime: win-x64, parts: widths1 widths2 widths3 }
@@ -123,6 +124,7 @@ jobs:
           - { runtime: win-x64, parts: example1 example2 example3 }
           - { runtime: win-x64, parts: shots1 shots2 shots3 shots4 }
           - { runtime: win-x64, parts: shots5 shots6 shots7 shots8 }
+          - { runtime: win-x64, parts: shots9 shots10 shots11 shots12 }
     name: ${{ matrix.parts }} (${{ matrix.runtime == 'win-arm64' && 'Windows 11, ARM64' || 'Windows Server, x64' }})
     runs-on: ${{ matrix.runtime == 'win-arm64' && 'windows-11-arm' || 'windows-latest' }}
     timeout-minutes: 30

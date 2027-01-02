@@ -75,7 +75,7 @@ public sealed class DateField : Field
         var button = new Button { Content = words };
         Fact.SmallLink(button);
         AutomationProperties.SetName(button, $"{Label}: {words}");
-        button.Click += (_, _) => Value = from(Start ?? DateTime.Today);
+        button.Click += (_, _) => Value = from(Start ?? Lang.Now.Date);
         offers.Children.Add(button);
         offers.Visibility = Visibility.Visible;
     }
@@ -90,7 +90,7 @@ public sealed class DateField : Field
         foreach (int count in counts) Offer(Lang.Count(key, count), day => add(day, count));
     }
 
-    private DateTime? Typing => Read(box.Text, Lang.Culture, DateTime.Today, Least);
+    private DateTime? Typing => Read(box.Text, Lang.Culture, Lang.Now.Date, Least);
 
     private bool IsPossible(DateTime day) => !(day < Least?.Date || day > Most?.Date);
 
@@ -99,7 +99,7 @@ public sealed class DateField : Field
     private protected override string? Own(bool typing)
     {
         if (string.IsNullOrWhiteSpace(box.Text)) return typing || IsOptional ? null : Lang.Say("date.empty");
-        if (Typing is not { } day) return Lang.Say("date.wrong", Lang.Date(DateTime.Today));
+        if (Typing is not { } day) return Lang.Say("date.wrong", Lang.Date(Lang.Now.Date));
         if (IsPossible(day)) return null;
         return Least is { } least && Most is { } most ? Lang.Say("date.between", Lang.Date(least), Lang.Date(most)) : day < Least?.Date ? Lang.Say("date.least", Lang.Date(Least.Value)) : Lang.Say("date.most", Lang.Date(Most!.Value));
     }
@@ -121,7 +121,7 @@ public sealed class DateField : Field
     /// <summary>"Friday, in 12 days".</summary>
     private static string Tell(DateTime day)
     {
-        int days = (day - DateTime.Today).Days;
+        int days = (day - Lang.Now.Date).Days;
         string name = Lang.Culture.DateTimeFormat.GetDayName(day.DayOfWeek);
         name = char.ToUpper(name[0], Lang.Culture) + name[1..];
         return $"{name}, " + (days == 0 ? Lang.Say("date.today") : Lang.Say(days > 0 ? "time.in" : "time.ago", Lang.Duration(TimeSpan.FromDays(days))));
@@ -140,7 +140,7 @@ public sealed class DateField : Field
         }
         if (key is not (Key.Up or Key.Down or Key.PageUp or Key.PageDown)) return;
         e.Handled = true;
-        var day = Typing ?? DateTime.Today;
+        var day = Typing ?? Lang.Now.Date;
         if (Typing is not null) day = key switch { Key.Up => day.AddDays(1), Key.Down => day.AddDays(-1), Key.PageUp => day.AddMonths(1), _ => day.AddMonths(-1) };
         Put(day < Least?.Date ? Least.Value.Date : day > Most?.Date ? Most.Value.Date : day);
     }
@@ -156,7 +156,7 @@ public sealed class DateField : Field
         if (popup.IsOpen) return;
         // A new one each time: it opens at the month of the date and knows the present limits.
         calendar = new Calendar { Language = XmlLanguage.GetLanguage(Lang.Culture.IetfLanguageTag), FirstDayOfWeek = Lang.Culture.DateTimeFormat.FirstDayOfWeek, SelectedDate = value };
-        calendar.DisplayDate = value ?? (Least > DateTime.Today ? Least.Value : Most < DateTime.Today ? Most.Value : DateTime.Today);
+        calendar.DisplayDate = value ?? (Least > Lang.Now.Date ? Least.Value : Most < Lang.Now.Date ? Most.Value : Lang.Now.Date);
         (calendar.DisplayDateStart, calendar.DisplayDateEnd) = (Least, Most);
         calendar.SetResourceReference(StyleProperty, "JsyDropCalendar");
         AutomationProperties.SetName(calendar, Label);

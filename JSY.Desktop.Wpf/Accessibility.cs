@@ -210,6 +210,21 @@ internal static class Accessibility
         }
     }
 
+    /// <summary>Move down just so far that the end of this part shows, and never so far that its beginning goes. What shows already does not move.</summary>
+    public static void ShowEnd(FrameworkElement part)
+    {
+        if (PresentationSource.FromVisual(part) is null) return;
+        part.UpdateLayout();
+        foreach (var (view, seen) in Around(part))
+        {
+            double top = part.TranslatePoint(default, seen).Y - Ring, end = part.TranslatePoint(new Point(0, part.ActualHeight), seen).Y + Ring;
+            double move = Math.Min(top, end - seen.ActualHeight);
+            if (move < .5) continue;
+            view.ScrollToVerticalOffset(view.VerticalOffset + move);
+            view.UpdateLayout();
+        }
+    }
+
     private static readonly DependencyProperty KeptProperty = DependencyProperty.RegisterAttached("Kept", typeof(FrameworkElement), typeof(Accessibility));
 
     /// <summary>What was just shown stays in view when the room gets smaller, for example because the buttons of a panel come after its result, and when something above it grows, for example because a second warning comes. It ends when the person scrolls.</summary>

@@ -56,9 +56,13 @@ internal sealed class RunningText : TextBlock
     /// <summary>
     /// "oprește-l", "într-un" or "e-mail": a hyphen between two letters, with at most two of them on one side. A longer pair and a name such as "wsl-manager" may part there.
     /// </summary>
-    private static string HoldShort(string text) => Joined.Replace(text, "$0" + Together);
+    private static string HoldShort(string text) => Short.Joined.Replace(text, "$0" + Together);
 
-    private static readonly Regex Joined = new(@"(?<=(?<!\p{L})\p{L}{1,2})-(?=\p{L})|(?<=\p{L})-(?=\p{L}{1,2}(?!\p{L}))");
+    /// <summary>Only a text with a hyphen needs this, so only such a one pays for it.</summary>
+    private static class Short
+    {
+        public static readonly Regex Joined = new(@"(?<=(?<!\p{L})\p{L}{1,2})-(?=\p{L})|(?<=\p{L})-(?=\p{L}{1,2}(?!\p{L}))");
+    }
 
     /// <summary>A link with these words. A screen reader gets them without the signs.</summary>
     public static Hyperlink Link(string words)

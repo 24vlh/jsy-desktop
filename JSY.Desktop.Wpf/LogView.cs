@@ -24,7 +24,7 @@ public sealed class LogLine(string text, LogKind kind = LogKind.Usual, DateTime?
 {
     public string Text { get; } = text ?? throw new ArgumentNullException(nameof(text));
     public LogKind Kind { get; } = kind;
-    public DateTime Time { get; } = time ?? DateTime.Now;
+    public DateTime Time { get; } = time ?? Lang.Now;
 
     /// <summary>Its place among all lines that ever came.</summary>
     internal long Number { get; set; }

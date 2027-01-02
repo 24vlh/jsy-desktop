@@ -462,12 +462,23 @@ public sealed partial class TestWindow : IDisposable
             mouse_event(Move, 0, 0, 0, 0);
             Wait(TimeSpan.FromMilliseconds(60));
             Render();
+            // On a busy computer WPF hears of the pointer later than Windows. What nothing can point at, such as a label, never hears of it.
+            for (int i = 0; i < 20 && element.IsVisible && !element.IsMouseOver && Takes(element, at); i++) Wait(TimeSpan.FromMilliseconds(50));
             // It may go away as soon as the pointer comes.
             if (!element.IsVisible || Pixel(element, at) is var now && now == spot) return;
             Console.WriteLine($"  {element} went from {spot.X}, {spot.Y} to {now.X}, {now.Y} while the pointer came.");
             if (way == 5) return;
             spot = Place(element, at);
         }
+    }
+
+    /// <summary>A pointer at this place belongs to the element or to something in it.</summary>
+    private static bool Takes(FrameworkElement element, Point? at)
+    {
+        if (PresentationSource.FromVisual(element)?.RootVisual is not UIElement root) return false;
+        var hit = root.InputHitTest(element.TranslatePoint(at ?? new Point(element.ActualWidth / 2, element.ActualHeight / 2), root)) as DependencyObject;
+        while (hit is not null && hit != element) hit = hit is Visual ? VisualTreeHelper.GetParent(hit) : LogicalTreeHelper.GetParent(hit);
+        return hit is not null;
     }
 
     private const int Move = 1, Down = 2, Up = 4, Turn = 0x800;

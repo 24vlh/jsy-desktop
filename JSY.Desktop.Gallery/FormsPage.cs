@@ -55,7 +55,7 @@ public sealed class FormsPage
 
     private SidePanel Keep()
     {
-        var paper = new PaperCode(new PaperSheet(Lang.Say("Recovery code")) { Detail = Lang.Say("Vault Example, {0}", Lang.Date(DateTime.Today)), Lines = [Lang.Say("It opens the vault without the password."), Lang.Say("Keep it away from this computer, where nobody else finds it.")] },
+        var paper = new PaperCode(new PaperSheet(Lang.Say("Recovery code")) { Detail = Lang.Say("Vault Example, {0}", Lang.Date(Lang.Now.Date)), Lines = [Lang.Say("It opens the vault without the password."), Lang.Say("Keep it away from this computer, where nobody else finds it.")] },
             () => new Secret(string.Join(' ', Groups)));
         var done = new Command(Lang.Say("I have it on paper"), () =>
         {
@@ -142,7 +142,7 @@ public sealed class FormsPage
     {
         var names = new ListEditor(Lang.Say("_Names"), name => IPAddress.TryParse(name, out _) || Uri.CheckHostName(name.StartsWith("*.") ? name[2..] : name) == UriHostNameType.Dns ? null : Lang.Say("This is no server name or address."),
             Lang.Say("Type one, or paste many at once.")) { Values = ["www.example.net", "mail.example.net"] };
-        var until = new DateField(Lang.Say("_Valid until")) { Least = DateTime.Today.AddDays(1), Most = DateTime.Today.AddYears(10), Value = DateTime.Today.AddYears(1) };
+        var until = new DateField(Lang.Say("_Valid until")) { Least = Lang.Now.Date.AddDays(1), Most = Lang.Now.Date.AddYears(10), Value = Lang.Now.Date.AddYears(1) };
         until.OfferDays(90);
         until.OfferYears(1, 2, 5);
         var use = new ListEditor(Lang.Say("Use for"), [
