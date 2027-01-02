@@ -49,6 +49,7 @@ internal sealed class HangWatch : IDisposable
             Console.WriteLine($"HANGS   {name}: {count} steps of the window so far. The last ones:");
             foreach (string step in last) Console.WriteLine("        " + step);
         }
+        if (TestWindow.Announces) Console.WriteLine("        An announcement for the screen reader went out and never came back. In Wine it never does, so run this check in real Windows.");
         Look();
         Console.Out.Flush();
         Environment.Exit(99);

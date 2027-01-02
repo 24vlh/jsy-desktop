@@ -21,6 +21,7 @@
 - In Romanian a folder is always "dosar".
 - A window with common parts prepares less at its start.
 - A test no longer presses or photographs while another window still lies over its own.
+- A test of a window that hangs in Wine says why: an announcement for a screen reader never comes back there.
 
 **What the guide says better**
 

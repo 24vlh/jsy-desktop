@@ -133,6 +133,9 @@ public sealed partial class TestWindow : IDisposable
         Arrived();
     }
 
+    /// <summary>Windows has an announcement now and has not given the window back yet. Wine never does.</summary>
+    internal static volatile bool Announces;
+
     private static readonly TimeSpan Quiet = TimeSpan.FromMilliseconds(350);
 
     private const string Mark = "Announcement of the test ";
@@ -161,7 +164,9 @@ public sealed partial class TestWindow : IDisposable
     /// <returns>How many arrived, or 0 when nobody hears anything.</returns>
     private int Known() => Marked((mark, peer) =>
     {
+        Announces = true;
         for (int i = 0; i < 3; i++) peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        Announces = false;
         int arrived = 0;
         for (long begin = Environment.TickCount64; ;)
         {

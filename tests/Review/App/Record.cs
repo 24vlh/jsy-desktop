@@ -242,12 +242,14 @@ internal sealed class Tiles
 internal static class Steady
 {
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SystemParametersInfo(int what, int number, nint value, int how);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SystemParametersInfo(int what, int number, out int value, int how);
 
     public static int Run(Func<int> take)
     {
         // The invented data of the example fits a day in December. In January most of its copies of this year would still lie ahead.
         Validity.Today = Lang.Clock = new DateTime(2026, 12, 24, 10, 0, 0);
-        bool moved = SystemParameters.ClientAreaAnimation;
+        // WPF keeps the first answer that it got and hears of a change only once it has a window. So Windows is asked, and WPF later finds what holds then.
+        bool moved = SystemParametersInfo(0x1042, 0, out int moves, 0) && moves != 0;
         if (moved) Move(false);
         try { return take(); }
         finally { if (moved) Move(true); }
