@@ -5,6 +5,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Jsy.Desktop;
@@ -35,20 +36,11 @@ internal sealed class Record
             var before = Tiles.Drawn(screen.Window);
             if (TooEarly) Pictures.Save(screen.Window, Early(screen.Shot!));
             open(screen);
-            // The text cursor blinks, so it would be in one picture and not in the next.
-            foreach (Window window in Application.Current.Windows) Still(window);
             screen.Wait(150);
             Arrive(screen, before);
             Note(screen, links);
         }, sizes, width, height, inEveryColour);
         return this;
-    }
-
-    private static void Still(DependencyObject part)
-    {
-        if (part is TextBoxBase text) text.CaretBrush = Brushes.Transparent;
-        else if (part is PasswordBox secret) secret.CaretBrush = Brushes.Transparent;
-        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(part); i++) Still(VisualTreeHelper.GetChild(part, i));
     }
 
     private static string Early(Shot shot) => Path.Combine(Path.GetTempPath(), $"early-{Environment.ProcessId}-{shot}.png");
@@ -251,6 +243,9 @@ internal static class Steady
         // WPF keeps the first answer that it got and hears of a change only once it has a window. So Windows is asked, and WPF later finds what holds then.
         bool moved = SystemParametersInfo(0x1042, 0, out int moves, 0) && moves != 0;
         if (moved) Move(false);
+        // The text cursor blinks, so it would be in one picture and not in the next. Only a field that has the keyboard shows one, also in a popup that opens late.
+        EventManager.RegisterClassHandler(typeof(TextBoxBase), Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((field, _) => ((TextBoxBase)field).CaretBrush = Brushes.Transparent), true);
+        EventManager.RegisterClassHandler(typeof(PasswordBox), Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((field, _) => ((PasswordBox)field).CaretBrush = Brushes.Transparent), true);
         try { return take(); }
         finally { if (moved) Move(true); }
     }
