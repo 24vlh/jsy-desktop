@@ -37,11 +37,26 @@ internal sealed class Record
             if (TooEarly) Pictures.Save(screen.Window, Early(screen.Shot!));
             open(screen);
             screen.Wait(150);
+            InFront(screen.Window);
             Arrive(screen, before);
             Note(screen, links);
         }, sizes, width, height, inEveryColour);
         return this;
     }
+
+    /// <summary>
+    /// Windows draws a lighter edge around a window while another program has the keyboard, so the same screen gave two pictures. This one gets the edge of a window in front, whoever is there.
+    /// Behind a question the window stays as it is, and the question gets it.
+    /// </summary>
+    private static void InFront(Window window)
+    {
+        while (window.OwnedWindows.OfType<Window>().LastOrDefault(owned => owned.IsVisible) is { } above) window = above;
+        nint handle = new WindowInteropHelper(window).Handle;
+        if (GetForegroundWindow() != handle) SendMessage(handle, 0x0086, 1, 0);
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern nint GetForegroundWindow();
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageW")] private static extern nint SendMessage(nint window, int message, nint first, nint second);
 
     private static string Early(Shot shot) => Path.Combine(Path.GetTempPath(), $"early-{Environment.ProcessId}-{shot}.png");
 

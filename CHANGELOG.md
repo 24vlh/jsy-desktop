@@ -27,6 +27,22 @@
 
 - Read `Jobs.Active` once and keep it. The example of `AddStep` shows a row with a button that is not urgent. The template says what live checks need on the computers of GitHub.
 
+**How it was tested**
+
+- On Windows 11 for ARM64, on computers of GitHub: all 321 live checks passed, and so did every other part of the complete test that runs there. Each screen of the Gallery in light, dark and contrast, narrow, with large text and at other scales, in English and Romanian, the way through it with the keyboard, the example, and an application made from the template.
+- On a Windows Server for x64, also of GitHub: all 321 live checks, the template and the folder of the Gallery passed. This is no Windows 11.
+- On Windows 11 for x64, in a virtual PC, with the same library: all 321 live checks, every screen of the Gallery at every width and the application from the template passed. So did a helper with the rights of an administrator, and a No to the question of Windows. The screens were not all photographed there again.
+- The start, in turns with the candidates before, on three computers with Windows 11 for ARM64 and 240 rounds: a window with common parts opens as fast as with 1.0.0-rc.2. The difference was 0.5 thousandths of a second. In the virtual PC with Windows 11 for x64, in 18 rounds, it opened in about half a second with both, and the middle of the differences was 11 thousandths in favour of this one. Single rounds differ by more than that.
+
+**What to know**
+
+- A very long word can still break in a narrow list, because the other columns give at most half of their room.
+- The pictures of the questions are taken in the wide size only.
+- The check of all widths can say that a layout never comes to rest when a value below the row is empty. No window hangs. Give such a value a word until 1.1.0.
+- Put off until 1.1.0: window tests in Wine without a stand-in of each application, and a list in a panel that gets too low.
+- The programs are not signed, so Windows can warn at the first start. Compare the download with `SHA256SUMS.txt`.
+- Not tried yet with any version: a person who answers the question of Windows for the rights of an administrator, Windows 10, a window that moves between two real monitors, a person who works with a screen reader.
+
 ## 1.0.0-rc.3
 
 30 December 2026. The third release candidate. It corrects what two applications met on the second one. Everything in 1.0.0-rc.2 is still there under the same name.
